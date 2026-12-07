@@ -223,3 +223,29 @@ describe('특수 행동(special)', () => {
     expect(resolvePose(v, 1_000 + 3_700).frame).toBe('idleA');
   });
 });
+
+describe('resolvePose: 헤엄(물에 잠겨 걷거나 뛰는 동안)', () => {
+  const swim = (mode: 'walk' | 'run', wet: boolean): MotionView => ({ mode, surface: 'floor', dir: 'right', play: 'hop', since: 0, wet });
+  it('다리로 걷는 그림 대신 지느러미를 젓는 그림(idle 두 프레임)을 번갈아 쓴다', () => {
+    const frames = new Set<string>();
+    for (let t = 0; t < 2_000; t += 50) frames.add(resolvePose(swim('walk', true), t).frame);
+    expect([...frames].sort()).toEqual(['idleA', 'idleB']);
+    for (let t = 0; t < 2_000; t += 50) expect(resolvePose(swim('walk', false), t).frame).toMatch(/^walk/);
+  });
+  it('몸이 위아래로 출렁이고(둘 이상의 높이), 뛰면 지느러미를 더 빨리 젓는다', () => {
+    const ys = new Set<number>();
+    for (let t = 0; t < 4_000; t += 40) ys.add(resolvePose(swim('walk', true), t).dy);
+    expect(ys.size).toBeGreaterThan(2);
+    const flips = (mode: 'walk' | 'run'): number => {
+      let n = 0;
+      let last = '';
+      for (let t = 0; t < 4_000; t += 10) {
+        const f = resolvePose(swim(mode, true), t).frame;
+        if (f !== last) n++;
+        last = f;
+      }
+      return n;
+    };
+    expect(flips('run')).toBeGreaterThan(flips('walk'));
+  });
+});

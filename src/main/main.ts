@@ -2078,6 +2078,21 @@ function recordPull(kind: 'species' | 'cosmetic', id: string, rarity: string, is
   collection = { ...collection, history: addPull(collection.history, { at: Date.now(), kind, id, rarity, isNew }) };
 }
 
+/**
+ * 뽑기는 로그인한 사람만 한다. 로그아웃은 게스트 상태라서 뽑으면 서버가 모르는 결과가 되어, 다시 로그인할 때 서버 기준으로 지워진다(꾸미기·동물 모두).
+ * 서버가 아예 설정되지 않은 빌드(로컬 전용)는 그대로 로컬로 뽑는다.
+ */
+function offlinePullBlocked(): boolean {
+  return serverGame !== null && !auth?.user;
+}
+function offlinePullRefusal() {
+  return {
+    ok: false as const,
+    message: L('뽑기는 로그인한 뒤에 할 수 있어요. 메뉴에서 로그인해 주세요', 'You can pull after logging in. Please log in from the menu'),
+    view: collectionData(),
+  };
+}
+
 /** 동물 뽑기: 로그인(서버 기준)이면 서버가 뽑고 결과만 앱에 반영한다. 서버에 닿지 않으면 뽑지 않고 안내한다. */
 async function doPullSpecies(pack?: unknown) {
   if (auth?.user && serverGame) {
@@ -2100,6 +2115,7 @@ async function doPullSpecies(pack?: unknown) {
       : L(`${sp.name}(이)가 또 나왔어요! (${applied.count}마리째)`, `${nameEn(sp.name)} again! (#${applied.count})`);
     return { ok: true as const, message, id: r.result.speciesId as Parameters<typeof getSpecies>[0], isNew: applied.isNew, rarity: applied.rarity, hidden: applied.hidden, count: applied.count, view: collectionData() };
   }
+  if (offlinePullBlocked()) return offlinePullRefusal();
   return doPullSpeciesLocal();
 }
 
@@ -2146,6 +2162,7 @@ async function doPullCosmetic(pack?: unknown) {
     const name = cosmeticName(kind as CosmeticKind, itemId);
     return { ok: true as const, message: L(`${name}(을)를 얻었어요!`, `Got ${nameEn(name)}!`), kind, itemId: itemId as never, rarity, view: collectionData() };
   }
+  if (offlinePullBlocked()) return offlinePullRefusal();
   return doPullCosmeticLocal();
 }
 

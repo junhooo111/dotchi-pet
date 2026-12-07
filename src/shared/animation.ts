@@ -60,6 +60,8 @@ const ALERT: readonly FrameName[] = ['alertA', 'alertB'];
 const HAPPY: readonly FrameName[] = ['happyA', 'happyB'];
 const EAT: readonly FrameName[] = ['eatA', 'eatB'];
 const FLY: readonly FrameName[] = ['flyA', 'flyB'];
+/** 헤엄칠 때 번갈아 쓰는 그림(가만히 있을 때의 두 프레임: 지느러미·꼬리가 번갈아 움직인다) */
+const SWIM: readonly FrameName[] = ['idleA', 'idleB'];
 
 /** 점프 한 번에 걸리는 시간과, 정점까지 올라가는 그림 픽셀 높이 */
 export const HOP_MS = 1_000;
@@ -80,10 +82,18 @@ const FLOATING: readonly Mode[] = ['idle', 'sit', 'walk', 'run', 'doze', 'sleep'
 export function resolvePose(v: MotionView, now: number): Pose {
   const pose = landPose(v, now);
   if (!v.wet || !FLOATING.includes(v.mode)) return pose;
-  const swimming = v.mode === 'walk' || v.mode === 'run';
-  // 파도에 맞춰 위아래로 흔들린다(헤엄칠 때는 조금 더 빠르게)
-  const bob = Math.round(Math.sin(now / (swimming ? 260 : 520)));
-  return { ...pose, dy: pose.dy + bob };
+  if (v.mode === 'walk' || v.mode === 'run') {
+    // 헤엄: 다리로 뛰는 대신 지느러미(팔)를 천천히 저으며, 몸이 물결처럼 위아래로 크게 출렁이고 살짝 좌우로 흔들린다
+    const stroke = v.mode === 'run' ? 170 : 260;
+    return {
+      ...pose,
+      frame: pick(SWIM, now, stroke),
+      dy: pose.dy + Math.round(Math.sin(now / (stroke * 1.6)) * 1.8),
+      dx: pose.dx + Math.round(Math.sin(now / (stroke * 2.4))),
+    };
+  }
+  // 파도에 맞춰 위아래로 흔들린다
+  return { ...pose, dy: pose.dy + Math.round(Math.sin(now / 520)) };
 }
 
 function landPose(v: MotionView, now: number): Pose {

@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.3-login-pulls-swim",
+      "date": "2026-12-07",
+      "title": "뽑기는 로그인 후에, 바다 동물은 헤엄쳐요",
+      "body": "로그아웃한 채 뽑은 꾸미기가 다시 로그인할 때 사라지던 문제를 막으려고, 뽑기는 로그인한 뒤에만 할 수 있어요. 사라진 꾸미기는 복구했어요. 바다 동물은 지느러미를 저으며 헤엄치고 물방울 어항도 없앴어요.",
+      "en": {
+        "title": "Pull after logging in; sea animals now swim",
+        "body": "Pulls now need a login, so items pulled while logged out can no longer vanish when you log back in; lost items were restored. Sea animals swim with their fins and the bubble bowl is gone."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.3"
+    },
+    {
       "id": "v0.39.2-no-fixed-pond",
       "date": "2026-12-07",
       "title": "바다 동물의 물이 펫에게만 생겨요",
@@ -318,17 +329,6 @@
         "body": "You can ask a friend to look after your pet while you are away. Open the Friends window and press 'Hand over my pet' or 'Offer to look after it'. A friend who looks after a pet for over 6 hours gets a ticket."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.11"
-    },
-    {
-      "id": "v0.20.10-sitting-prep",
-      "date": "2026-11-30",
-      "title": "친구 펫 맡아주기를 준비하고 있어요",
-      "body": "오래 자리를 비울 때 친구가 내 펫을 대신 돌봐 주는 기능을 준비 중이에요. 곧 열릴 예정이라 이번 버전에서는 보이지 않아요.",
-      "en": {
-        "title": "Pet-sitting is on the way",
-        "body": "A way for friends to look after your pet while you are away is in the works. It is not visible in this version yet."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.10"
     }
   ]
 }
