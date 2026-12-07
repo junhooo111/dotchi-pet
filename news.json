@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.2-no-fixed-pond",
+      "date": "2026-12-07",
+      "title": "바다 동물의 물이 펫에게만 생겨요",
+      "body": "화면 구석에 계속 떠 있던 큰 연못을 없앴어요. 물고기류는 물방울을 두르고 다니고, 펭귄·거북이 같은 동물은 헤엄치러 갈 때만 곁에 작은 물이 잠깐 생겨요.",
+      "en": {
+        "title": "Water now appears only around your pet",
+        "body": "The big pond in the screen corner is gone. Fish wear a water bubble, and animals like penguins and turtles get a small patch of water only while they go swimming."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.2"
+    },
+    {
       "id": "v0.39.1-egg-fix",
       "date": "2026-12-04",
       "title": "알 깨지는 연출과 바다 동물 이름 수정",
@@ -318,17 +329,6 @@
         "body": "A way for friends to look after your pet while you are away is in the works. It is not visible in this version yet."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.10"
-    },
-    {
-      "id": "v0.20.9-own-pets",
-      "date": "2026-11-30",
-      "title": "남의 펫이 컬렉션에 보이던 문제를 고쳤어요",
-      "body": "경매장에 올라온 다른 사람의 동물이 내 컬렉션에 섞여 보이던 문제를 고쳤어요. 이제 내가 가진 동물만 나와요.",
-      "en": {
-        "title": "Fixed other people's pets showing in your collection",
-        "body": "Animals listed by other people in the auction house no longer show up in your collection. Only the animals you own appear."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.9"
     }
   ]
 }

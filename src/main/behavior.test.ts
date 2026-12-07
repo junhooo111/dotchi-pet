@@ -588,16 +588,43 @@ describe('물(연못)', () => {
     }
   });
 
-  it('물과 뭍을 오가는 동물은 가끔 연못으로 가고, 수면에 뜨는 자리를 고른다', () => {
+  it('물과 뭍을 오가는 동물은 가끔 헤엄치러 가고, 그때만 펫 곁에 작은 물이 생겨 수면에 뜨는 자리를 고른다', () => {
     let visits = 0;
     for (let i = 0; i < 200; i++) {
-      const s = step(base({ x: 100, y: 100, mode: 'idle', until: 0 }), water('both', { rng: seq(i / 200, 0.5, 0.5, 0.5) }));
-      if (s.mode === 'walk' && inside({ ...s, x: s.targetX, y: s.targetY })) {
-        visits++;
-        expect(s.targetY).toBe(pool.y - SIZE * 0.68); // 수면에 뜬다
-      }
+      const s = step(base({ x: 700, y: 720, mode: 'idle', until: 0 }), ctxOf({ traits: T('both'), rng: seq(i / 200, 0.5, 0.5, 0.5) }));
+      if (!s.swim) continue;
+      visits++;
+      const p = s.swim.pool;
+      expect(p.y + p.height).toBe(800); // 화면 바닥에 놓인다
+      expect(p.width).toBeLessThan(SIZE * 4); // 작은 물이다
+      expect(s.targetY).toBe(p.y - SIZE * 0.68); // 수면에 뜬다
+      expect(s.targetX + SIZE / 2).toBeGreaterThanOrEqual(p.x);
+      expect(s.targetX + SIZE / 2).toBeLessThanOrEqual(p.x + p.width);
     }
     expect(visits).toBeGreaterThan(0);
+  });
+
+  it('물 동물과 뭍 동물은 헤엄치러 가도 물이 생기지 않는다', () => {
+    for (const habitat of ['land', 'water'] as const) {
+      for (let i = 0; i < 100; i++) {
+        const s = step(base({ x: 700, y: 720, mode: 'idle', until: 0 }), ctxOf({ traits: T(habitat), rng: seq(i / 100, 0.5, 0.5, 0.5) }));
+        expect(s.swim).toBeUndefined();
+      }
+    }
+  });
+
+  it('작은 물은 정해진 시간이 지나 쉬는 때 사라지고, 수면에 떠 있던 펫은 기절하지 않고 바닥으로 내려온다', () => {
+    const pond = { x: 700, y: 700, width: 300, height: 100 };
+    const floating = base({ x: 800, y: pond.y - SIZE * 0.68, mode: 'idle', until: 0, swim: { pool: pond, until: 5_000 } });
+    // 아직 때가 안 됐으면 그대로 둔다
+    expect(step(floating, ctxOf({ now: 1_000, traits: T('both'), pool: pond })).swim).toBeDefined();
+    const left = step(floating, ctxOf({ now: 6_000, traits: T('both'), pool: pond }));
+    expect(left.swim).toBeUndefined();
+    expect(left.mode).toBe('fall');
+    let s = left;
+    for (let i = 0; i < 400 && s.mode === 'fall'; i++) s = step(s, ctxOf({ now: 6_000 + i * 33, dtMs: 33, traits: T('both'), pool: null }));
+    expect(s.mode).toBe('idle');
+    expect(s.y).toBe(800 - SIZE);
   });
 
   it('연못 위로 떨어지면 기절하지 않고 오가는 동물은 수면에 뜨며, 물에서 사는 동물은 어디로 떨어져도 기절하지 않는다', () => {

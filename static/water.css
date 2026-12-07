@@ -9,3 +9,15 @@ body {
 canvas {
   display: block;
 }
+/* 헤엄치러 갈 때 잠깐 생기는 물이라, 갑자기 튀어나오지 않고 서서히 나타난다 */
+canvas {
+  animation: pond-in 0.5s ease-out both;
+}
+@keyframes pond-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

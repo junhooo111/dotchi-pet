@@ -152,7 +152,7 @@ import { toNativeTemplate, type MenuItem, type MenuModel, type NativeItem } from
 import { buildStatus } from '../shared/status.js';
 import { FRIEND_GIFT_XP, giftSentText } from '../shared/friend-gift.js';
 import { BASE_PACK, packOfSpecies, type PackChoice } from '../shared/packs.js';
-import { WAVE_PAD, habitatOf, isWet, poolRect, type WaterRect } from '../shared/water.js';
+import { WAVE_PAD, habitatOf, isWet, type WaterRect } from '../shared/water.js';
 import { addPull, historyRows } from '../shared/pull-history.js';
 import { passiveOf } from '../shared/passive.js';
 import { PET_SITTING_ENABLED, diffSittings, elapsedText, eventText, isOpen, rewardReady, type CareKind, type SittingStatus, type SittingView } from '../shared/sitting.js';
@@ -347,7 +347,8 @@ const companionLoop = (): Promise<void> => companionMate.loop();
 /** 펫 창이 물 덧칠을 그릴 정보(연못이 있을 때만). 창 위치는 placeWindow 와 같은 식이다. */
 function waterView(): Pick<PetView, 'water' | 'wet' | 'waterBody'> {
   const pool = currentPool;
-  if (!pool) return {};
+  // 물에서 사는 동물은 고정 연못 대신 늘 자기 물방울을 두르고 다닌다(설정에서 물을 끄면 두르지 않는다)
+  if (!pool) return settings.showWater && !awaySitting() && stageOf(pet) !== 'egg' && habitatOf(pet.speciesId) === 'water' ? { wet: true, waterBody: 'bubble' as const } : {};
   // 물에서 사는 동물이 연못을 나서 벽을 타거나 마우스에 매달릴 때는 자기 물방울을 두르고 다닌다(그동안은 그 물방울이 몸의 물이다)
   const outing =
     habitatOf(pet.speciesId) === 'water' &&
@@ -2974,10 +2975,14 @@ function placeWindow(): void {
   });
 }
 
-/** 지금 키우는 동물에게 필요한 연못 자리(필요 없으면 null): 물에서 살거나 오가는 종에게만 있다. 알·친구 집에 맡긴 동안·설정에서 끈 경우는 없다 */
+/**
+ * 지금 보여야 할 물 자리(없으면 null). 고정 연못은 없다.
+ * 물과 뭍을 오가는 동물이 헤엄치러 갔을 때만 그 곁에 작은 물이 잠깐 생기고(behavior.swim), 물에서 사는 동물은 물방울을 두를 뿐 물 자리가 없다.
+ * 알·친구 집에 맡긴 동안·설정에서 끈 경우도 없다.
+ */
 function computePool(): WaterRect | null {
-  if (!settings.showWater || awaySitting() || stageOf(pet) === 'egg' || habitatOf(pet.speciesId) === 'land') return null;
-  return poolRect(screen.getPrimaryDisplay().workArea, petSize);
+  if (!settings.showWater || awaySitting() || stageOf(pet) === 'egg' || habitatOf(pet.speciesId) !== 'both') return null;
+  return behavior.swim?.pool ?? null;
 }
 
 /** 연못 물 창을 필요할 때 만들고, 자리가 바뀌면 옮기고, 필요 없어지면 닫는다. 펫 창보다 아래에 깔린다. */
