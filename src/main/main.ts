@@ -347,8 +347,12 @@ const companionLoop = (): Promise<void> => companionMate.loop();
 /** 펫 창이 물 덧칠을 그릴 정보(연못이 있을 때만). 창 위치는 placeWindow 와 같은 식이다. */
 function waterView(): Pick<PetView, 'water' | 'wet' | 'waterBody'> {
   const pool = currentPool;
-  // 물에서 사는 동물은 고정 연못 대신 늘 자기 물방울을 두르고 다닌다(설정에서 물을 끄면 두르지 않는다)
-  if (!pool) return settings.showWater && !awaySitting() && stageOf(pet) !== 'egg' && habitatOf(pet.speciesId) === 'water' ? { wet: true, waterBody: 'bubble' as const } : {};
+  // 고정 연못이 없으니, 물에서 사는 동물은 늘, 물과 뭍을 오가는 동물은 헤엄치는 동안 자기 몸에 물을 두르고 다닌다(설정에서 물을 끄면 두르지 않는다)
+  if (!pool) {
+    const habitat = habitatOf(pet.speciesId);
+    const inWater = habitat === 'water' || (habitat === 'both' && !!behavior.swim && Date.now() < behavior.swim.until);
+    return settings.showWater && !awaySitting() && stageOf(pet) !== 'egg' && inWater ? { wet: true, waterBody: 'bubble' as const } : {};
+  }
   // 물에서 사는 동물이 연못을 나서 벽을 타거나 마우스에 매달릴 때는 자기 물방울을 두르고 다닌다(그동안은 그 물방울이 몸의 물이다)
   const outing =
     habitatOf(pet.speciesId) === 'water' &&
@@ -2993,13 +2997,11 @@ function placeWindow(): void {
 }
 
 /**
- * 지금 보여야 할 물 자리(없으면 null). 고정 연못은 없다.
- * 물과 뭍을 오가는 동물이 헤엄치러 갔을 때만 그 곁에 작은 물이 잠깐 생기고(behavior.swim), 물에서 사는 동물은 물방울을 두를 뿐 물 자리가 없다.
- * 알·친구 집에 맡긴 동안·설정에서 끈 경우도 없다.
+ * 고정 연못은 없다(물 창은 쓰지 않는다). 물은 펫 몸에 두르는 물(waterView 의 waterBody)로만 나타난다.
+ * 그래서 물 자리(pool)는 늘 null 이다.
  */
 function computePool(): WaterRect | null {
-  if (!settings.showWater || awaySitting() || stageOf(pet) === 'egg' || habitatOf(pet.speciesId) !== 'both') return null;
-  return behavior.swim?.pool ?? null;
+  return null;
 }
 
 /** 연못 물 창을 필요할 때 만들고, 자리가 바뀌면 옮기고, 필요 없어지면 닫는다. 펫 창보다 아래에 깔린다. */

@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.5-water-follows",
+      "date": "2026-12-07",
+      "title": "연못 대신 물이 펫을 따라다녀요",
+      "body": "화면에 따로 생기던 큰 연못을 없앴어요. 이제 물이 펫 크기로 몸을 감싸고 따라다녀요. 펭귄·거북이 같은 동물은 헤엄칠 때만 물을 두르고 지느러미를 저어요.",
+      "en": {
+        "title": "The water now follows your pet",
+        "body": "The big pond on screen is gone. Water now wraps your pet at its own size and follows it. Penguins, turtles and similar animals wear it only while swimming."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.5"
+    },
+    {
       "id": "v0.39.4-water-visible",
       "date": "2026-12-07",
       "title": "바다 동물의 물이 더 잘 보이고 출렁여요",
@@ -318,17 +329,6 @@
         "body": "Only if you turned on anonymous error reports. Mismatches between the app and the server are counted by kind name only, so problems in features like pet-sitting are found sooner."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.13"
-    },
-    {
-      "id": "v0.20.12-december-snow",
-      "date": "2026-11-30",
-      "title": "12월의 눈송이 달이 열렸어요",
-      "body": "12월 한 달 동안 친구 펫을 데리고 다니면 펫 경험치가 2배예요. 해마다 12월에 열려요. 맡긴 동안에는 키우는 펫을 팔거나 바꿀 수 없어요.",
-      "en": {
-        "title": "December snow month is on",
-        "body": "All December, taking a friend's pet along gives double pet XP. It returns every December. While your pet is handed over, you cannot sell or swap the pet you are raising."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.20.12"
     }
   ]
 }

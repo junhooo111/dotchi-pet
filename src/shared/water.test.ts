@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floatY, habitatOf, isWet, poolRect, submergedPx, swimPondRect, waveHeight } from './water.js';
+import { floatY, habitatOf, isWet, poolRect, submergedPx, waveHeight } from './water.js';
 
 const area = { x: 0, y: 0, width: 1920, height: 1040 };
 
@@ -55,22 +55,5 @@ describe('물결', () => {
       seen.add(Math.round(h));
     }
     expect(seen.size).toBeGreaterThan(2);
-  });
-});
-
-describe('헤엄치러 갈 때만 생기는 작은 물(swimPondRect)', () => {
-  const area = { x: 0, y: 0, width: 1000, height: 600 };
-  it('바닥에 놓이고 고정 연못보다 훨씬 작다', () => {
-    const p = swimPondRect(area, 96, 500);
-    expect(p.y + p.height).toBe(600);
-    expect(p.width).toBeLessThan(96 * 4);
-    expect(p.width).toBeLessThan(poolRect(area, 96).width);
-    expect(p.x + p.width / 2).toBe(500);
-  });
-  it('작업 영역 밖으로 나가지 않는다', () => {
-    expect(swimPondRect(area, 96, -50).x).toBe(0);
-    const right = swimPondRect(area, 96, 5000);
-    expect(right.x + right.width).toBe(1000);
-    expect(swimPondRect({ x: 0, y: 0, width: 100, height: 600 }, 96, 50).width).toBe(100);
   });
 });

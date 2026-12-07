@@ -79,18 +79,6 @@ export function poolRect(area: WaterRect, size: number): WaterRect {
   return { x: Math.round(area.x + area.width - width - size * 0.6), y: area.y + area.height - height, width, height };
 }
 
-/** 헤엄치러 갈 때만 잠깐 생기는 작은 물(펫 크기 배수): 너비와 깊이 */
-const SWIM_POND_CELLS = 3.6;
-const SWIM_POND_DEPTH = 1.2;
-
-/** 헤엄치러 갈 때 펫 곁에 잠깐 생기는 작은 물 자리: 작업 영역 바닥에 놓이고, 영역 밖으로 나가지 않는다 */
-export function swimPondRect(area: WaterRect, size: number, centerX: number): WaterRect {
-  const width = Math.min(area.width, Math.round(size * SWIM_POND_CELLS));
-  const height = Math.round(size * SWIM_POND_DEPTH);
-  const x = Math.min(Math.max(Math.round(centerX - width / 2), area.x), area.x + area.width - width);
-  return { x, y: area.y + area.height - height, width, height };
-}
-
 /** 뭍에서 온 동물이 헤엄치는 자리의 펫 그림 위쪽 y(몸의 아래 FLOAT_ABOVE 만 빼고 잠긴다) */
 export const floatY = (pool: WaterRect, size: number): number => pool.y - size * FLOAT_ABOVE;
 

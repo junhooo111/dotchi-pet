@@ -8,7 +8,7 @@
 import { POUNCE_MS, POUNCE_WIND, SPECIAL_MS, type Dir, type Mode, type PlayKind, type Surface } from '../shared/motion.js';
 import type { Stage } from '../shared/pet.js';
 import { DEFAULT_TRAITS, type MoveTraits } from '../shared/traits.js';
-import { floatY, swimPondRect, type WaterRect } from '../shared/water.js';
+import { floatY, type WaterRect } from '../shared/water.js';
 
 export interface Rect {
   x: number;
@@ -50,8 +50,8 @@ export interface BehaviorState {
   restUntil: number;
   /** 혼자 놀게 두기: 이 점 둘레(radius px) 안에서만 돌아다닌다. null 이면 화면 전체를 자유롭게 다닌다. */
   home: { x: number; y: number; radius: number } | null;
-  /** 물과 뭍을 오가는 동물이 헤엄치러 갔을 때만 잠깐 생기는 작은 물. 끝나는 시각(ms)이 지나면 사라진다. */
-  swim?: { pool: WaterRect; until: number };
+  /** 물과 뭍을 오가는 동물이 헤엄치는 동안: 몸에 물을 두르고 다닌다(고정 연못 없음). 끝나는 시각(ms)이 지나면 물이 사라진다. */
+  swim?: { until: number };
 }
 
 export interface StepContext {
@@ -97,13 +97,9 @@ function poolSpot(pool: WaterRect, size: number, rng: () => number, dive: boolea
   const bottom = pool.y + pool.height - size;
   return { x, y: dive ? top + Math.round(rng() * Math.max(0, bottom - top)) : top };
 }
-/** 헤엄치러 간다: 펫 곁에 작은 물이 잠깐 생기고, 그 수면에 뜬다. 물은 시간이 지나면 stepIdle 에서 사라진다. */
+/** 헤엄친다: 한동안 몸에 물을 두르고(펫 크기의 물이 펫을 따라다닌다) 평소처럼 돌아다닌다. 시간이 지나면 stepIdle 에서 물이 사라진다. */
 function startSwim(s: BehaviorState, ctx: StepContext): BehaviorState {
-  const area = currentArea(s, ctx) ?? ctx.areas[0];
-  if (!area) return toIdle(s, ctx, 2_000, 4_000);
-  const pond = swimPondRect(area, ctx.size, s.x + ctx.size / 2 + (ctx.rng() - 0.5) * ctx.size * 5);
-  const at = poolSpot(pond, ctx.size, ctx.rng, false);
-  return startTravel({ ...s, swim: { pool: pond, until: ctx.now + rand(ctx.rng, 20_000, 35_000) } }, ctx, 'walk', at.x, at.y, 'none');
+  return startRoute({ ...s, swim: { until: ctx.now + rand(ctx.rng, 20_000, 35_000) } }, ctx, 'walk');
 }
 
 /** 활동성은 너무 극단적이지 않게 묶는다 */
@@ -613,13 +609,11 @@ function stepStroll(s: BehaviorState, ctx: StepContext): BehaviorState | null {
 
 function stepIdle(s: BehaviorState, ctx: StepContext): BehaviorState {
   if (ctx.now < s.until) return s;
-  // 헤엄치러 와서 생긴 작은 물이 사라질 때가 되면, 수면에 떠 있던 펫은 바닥으로 내려온다(기절하지 않는다)
+  // 헤엄이 끝날 때가 되면 몸의 물이 사라진다
   if (s.swim && ctx.now >= s.swim.until) {
     const next: BehaviorState = { ...s };
     delete next.swim;
-    const area = currentArea(s, ctx);
-    const floor = area ? area.y + area.height - ctx.size : s.y;
-    return s.y < floor ? { ...next, mode: 'fall', surface: 'floor', since: ctx.now, vy: 0, fallFrom: floor } : next;
+    return next;
   }
   // 혼자 놀게 두는 중인데 범위 밖으로 나와 있으면(떨어졌거나 산책했거나) 먼저 돌아온다.
   if (ctx.stage !== 'egg' && outsideHome(s, ctx.size)) {

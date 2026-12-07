@@ -588,23 +588,20 @@ describe('물(연못)', () => {
     }
   });
 
-  it('물과 뭍을 오가는 동물은 가끔 헤엄치러 가고, 그때만 펫 곁에 작은 물이 생겨 수면에 뜨는 자리를 고른다', () => {
-    let visits = 0;
+  it('물과 뭍을 오가는 동물은 가끔 헤엄치기 시작하고(몸에 물을 두른다), 고정 연못으로 가지 않는다', () => {
+    let swims = 0;
     for (let i = 0; i < 200; i++) {
-      const s = step(base({ x: 700, y: 720, mode: 'idle', until: 0 }), ctxOf({ traits: T('both'), rng: seq(i / 200, 0.5, 0.5, 0.5) }));
+      const s = step(base({ x: 700, y: 720, mode: 'idle', until: 0 }), ctxOf({ traits: T('both'), now: 1_000, rng: seq(i / 200, 0.5, 0.5, 0.5) }));
       if (!s.swim) continue;
-      visits++;
-      const p = s.swim.pool;
-      expect(p.y + p.height).toBe(800); // 화면 바닥에 놓인다
-      expect(p.width).toBeLessThan(SIZE * 4); // 작은 물이다
-      expect(s.targetY).toBe(p.y - SIZE * 0.68); // 수면에 뜬다
-      expect(s.targetX + SIZE / 2).toBeGreaterThanOrEqual(p.x);
-      expect(s.targetX + SIZE / 2).toBeLessThanOrEqual(p.x + p.width);
+      swims++;
+      expect(s.swim.until).toBeGreaterThan(1_000 + 19_999);
+      expect(s.swim.until).toBeLessThan(1_000 + 35_001);
+      expect(['walk', 'run', 'idle']).toContain(s.mode);
     }
-    expect(visits).toBeGreaterThan(0);
+    expect(swims).toBeGreaterThan(0);
   });
 
-  it('물 동물과 뭍 동물은 헤엄치러 가도 물이 생기지 않는다', () => {
+  it('물 동물과 뭍 동물은 헤엄 시작 상태가 생기지 않는다(물 동물은 늘 물을 두르고, 뭍 동물은 물과 무관하다)', () => {
     for (const habitat of ['land', 'water'] as const) {
       for (let i = 0; i < 100; i++) {
         const s = step(base({ x: 700, y: 720, mode: 'idle', until: 0 }), ctxOf({ traits: T(habitat), rng: seq(i / 100, 0.5, 0.5, 0.5) }));
@@ -613,18 +610,12 @@ describe('물(연못)', () => {
     }
   });
 
-  it('작은 물은 정해진 시간이 지나 쉬는 때 사라지고, 수면에 떠 있던 펫은 기절하지 않고 바닥으로 내려온다', () => {
-    const pond = { x: 700, y: 700, width: 300, height: 100 };
-    const floating = base({ x: 800, y: pond.y - SIZE * 0.68, mode: 'idle', until: 0, swim: { pool: pond, until: 5_000 } });
-    // 아직 때가 안 됐으면 그대로 둔다
-    expect(step(floating, ctxOf({ now: 1_000, traits: T('both'), pool: pond })).swim).toBeDefined();
-    const left = step(floating, ctxOf({ now: 6_000, traits: T('both'), pool: pond }));
-    expect(left.swim).toBeUndefined();
-    expect(left.mode).toBe('fall');
-    let s = left;
-    for (let i = 0; i < 400 && s.mode === 'fall'; i++) s = step(s, ctxOf({ now: 6_000 + i * 33, dtMs: 33, traits: T('both'), pool: null }));
-    expect(s.mode).toBe('idle');
-    expect(s.y).toBe(800 - SIZE);
+  it('헤엄은 정해진 시간이 지나 쉬는 때 끝나고, 그전에는 이어진다', () => {
+    const swimming = base({ x: 800, y: 700, mode: 'idle', until: 0, swim: { until: 5_000 } });
+    expect(step(swimming, ctxOf({ now: 1_000, traits: T('both') })).swim).toBeDefined();
+    const done = step(swimming, ctxOf({ now: 6_000, traits: T('both') }));
+    expect(done.swim).toBeUndefined();
+    expect(done.y).toBe(700); // 제자리에서 물만 사라진다
   });
 
   it('연못 위로 떨어지면 기절하지 않고 오가는 동물은 수면에 뜨며, 물에서 사는 동물은 어디로 떨어져도 기절하지 않는다', () => {
