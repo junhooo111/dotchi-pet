@@ -27,7 +27,7 @@ function centeredProp(prop: Prop): string[] {
   });
 }
 import { RARITY_NAME, RARITY_NAME_EN, isRarity, type Rarity } from '../shared/rarity.js';
-import type { CollectionEntry, CollectionView, PetEntry } from '../shared/collection.js';
+import { LEGEND_PITY, type CollectionEntry, type CollectionView, type PetEntry } from '../shared/collection.js';
 import { DEFAULT_PET_LIST, defaultDescFor, listPets, type LockFilter, type PetListOptions, type PetSortKey } from '../shared/pet-list.js';
 import { levelTier, tierFlair } from '../shared/pet.js';
 import { eggTierOf, type EggTier } from '../shared/egg-tier.js';
@@ -707,9 +707,11 @@ function renderGacha(): void {
     chances.append(gradeSpan(c.rarity, 'grade grade-dark'), en ? ` ${c.count} each ${pct(c.each)}%` : ` ${c.count}종 각 ${pct(c.each)}%`);
   });
   chances.append(en ? '. A duplicate animal gains XP.' : '. 이미 가진 동물이 나오면 그 동물이 경험치를 받아요.');
+  // 천장 카운트는 전설·히든이 나오면 0 으로 돌아간다. 문구의 "몇 번 뽑음"도 전체 뽑기 횟수가 아니라 그 카운트를 보여 준다.
+  const sincePity = Math.max(0, LEGEND_PITY - data.untilPity);
   $('pity').textContent = en
-    ? `Legendary is guaranteed within ${data.untilPity} pulls (${data.pulls} pulled so far). Hidden animals have no guarantee and only come out at a very low rate.`
-    : `전설이 안 나오면 ${data.untilPity}번 안에 반드시 나와요 (지금까지 ${data.pulls}번 뽑음). 히든은 천장 없이 아주 낮은 확률로만 나와요.`;
+    ? `Legendary is guaranteed within ${data.untilPity} pulls (${sincePity} pulled since the last Legendary). Hidden animals have no guarantee and only come out at a very low rate.`
+    : `전설이 안 나오면 ${data.untilPity}번 안에 반드시 나와요 (마지막 전설·히든 이후 ${sincePity}번 뽑음). 히든은 천장 없이 아주 낮은 확률로만 나와요.`;
 }
 
 /** "여우가 나왔어요! (일반)" — 등급에 색이 입혀진다. 이미 가진 동물이면 횟수와 경험치도 알려 준다. */

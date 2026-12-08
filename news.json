@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.8-pity-fix",
+      "date": "2026-12-08",
+      "title": "뽑기 천장 안내를 바로잡았어요",
+      "body": "동물 뽑기의 전설 천장이 안내대로 50번째에 확정돼요(전엔 51번째). 천장 문구의 숫자도 마지막 전설 이후 뽑은 횟수로 보여서 전설이 나오면 0으로 돌아가요.",
+      "en": {
+        "title": "Gacha guarantee fixed to match the text",
+        "body": "The Legendary guarantee now lands on the 50th pull as stated (it was the 51st). The pulled counter also shows pulls since the last Legendary and resets when one appears."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.8"
+    },
+    {
       "id": "v0.39.7-tier-borders",
       "date": "2026-12-08",
       "title": "레벨 등급마다 테두리가 달라져요",
@@ -318,17 +329,6 @@
         "body": "Fuse or feed animals in My pets, and fuse cosmetics at the bottom of the Customize window. It is no longer in the Gacha window."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.21.2"
-    },
-    {
-      "id": "v0.21.1-fusion-feed",
-      "date": "2026-12-01",
-      "title": "조합과 먹이기가 생겼어요",
-      "body": "내 펫에서 '골라서 조합·먹이기'를 눌러 보세요. 같은 등급 3마리를 합쳐 다음 등급을 노리고, 남는 동물은 경험치로 먹일 수 있어요. 꾸미기도 조합할 수 있어요.",
-      "en": {
-        "title": "Fusion and feeding are here",
-        "body": "Press 'Pick to fuse or feed' in My pets. Combine 3 animals of a grade for a shot at the next grade, or feed spares to another animal for XP. Cosmetics can be fused too."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.21.1"
     }
   ]
 }

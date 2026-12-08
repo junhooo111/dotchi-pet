@@ -176,19 +176,31 @@ describe('뽑기·컬렉션 창', () => {
     expect(fillRect).toHaveBeenCalled();
   });
 
+  it('천장 문구의 "뽑음" 횟수는 전체가 아니라 마지막 전설·히든 이후 횟수라서, 전설이 나오면 0 으로 돌아간다', async () => {
+    const stuck: Collection = { ...base(7), pulls: 61, sinceHidden: 10 };
+    await open(view(stuck));
+    expect(el('pity').textContent).toContain('40번 안에');
+    expect(el('pity').textContent).toContain('이후 10번 뽑음');
+    expect(el('pity').textContent).not.toContain('61');
+    const reset: Collection = { ...stuck, pulls: 62, sinceHidden: 0 };
+    await open(view(reset));
+    expect(el('pity').textContent).toContain('50번 안에');
+    expect(el('pity').textContent).toContain('이후 0번 뽑음');
+  });
+
   it('뽑고 나면 뽑기권·가진 수·천장·뽑은 횟수 문구가 새 값으로 바뀐다', async () => {
     const before = base(7);
     const after = pullSpecies(before, 2, () => 0.75).collection; // 부엉이
     const { api } = await open(view(before));
     expect(el('pity').textContent).toContain('50번 안에');
-    expect(el('pity').textContent).toContain('지금까지 0번');
+    expect(el('pity').textContent).toContain('이후 0번 뽑음');
     expect(el('tickets').textContent).toContain('7장');
     expect(el('owned-count').textContent).toContain('1/40');
     api.pullSpecies.mockResolvedValue({ ok: true, message: '부엉이(이)가 새로 왔어요!', id: 'owl', isNew: true, hidden: false, count: 1, view: view(after) });
     el('pull-species').click();
     await settle();
     expect(el('pity').textContent).toContain('49번 안에');
-    expect(el('pity').textContent).toContain('지금까지 1번');
+    expect(el('pity').textContent).toContain('이후 1번 뽑음');
     expect(el('tickets').textContent).toContain('4장');
     expect(el('owned-count').textContent).toContain('2/40');
   });
