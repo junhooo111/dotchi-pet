@@ -1269,3 +1269,54 @@ footer button {
     animation: none;
   }
 }
+
+/* ---- 숙련~명인(10~49레벨) 펫: 등급색 테두리가 단계마다 조금씩 화려해진다 ---- */
+.pet.tier-1 {
+  border-color: #3aa55d;
+}
+.pet.tier-2 {
+  border-color: #3a7bd5;
+  animation: tier-glow 2.8s ease-in-out infinite;
+  --tier-glow: rgba(58, 123, 213, 0.55);
+}
+.pet.tier-3,
+.pet.tier-4 {
+  --tier-bg: #fff;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--tier-bg), var(--tier-bg)) padding-box,
+    linear-gradient(115deg, var(--tier-d) 0%, var(--tier-l) 25%, var(--tier-d) 50%, var(--tier-l) 75%, var(--tier-d) 100%) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: myth-border var(--tier-speed) linear infinite;
+}
+.pet.tier-3 {
+  --tier-d: #6a2fb8;
+  --tier-l: #c9a2f5;
+  --tier-speed: 6s;
+}
+.pet.tier-4 {
+  --tier-d: #d26a0a;
+  --tier-l: #ffc27a;
+  --tier-speed: 4s;
+  box-shadow: 0 0 6px rgba(240, 138, 36, 0.5);
+}
+.pet.tier-3.active,
+.pet.tier-4.active {
+  --tier-bg: #e4f5d8;
+}
+@keyframes tier-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(58, 123, 213, 0);
+  }
+  50% {
+    box-shadow: 0 0 7px var(--tier-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet.tier-2,
+  .pet.tier-3,
+  .pet.tier-4 {
+    animation: none;
+  }
+}

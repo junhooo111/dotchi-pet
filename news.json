@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.7-tier-borders",
+      "date": "2026-12-08",
+      "title": "레벨 등급마다 테두리가 달라져요",
+      "body": "숙련·베테랑·달인·명인 펫도 내 펫 목록과 메뉴에서 등급 색 테두리가 생겨요. 등급이 오를수록 빛나고 흐르는 효과가 조금씩 화려해져요.",
+      "en": {
+        "title": "Each level tier now has its own frame",
+        "body": "Pets from Adept to Grandmaster get a tier-colored frame in the pet list and menu. The higher the tier, the more it glows and flows."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.7"
+    },
+    {
       "id": "v0.39.6-myth-gold",
       "date": "2026-12-08",
       "title": "50레벨 신화 펫에 금빛 테두리가 생겨요",
@@ -318,17 +329,6 @@
         "body": "Press 'Pick to fuse or feed' in My pets. Combine 3 animals of a grade for a shot at the next grade, or feed spares to another animal for XP. Cosmetics can be fused too."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.21.1"
-    },
-    {
-      "id": "v0.21.0-individual-pets",
-      "date": "2026-12-01",
-      "title": "동물이 마리마다 따로 자라요",
-      "body": "같은 동물도 마리마다 레벨과 닉네임이 따로예요. 내 펫에서 검색·필터·정렬하고, 닉네임을 바꾸고, 팔기 싫은 동물은 잠글 수 있어요.",
-      "en": {
-        "title": "Every animal grows on its own",
-        "body": "Even animals of the same species now have their own level and nickname. In My pets you can search, filter, sort, rename, and lock the ones you do not want to sell."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.21.0"
     }
   ]
 }

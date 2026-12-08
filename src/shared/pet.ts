@@ -101,6 +101,9 @@ export const LEVEL_TIERS: readonly LevelTier[] = [
 export const MYTH_LEVEL = 50;
 export const isMyth = (level: number): boolean => level >= MYTH_LEVEL;
 
+/** 목록·메뉴가 붙이는 등급 연출 클래스: 새내기는 없고(빈 문자열), 숙련~명인은 tier-1~4, 신화는 myth */
+export const tierFlair = (level: number): string => (isMyth(level) ? 'myth' : tierIndexOf(level) >= 1 ? `tier-${tierIndexOf(level)}` : '');
+
 export const tierIndexOf = (level: number): number => Math.min(LEVEL_TIERS.length - 1, Math.floor(Math.max(1, level) / 10));
 export const levelTier = (level: number): LevelTier => LEVEL_TIERS[tierIndexOf(level)]!;
 

@@ -415,3 +415,63 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* ---- 숙련~명인(10~49레벨): 머리말 테두리가 등급색으로, 단계마다 조금씩 화려해진다 ---- */
+.head.tier-1,
+.head.tier-2,
+.head.tier-3,
+.head.tier-4 {
+  position: relative;
+  margin: 2px;
+  border: 2px solid var(--tier-d);
+}
+.head.tier-1 {
+  --tier-d: #3aa55d;
+}
+.head.tier-2 {
+  --tier-d: #3a7bd5;
+  animation: tier-glow 2.8s ease-in-out infinite;
+  --tier-glow: rgba(58, 123, 213, 0.55);
+}
+.head.tier-3,
+.head.tier-4 {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(115deg, var(--tier-d) 0%, var(--tier-l) 25%, var(--tier-d) 50%, var(--tier-l) 75%, var(--tier-d) 100%) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: myth-border var(--tier-speed) linear infinite;
+}
+.head.tier-3 {
+  --tier-d: #6a2fb8;
+  --tier-l: #c9a2f5;
+  --tier-speed: 6s;
+}
+.head.tier-4 {
+  --tier-d: #d26a0a;
+  --tier-l: #ffc27a;
+  --tier-speed: 4s;
+}
+.head.tier-4 .lv {
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 70%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: myth-shine 3s ease-in-out infinite;
+}
+@keyframes tier-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(58, 123, 213, 0);
+  }
+  50% {
+    box-shadow: 0 0 7px var(--tier-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head.tier-2,
+  .head.tier-3,
+  .head.tier-4,
+  .head.tier-4 .lv {
+    animation: none;
+  }
+}

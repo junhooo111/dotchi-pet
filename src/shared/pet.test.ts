@@ -239,3 +239,18 @@ describe('신화(50레벨~) 연출 기준', () => {
     expect(tierIndexOf(MYTH_LEVEL - 1)).toBe(LEVEL_TIERS.length - 2);
   });
 });
+
+describe('등급 연출 클래스(tierFlair)', () => {
+  it('새내기는 없고, 숙련~명인은 tier-1~4, 신화는 myth 이며 경계 레벨에서 바뀐다', async () => {
+    const { tierFlair } = await import('./pet.js');
+    expect(tierFlair(1)).toBe('');
+    expect(tierFlair(9)).toBe('');
+    expect(tierFlair(10)).toBe('tier-1');
+    expect(tierFlair(19)).toBe('tier-1');
+    expect(tierFlair(20)).toBe('tier-2');
+    expect(tierFlair(30)).toBe('tier-3');
+    expect(tierFlair(40)).toBe('tier-4');
+    expect(tierFlair(49)).toBe('tier-4');
+    expect(tierFlair(50)).toBe('myth');
+  });
+});

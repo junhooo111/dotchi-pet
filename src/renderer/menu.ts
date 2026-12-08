@@ -5,7 +5,7 @@
  */
 import type { MenuItem, MenuModel } from '../shared/menu.js';
 import { iconSvg } from './menu-icons.js';
-import { isMyth } from '../shared/pet.js';
+import { tierFlair } from '../shared/pet.js';
 
 /** 바탕(#fff4d6)에서 글자로 읽을 수 있게(대비 4.5:1 이상) 등급 색을 어둡게 만든다. */
 export function readableColor(hex: string, paper = '#fff4d6'): string {
@@ -107,7 +107,7 @@ function bigButton(item: MenuItem, cls: string): HTMLButtonElement {
 }
 
 function header(m: NonNullable<MenuModel['header']>): HTMLElement {
-  const h = el('div', isMyth(m.level) ? 'head myth' : 'head'); // 신화(50레벨~)는 금빛 테두리
+  const h = el('div', ('head ' + tierFlair(m.level)).trim()); // 숙련~명인은 등급색 테두리가 단계마다 조금씩 화려해지고, 신화(50레벨~)는 금빛
   const top = el('div', 'head-top');
   top.append(el('span', 'name', m.name));
   const lv = el('span', 'lv', `Lv.${m.level}`);
