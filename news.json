@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.9-codex-all-packs",
+      "date": "2026-12-08",
+      "title": "도감이 바다 팩까지 합쳐 세요",
+      "body": "내 펫 위쪽 도감 숫자가 기본 팩 40종만이 아니라 바다 팩까지 합쳐서 보여요. 동물 수집 업적도 바다 동물을 함께 세요.",
+      "en": {
+        "title": "The codex now counts every pack",
+        "body": "The codex count at the top of My Pets now includes the Ocean pack, not just the base 40. Collection achievements count ocean animals too."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.9"
+    },
+    {
       "id": "v0.39.8-pity-fix",
       "date": "2026-12-08",
       "title": "뽑기 천장 안내를 바로잡았어요",
@@ -318,17 +329,6 @@
         "body": "Fuse 3 of a grade in 'Fusion…', and feed spare pets for XP in 'Growth…'. If a fusion fails, a random one of the same grade still comes out."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.22.0"
-    },
-    {
-      "id": "v0.21.2-fusion-places",
-      "date": "2026-12-01",
-      "title": "꾸미기 조합은 꾸미기 창에서 해요",
-      "body": "동물 조합과 먹이기는 내 펫에서, 꾸미기 조합은 꾸미기 창 맨 아래에서 할 수 있어요. 뽑기 창에서는 뺐어요.",
-      "en": {
-        "title": "Cosmetic fusion moved to Customize",
-        "body": "Fuse or feed animals in My pets, and fuse cosmetics at the bottom of the Customize window. It is no longer in the Gacha window."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.21.2"
     }
   ]
 }

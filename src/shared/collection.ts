@@ -210,7 +210,7 @@ export function recordSeen(c: Collection, extra?: Readonly<Record<string, number
 /** 한 번이라도 가져 본 종(도감 순서): 기록과 지금 가진 동물의 합 */
 export const seenIds = (c: Collection): SpeciesId[] => {
   const have = new Set<string>([...Object.keys(c.seen ?? {}), ...Object.values(c.pets).map((o) => o.pet.speciesId)]);
-  return SPECIES.map((s) => s.id).filter((id) => have.has(id));
+  return ALL_SPECIES.map((s) => s.id).filter((id) => have.has(id)); // 도감은 모든 팩을 합쳐 센다
 };
 export const owns = (c: Collection, id: SpeciesId): boolean => Object.values(c.pets).some((o) => o.pet.speciesId === id);
 /** 한 종 중에서 경험치가 가장 높은 한 마리(없으면 undefined). 같은 경험치면 먼저 얻은 쪽 */
@@ -549,8 +549,9 @@ export function buildCollectionView(c: Collection, cosmeticLeft: number): Collec
     activePetId: c.active,
     entries,
     pets,
-    ownedCount: entries.filter((e) => e.seen).length,
-    total: entries.length,
+    // 도감 수는 모든 팩의 동물을 합친다(entries 는 기본 팩 뽑기 화면용이라 기본 팩만 담는다)
+    ownedCount: ALL_SPECIES.filter((s) => entries.find((e) => e.id === s.id)?.seen ?? (c.seen?.[s.id] !== undefined || list.some((o) => o.pet.speciesId === s.id))).length,
+    total: ALL_SPECIES.length,
     cosmeticLeft,
     chances: RARITIES.filter((r) => speciesOf(r).length > 0).map((rarity) => ({ rarity, count: speciesOf(rarity).length, each: percentEach(rarity), total: GRADE_PERCENT[rarity] })),
   };

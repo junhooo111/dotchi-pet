@@ -410,7 +410,7 @@ describe('화면에 보여 줄 값', () => {
     const v = buildCollectionView(c, 5);
     expect(v.entries).toHaveLength(40);
     expect(v.ownedCount).toBe(2);
-    expect(v.total).toBe(40);
+    expect(v.total).toBe(ALL_SPECIES.length); // 도감 수는 모든 팩을 합친다(entries 는 기본 팩만)
     expect(v.entries.find((e) => e.id === 'cat')).toMatchObject({ owned: true, active: true, level: 6, stage: 'adult' });
     expect(v.entries.find((e) => e.id === 'owl')).toMatchObject({ owned: true, active: false, stage: 'baby', count: 1 });
     expect(v.entries.find((e) => e.id === 'azure')).toMatchObject({ owned: false, hidden: true, rarity: 'hidden' });

@@ -41,6 +41,14 @@ describe('도감 화면 값', () => {
     expect(v.activePetId).toBe('');
   });
 
+  it('바다 팩 동물도 도감 수(ownedCount·total)에 합쳐서 센다', () => {
+    const v = buildCollectionView(noPets({ ...base(), seen: { cat: 300, seahorse: 50 } }), 0);
+    expect(v.entries.some((e) => e.id === 'seahorse')).toBe(false); // 뽑기 화면용 entries 는 기본 팩만
+    expect(v.ownedCount).toBe(2);
+    expect(v.total).toBeGreaterThan(v.entries.length);
+    expect(seenIds({ ...base(), seen: { seahorse: 50 } })).toContain('seahorse');
+  });
+
   it('가진 동물은 기록이 없어도 도감에 들어간다', () => {
     const v = buildCollectionView(base(), 0);
     expect(v.entries.find((e) => e.id === 'cat')).toMatchObject({ owned: true, seen: true });
