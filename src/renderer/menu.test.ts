@@ -67,6 +67,15 @@ describe('우클릭 도트 메뉴 화면', () => {
     expect(typeof api.ready.mock.calls[0]?.[0]).toBe('number');
   });
 
+  it('50 레벨(신화)부터 머리말에 금빛 테두리 표시(myth)가 붙고, 그 아래는 붙지 않는다', async () => {
+    const m = model();
+    await mount({ ...m, header: { ...m.header!, level: 49 } });
+    expect(q('.head').classList.contains('myth')).toBe(false);
+    await mount({ ...m, header: { ...m.header!, level: 50, tierName: '신화', tierColor: '#e8b400' } });
+    expect(q('.head').classList.contains('myth')).toBe(true);
+    expect(q<HTMLElement>('.lv').style.backgroundColor).not.toBe(''); // 등급 색은 배경색으로만 두어 빛 효과(배경 그림)와 겹치지 않는다
+  });
+
   it('모든 아이콘이 도트 SVG 로 그려진다', async () => {
     await mount();
     const svgs = document.querySelectorAll('svg.icon');

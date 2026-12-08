@@ -228,3 +228,14 @@ describe('레벨 곡선: 10레벨 이후에는 레벨마다 같은 경험치(190
     }
   });
 });
+
+describe('신화(50레벨~) 연출 기준', () => {
+  it('49 레벨까지는 신화가 아니고 50 레벨부터 신화이며, 신화 등급(LEVEL_TIERS 마지막)이 열리는 레벨과 같다', async () => {
+    const { isMyth, MYTH_LEVEL, LEVEL_TIERS, tierIndexOf } = await import('./pet.js');
+    expect(isMyth(49)).toBe(false);
+    expect(isMyth(50)).toBe(true);
+    expect(isMyth(80)).toBe(true);
+    expect(tierIndexOf(MYTH_LEVEL)).toBe(LEVEL_TIERS.length - 1);
+    expect(tierIndexOf(MYTH_LEVEL - 1)).toBe(LEVEL_TIERS.length - 2);
+  });
+});

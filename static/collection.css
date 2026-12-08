@@ -1241,3 +1241,31 @@ footer button {
   padding-top: 10px;
   border-top: 1px dashed rgba(0, 0, 0, 0.18);
 }
+
+/* ---- 신화(50레벨~) 펫: 금빛으로 흐르는 테두리와 은은한 빛 ---- */
+.pet.myth {
+  --myth-bg: #fffaf0;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--myth-bg), var(--myth-bg)) padding-box,
+    linear-gradient(115deg, #b8860b 0%, #ffe27a 22%, #fff6c8 38%, #e8b400 55%, #b8860b 75%, #ffe27a 100%) border-box;
+  background-size: 100% 100%, 300% 300%;
+  box-shadow: 0 0 8px rgba(232, 180, 0, 0.55);
+  animation: myth-border 3.2s linear infinite;
+}
+.pet.myth.active {
+  --myth-bg: #e4f5d8;
+}
+@keyframes myth-border {
+  from {
+    background-position: 0 0, 0% 50%;
+  }
+  to {
+    background-position: 0 0, 300% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet.myth {
+    animation: none;
+  }
+}

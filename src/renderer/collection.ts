@@ -29,7 +29,7 @@ function centeredProp(prop: Prop): string[] {
 import { RARITY_NAME, RARITY_NAME_EN, isRarity, type Rarity } from '../shared/rarity.js';
 import type { CollectionEntry, CollectionView, PetEntry } from '../shared/collection.js';
 import { DEFAULT_PET_LIST, defaultDescFor, listPets, type LockFilter, type PetListOptions, type PetSortKey } from '../shared/pet-list.js';
-import { levelTier } from '../shared/pet.js';
+import { isMyth, levelTier } from '../shared/pet.js';
 import { eggTierOf, type EggTier } from '../shared/egg-tier.js';
 import { packOfSpecies } from '../shared/packs.js';
 import { SIGNATURE_LABEL, packSpeciesByRarity, showcaseKinds, showcaseMotion, showcaseOf, SHOWCASE_CYCLE, type ShowcaseMotion } from '../shared/pack-showcase.js';
@@ -319,7 +319,7 @@ function startPortraitLoop(): void {
 
 function petCard(e: PetEntry): HTMLElement {
   const box = document.createElement('div');
-  box.className = 'pet' + (e.hidden ? ' hidden-pet' : '') + (e.active ? ' active' : '') + (e.locked ? ' locked' : '') + ` rarity-${e.rarity}`;
+  box.className = 'pet' + (e.hidden ? ' hidden-pet' : '') + (e.active ? ' active' : '') + (e.locked ? ' locked' : '') + (isMyth(e.level) ? ' myth' : '') + ` rarity-${e.rarity}`;
   box.dataset['id'] = e.id;
   box.dataset['pet'] = e.petId;
 

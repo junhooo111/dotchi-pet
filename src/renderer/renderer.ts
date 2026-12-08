@@ -1,4 +1,5 @@
 /** 펫 화면: 캔버스에 픽셀 스프라이트를 그리고 마우스 입력을 메인으로 넘긴다. */
+import { isMyth } from '../shared/pet.js';
 import { resolvePose } from '../shared/animation.js';
 import { canFly } from '../shared/traits.js';
 import { BUBBLE_GAP, WINDOW, drawScale, hangRoom, petPixelSize } from '../shared/layout.js';
@@ -193,6 +194,24 @@ function drawAura(rect: { x: number; y: number; size: number }, now: number): vo
   ctx.globalAlpha = 1;
 }
 
+/**
+ * 신화(50레벨~) 연출: 몸 뒤에 은은한 금빛 후광만 깐다(번잡하지 않게 반짝임은 없다).
+ */
+function drawMyth(rect: { x: number; y: number; size: number }, now: number): void {
+  const cx = rect.x + rect.size / 2;
+  const cy = rect.y + rect.size * 0.56;
+  {
+    const pulse = 0.5 + 0.5 * Math.sin(now / 900);
+    const radius = rect.size * (0.58 + 0.04 * pulse);
+    const grad = ctx.createRadialGradient(cx, cy, rect.size * 0.15, cx, cy, radius);
+    grad.addColorStop(0, 'rgba(255, 214, 90, 0)');
+    grad.addColorStop(0.6, `rgba(255, 214, 90, ${0.16 + 0.1 * pulse})`);
+    grad.addColorStop(1, 'rgba(255, 214, 90, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  }
+}
+
 /** 전설 단계 오라 색(기본 금빛, 백호는 푸른 영기) */
 const AURA_COLORS: Partial<Record<string, [string, string]>> = {
   whitetiger: ['#8fd4ff', '#e6f6ff'],
@@ -354,6 +373,8 @@ function draw(now: number): void {
   const rows = rowsFor(view, pose.frame, pose.eyesClosed, pose.orientation.flip, pose.orientation.quarter, phase);
   const sheet = sheetOf(view, phase);
   if (view.stage === 'legend') drawLegendAura(rect, view.speciesId, now);
+  const myth = view.stage !== 'egg' && isMyth(view.level);
+  if (myth) drawMyth(rect, now);
   const cur = view;
   const specialIn = (layer: 'back' | 'front'): void => {
     if (pose.fx !== 'special') return;

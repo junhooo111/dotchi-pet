@@ -97,6 +97,10 @@ export const LEVEL_TIERS: readonly LevelTier[] = [
   { tier: 5, name: '신화', color: '#e8b400', onColor: '#3b2f2f' },
 ];
 
+/** 신화 등급이 열리는 레벨(LEVEL_TIERS 의 마지막 등급). 이 레벨부터 금빛 연출(테두리·반짝임)이 붙는다. */
+export const MYTH_LEVEL = 50;
+export const isMyth = (level: number): boolean => level >= MYTH_LEVEL;
+
 export const tierIndexOf = (level: number): number => Math.min(LEVEL_TIERS.length - 1, Math.floor(Math.max(1, level) / 10));
 export const levelTier = (level: number): LevelTier => LEVEL_TIERS[tierIndexOf(level)]!;
 

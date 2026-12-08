@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCollectionView, pullSpecies, startCollection, type Collection, type CollectionView } from '../shared/collection.js';
-import { createPet } from '../shared/pet.js';
+import { createPet, xpForLevel } from '../shared/pet.js';
 
 // 뽑기 창과 내 펫 창은 같은 스크립트를 쓴다. 시험에서는 두 화면을 함께 올려 놓고 본다.
 const pageBody = (name: string): string => /<body>([\s\S]*)<\/body>/.exec(fs.readFileSync(path.join(process.cwd(), 'static', name), 'utf8'))?.[1]?.replace(/<script[\s\S]*?<\/script>/g, '') ?? '';
@@ -145,6 +145,16 @@ describe('뽑기·컬렉션 창', () => {
     el('pull-cosmetic').click();
     await flush();
     expect(api.pullCosmetic).toHaveBeenLastCalledWith('base'); // 바다 팩을 골라 둬도 꾸미기는 공통 풀
+  });
+
+  it('50 레벨(신화) 펫 카드에는 금빛 테두리 표시(myth)가 붙는다', async () => {
+    await open(view({ ...startCollection({ ...createPet('cat', 1), xp: xpForLevel(50) }, 1), tickets: 0 }));
+    expect(document.querySelector('#grid .pet.myth')).not.toBeNull();
+  });
+
+  it('49 레벨 이하 펫 카드에는 금빛 테두리 표시가 붙지 않는다', async () => {
+    await open(view({ ...startCollection({ ...createPet('cat', 1), xp: xpForLevel(49) }, 1), tickets: 0 }));
+    expect(document.querySelector('#grid .pet.myth')).toBeNull();
   });
 
   it('동물 뽑기: 누르면 연출을 하고, 결과(새 동물)와 늘어난 목록을 보여 준다', async () => {
