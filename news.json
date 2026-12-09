@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.10-gift-crash-fix",
+      "date": "2026-12-09",
+      "title": "선물 상자를 받을 때 나던 오류를 고쳤어요",
+      "body": "펫이 선물 상자를 들고 올 때 가끔 오류 창이 뜨며 앱이 멈추던 문제를 고쳤어요. 창 위치 계산을 더 안전하게 바꿨어요.",
+      "en": {
+        "title": "Fixed an error when receiving a gift box",
+        "body": "Fixed an occasional error window that appeared when your pet brought a gift box. Window position calculation is now safer."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.10"
+    },
+    {
       "id": "v0.39.9-codex-all-packs",
       "date": "2026-12-08",
       "title": "도감이 바다 팩까지 합쳐 세요",
@@ -318,17 +329,6 @@
         "body": "Fixed the card showing another animal's nickname or decorations on the animal you picked. It now shows that animal's own name and look."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.22.1"
-    },
-    {
-      "id": "v0.22.0-fusion-growth",
-      "date": "2026-12-01",
-      "title": "조합 창과 성장 창이 생겼어요",
-      "body": "메뉴의 '조합…'에서 같은 등급 3개를 합치고, '성장…'에서 남는 펫을 먹여 경험치를 올려요. 조합에 실패해도 같은 등급 1개가 나와요.",
-      "en": {
-        "title": "New Fusion and Growth windows",
-        "body": "Fuse 3 of a grade in 'Fusion…', and feed spare pets for XP in 'Growth…'. If a fusion fails, a random one of the same grade still comes out."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.22.0"
     }
   ]
 }

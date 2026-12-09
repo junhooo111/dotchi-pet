@@ -156,6 +156,7 @@ import { WAVE_PAD, habitatOf, isWet, type WaterRect } from '../shared/water.js';
 import { addPull, historyRows } from '../shared/pull-history.js';
 import { passiveOf } from '../shared/passive.js';
 import { PET_SITTING_ENABLED, diffSittings, elapsedText, eventText, isOpen, rewardReady, type CareKind, type SittingStatus, type SittingView } from '../shared/sitting.js';
+import { toInt } from '../shared/int.js';
 import { GIFT_LIFE_MS, GIFT_WINDOW, friendGiftArrival, friendGiftOpened, giftHtml, giftSpot, giftText, nextGiftDelayMs, offerGift, rollGift } from '../shared/gift.js';
 import { POOP_LIFE_MS, POOP_SIZE, poopHtml } from '../shared/poop.js';
 import { fetchNews, loadSeen, saveSeen } from './news.js';
@@ -644,7 +645,7 @@ function closeGift(): void {
 /** 선물 상자를 펫 옆(발 높이)에 붙인다. 펫이 움직이면 따라온다. */
 function positionGift(): void {
   if (!giftWin || giftWin.isDestroyed()) return;
-  giftWin.setPosition(Math.round(behavior.x + petSize * 0.85), Math.round(behavior.y + petSize - GIFT_WINDOW.height));
+  giftWin.setPosition(toInt(behavior.x + petSize * 0.85), toInt(behavior.y + petSize - GIFT_WINDOW.height));
 }
 
 function openGiftBox(): void {
@@ -2947,7 +2948,7 @@ function placeContextMenu(height: number): void {
   const h = Math.max(160, Math.min(Math.round(height), area.height - 16));
   const x = Math.min(Math.max(area.x + 4, point.x), area.x + area.width - MENU_WIDTH - 4);
   const y = Math.min(Math.max(area.y + 4, point.y), area.y + area.height - h - 4);
-  w.setBounds({ x: Math.round(x), y: Math.round(y), width: MENU_WIDTH, height: h });
+  w.setBounds({ x: toInt(x), y: toInt(y), width: MENU_WIDTH, height: h });
 }
 
 function openContextMenu(): void {
@@ -2989,8 +2990,8 @@ function updateTray(): void {
 function placeWindow(): void {
   if (!win || win.isDestroyed()) return;
   win.setBounds({
-    x: Math.round(behavior.x - (WINDOW.width - petSize) / 2),
-    y: Math.round(behavior.y - (WINDOW.height - petSize) + (behavior.mode === 'hang' && companionMate.view() ? hangRoom(petSize) : 0)),
+    x: toInt(behavior.x - (WINDOW.width - petSize) / 2),
+    y: toInt(behavior.y - (WINDOW.height - petSize) + (behavior.mode === 'hang' && companionMate.view() ? hangRoom(petSize) : 0)),
     width: WINDOW.width,
     height: WINDOW.height,
   });
