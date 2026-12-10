@@ -16,6 +16,8 @@ import { renderProfileCard } from '../shared/card.js';
 import { planShownPet } from '../shared/shown-pet.js';
 import { NO_LOOK, lookFromSettings } from '../shared/pet-look.js';
 import { pickCardPet } from '../shared/card-pick.js';
+import { PARTY_MAX, renderPartyCard } from '../shared/card-party.js';
+import { buildLayoutPets, buildPartyPets, isCardMode, livePartyIds, sanitizePartyIds, suggestParty, type CardMode } from '../shared/profile-card.js';
 import { BACKEND, cardMarkdown } from '../shared/backend.js';
 import { AccountSync, backupLocal, type Choice, type ConflictInfo } from './account-sync.js';
 import { awayLook, mergeReturn, returnFromView, returnText, type SittingReturn } from '../shared/sitting-return.js';
@@ -106,7 +108,7 @@ import {
 import { RARITIES, isRarity } from '../shared/rarity.js';
 import type { CosmeticProgress } from '../shared/growth.js';
 import { cosmeticCollection } from '../shared/wardrobe.js';
-import { BACKGROUND_PRICE, DEFAULT_BACKGROUND, isCardBackground, type BackgroundsView } from '../shared/card-scenes.js';
+import { BACKGROUND_PRICE, DEFAULT_BACKGROUND, isCardBackground, type BackgroundsView, type CardBackground } from '../shared/card-scenes.js';
 import { COSMETIC_ITEMS, cosmeticRarity, type CosmeticKind } from '../shared/cosmetics.js';
 import { cosmeticName } from '../shared/cosmetic-names.js';
 import { isEffect, isNeck } from '../shared/art/extras.js';
@@ -908,7 +910,7 @@ function applySettings(patch: unknown): Settings {
     console.error('설정 저장 실패', error);
   }
   if (settings.language !== before.language && win && !win.isDestroyed()) win.webContents.send('pet:lang', currentLang());
-  if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop || settings.petName !== before.petName || settings.displayStage !== before.displayStage || settings.cardSpecies !== before.cardSpecies) scheduleCardPush();
+  if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop || settings.petName !== before.petName || settings.displayStage !== before.displayStage || settings.cardSpecies !== before.cardSpecies || settings.cardMode !== before.cardMode || JSON.stringify(settings.cardParty) !== JSON.stringify(before.cardParty)) scheduleCardPush();
   if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop) {
     const had = collection;
     saveActiveLook();
@@ -1126,7 +1128,7 @@ async function backgroundsView(message = '', ok = true): Promise<BackgroundsView
   };
 }
 
-async function backgroundAct(fn: 'buy_card_background' | 'set_card_background', bg: unknown): Promise<BackgroundsView> {
+async function backgroundAct(fn: 'buy_card_background' | 'set_card_background', bg: unknown, applyAfterBuy = true): Promise<BackgroundsView> {
   const rpc = auth?.serverRpc;
   if (!isCardBackground(bg) || (fn === 'buy_card_background' && bg === DEFAULT_BACKGROUND)) return backgroundsView(L('없는 배경이에요', 'Unknown background'), false);
   if (!rpc || !serverOn()) return backgroundsView();
@@ -1134,9 +1136,9 @@ async function backgroundAct(fn: 'buy_card_background' | 'set_card_background', 
   if (r.error) return backgroundsView(friendlyError(r.error.message), false);
   let done = L('배경을 바꿨어요', 'Background changed');
   if (fn === 'buy_card_background') {
-    // 산 배경은 바로 적용한다
-    await rpc.call('set_card_background', { p_bg: bg });
-    done = L('샀어요! 프로필 카드 배경으로 바꿨어요', 'Bought! It is your profile card background now');
+    // 산 배경은 바로 적용한다(프로필 꾸미기 창은 저장을 눌러야 반영되니 applyAfterBuy=false 로 부른다)
+    if (applyAfterBuy) await rpc.call('set_card_background', { p_bg: bg });
+    done = applyAfterBuy ? L('샀어요! 프로필 카드 배경으로 바꿨어요', 'Bought! It is your profile card background now') : L('샀어요! 이제 저장하면 이 배경을 쓸 수 있어요', 'Bought! Save to use this background');
   }
   scheduleCardPush();
   return backgroundsView(done);
@@ -1189,21 +1191,159 @@ function openWardrobe(): void {
   wardrobeWin = w;
 }
 
-/** 지금 펫의 프로필 카드(SVG)를 파일로 저장한다. GitHub 프로필 README 에 걸 수 있다. */
-async function exportCard(): Promise<void> {
+// ---- GitHub 프로필 꾸미기: 카드 종류(한 마리·파티)·배경·동물을 미리 보며 고르고, 저장하면 서버에 반영한다 ----
+
+/** 서버가 알려 준 지금 고른 배경(내보내기와 파티 미리보기가 쓴다). 로그인 전에는 기본 배경이다. */
+let savedBackground: CardBackground = DEFAULT_BACKGROUND;
+
+/** 꾸미기 창이 보낸(또는 저장된) "이렇게 보여 줘" */
+interface ProfileDraft {
+  mode: CardMode;
+  background: CardBackground;
+  party: string[];
+  species: SpeciesId | 'current';
+}
+
+const savedDraft = (): ProfileDraft => ({ mode: settings.cardMode, background: savedBackground, party: settings.cardParty, species: settings.cardSpecies });
+
+/** 창이 보낸 값을 믿지 않고 다시 거른다 */
+function readDraft(raw: unknown): ProfileDraft {
+  const r = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const sp = r['species'];
+  const species = sp === 'current' || (isSpeciesId(sp) && ownedIds(collection).includes(sp)) ? sp : 'current';
+  return {
+    mode: isCardMode(r['mode']) ? r['mode'] : settings.cardMode,
+    background: isCardBackground(r['background']) ? r['background'] : savedBackground,
+    party: livePartyIds(collection, sanitizePartyIds(r['party'])),
+    species: species as SpeciesId | 'current',
+  };
+}
+
+/** 카드를 그리기 전에 지금 키우는 동물의 상태를 컬렉션에 맞춘다 */
+function syncForCard(): PetState {
   const current = applyElapsedInPlace();
   collection = syncActive(collection, current, settings.petName);
+  return current;
+}
+
+/** 프로필 카드 SVG 한 장: 파티면 여러 마리 카드, 아니면 고른 동물 한 마리 카드 */
+function buildCardSvg(d: ProfileDraft): string {
+  const current = syncForCard();
+  if (d.mode === 'party') {
+    return renderPartyCard({ pets: buildPartyPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName } }, d.party), background: d.background });
+  }
   // 카드에는 고른 동물(없으면 지금 키우는 동물) 자신의 레벨·모습이 나온다.
   // 서버 카드와 같은 규칙으로 한 마리를 골라, 그 개체의 이름·모습만 쓴다(지금 키우는 개체가 아니면 기본 모습).
-  const pick = pickCardPet(collection, settings.cardSpecies);
-  const svg = renderProfileCard({
+  const pick = pickCardPet(collection, d.species);
+  return renderProfileCard({
     pet: pick.isActive || !pick.owned ? current : pick.owned.pet,
     stage: pick.isActive ? effectiveStage(stageOf(current), settings.displayStage) : undefined,
     name: pick.isActive ? settings.petName : (pick.owned?.name ?? ''),
     style: ((l) => ({ variant: l.variant, accessory: l.accessory, neck: l.neck, effect: l.effect }))(pick.isActive ? lookFromSettings(settings) : (pick.owned?.look ?? NO_LOOK)),
     prop: pick.isActive ? settings.prop : (pick.owned?.look?.prop ?? 'none'),
+    background: d.background,
     codex: buildCodex(growth, growthCtx(), Date.now()),
   });
+}
+
+/** 꾸미기 창이 보여 줄 값: 저장된 선택, 가진 동물, 배경(내 배경·가격·게임머니) */
+async function profileView(message = '', ok = true) {
+  syncForCard();
+  const bg = await backgroundsView(message, ok);
+  if (bg.loggedIn) savedBackground = bg.selected;
+  const pets = Object.values(collection.pets)
+    .sort((a, b) => b.pet.xp - a.pet.xp || a.obtainedAt - b.obtainedAt)
+    .map((o) => ({
+      id: o.id,
+      species: o.pet.speciesId,
+      speciesName: getSpecies(o.pet.speciesId).name,
+      name: o.id === collection.active ? settings.petName : o.name,
+      level: levelOf(o.pet.xp),
+      active: o.id === collection.active,
+    }));
+  const speciesOptions = ownedIds(collection).map((id) => ({ id, name: getSpecies(id).name }));
+  return {
+    mode: settings.cardMode,
+    background: savedBackground,
+    party: livePartyIds(collection, settings.cardParty),
+    species: settings.cardSpecies,
+    pets,
+    speciesOptions,
+    suggested: suggestParty(collection),
+    max: PARTY_MAX,
+    bg,
+  };
+}
+
+/** 저장: 로컬 설정에 두고, 로그인했으면 배경과 카드 종류·파티를 서버에 올린다. 사지 않은 배경이면 아무것도 바꾸지 않고 알려 준다. */
+async function profileSave(raw: unknown) {
+  const d = readDraft(raw);
+  const rpc = auth?.serverRpc;
+  const online = Boolean(rpc && serverOn());
+  if (online && d.background !== DEFAULT_BACKGROUND) {
+    const view = await backgroundsView();
+    if (!view.owned.includes(d.background)) return { ...(await profileView(L('아직 사지 않은 배경이에요. 먼저 사야 저장할 수 있어요', 'You have not bought this background yet. Buy it to save'), false)), saved: false };
+  }
+  applySettings({ cardMode: d.mode, cardParty: d.party, cardSpecies: d.species });
+  if (online && rpc) {
+    const r = await rpc.call('set_card_background', { p_bg: d.background });
+    if (r.error) return { ...(await profileView(friendlyError(r.error.message), false)), saved: false };
+    savedBackground = d.background;
+    await pushCardExtras();
+    const pushed = await pushCardLayout(true);
+    if (!pushed) return { ...(await profileView(L('저장은 했지만 서버에 올리지 못했어요. 잠시 뒤 다시 시도해요', 'Saved, but could not upload yet. I will retry'), false)), saved: true };
+    return { ...(await profileView(L('저장했어요! 프로필 카드에 곧 반영돼요(GitHub가 이미지를 다시 받아 가는 데 몇 분 걸려요)', 'Saved! Your profile card updates soon (GitHub may take a few minutes to refresh the image)'))), saved: true };
+  }
+  return { ...(await profileView(L('이 PC에 저장했어요. 로그인하면 GitHub 프로필에 반영돼요', 'Saved on this PC. Log in to show it on your GitHub profile'))), saved: true };
+}
+
+let profileWin: BrowserWindow | null = null;
+
+function closeProfile(): void {
+  if (profileWin && !profileWin.isDestroyed()) profileWin.close();
+  profileWin = null;
+}
+
+function openProfile(): void {
+  if (profileWin && !profileWin.isDestroyed()) {
+    profileWin.show();
+    profileWin.focus();
+    return;
+  }
+  const area = screen.getDisplayNearestPoint({ x: Math.round(behavior.x), y: Math.round(behavior.y) }).workArea;
+  const width = Math.min(900, area.width - 40);
+  const height = Math.min(820, area.height - 40);
+  const w = new BrowserWindow({
+    x: area.x + Math.round((area.width - width) / 2),
+    y: area.y + Math.round((area.height - height) / 2),
+    width,
+    height,
+    minWidth: 640,
+    minHeight: 560,
+    minimizable: false,
+    autoHideMenuBar: true,
+    title: L('GitHub 프로필 꾸미기', 'GitHub profile'),
+    backgroundColor: '#fffdf5',
+    show: false,
+    webPreferences: {
+      preload: path.join(projectRoot, 'static', 'profile-preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  w.setMenu(null);
+  w.once('ready-to-show', () => w.show());
+  w.on('closed', () => {
+    if (profileWin === w) profileWin = null;
+  });
+  void w.loadFile(path.join(projectRoot, 'static', 'profile.html'));
+  profileWin = w;
+}
+
+/** 지금 저장된 프로필 카드(SVG)를 파일로 저장한다. GitHub 프로필 README 에 걸 수 있다. */
+async function exportCard(): Promise<void> {
+  const svg = buildCardSvg(savedDraft());
   const result = await dialog.showSaveDialog({
     title: L('프로필 카드 저장', 'Save profile card'),
     defaultPath: path.join(app.getPath('documents'), 'pet-card.svg'),
@@ -2556,8 +2696,24 @@ async function pushCardExtras(): Promise<void> {
   if (pick.isActive && settings.displayStage !== 'auto') extras['stage'] = settings.displayStage;
   if (settings.cardSpecies !== 'current') extras['species'] = settings.cardSpecies;
   const key = JSON.stringify(extras);
-  if (key === lastCardPush) return;
-  if (await game.pushCardExtras(extras)) lastCardPush = key;
+  if (key !== lastCardPush && (await game.pushCardExtras(extras))) lastCardPush = key;
+  await pushCardLayout();
+}
+
+/**
+ * 프로필 카드 종류(한 마리·파티)와 파티를 서버에 올린다. 레벨은 올리지 않는다(서버가 pets 표에서 읽는다).
+ * force 면 같은 내용이어도 다시 보낸다. 올렸거나 이미 같은 내용이면 true.
+ */
+let lastLayoutPush = '';
+async function pushCardLayout(force = false): Promise<boolean> {
+  const game = serverGame;
+  if (!serverOn() || !game) return false;
+  const pets = settings.cardMode === 'party' ? buildLayoutPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName } }, settings.cardParty) : [];
+  const key = JSON.stringify([settings.cardMode, pets]);
+  if (!force && key === lastLayoutPush) return true;
+  const ok = await game.pushCardLayout(settings.cardMode, pets);
+  if (ok) lastLayoutPush = key;
+  return ok;
 }
 
 /** 서버에서 일어난 일(판매·선물·친구 소식)을 펫이 말해 주는 알림(5분마다). 구현은 notifier.ts. */
@@ -2823,6 +2979,7 @@ function buildMenuModel(): MenuModel {
                 icon: 'home',
                 enabled: !egg,
               },
+          { id: on('profile', () => openProfile()), label: L('GitHub 프로필 꾸미기…', 'GitHub profile…'), icon: 'card' },
           { id: on('card:export', () => void exportCard()), label: L('프로필 카드 내보내기…', 'Export profile card…'), icon: 'card' },
         ],
       },
@@ -3324,10 +3481,15 @@ function setupIpc(): void {
   });
   ipcMain.on('collection:close', (event) => BrowserWindow.fromWebContents(event.sender)?.close());
   ipcMain.handle('wardrobe:set', (_event, patch: unknown) => applyWardrobe(patch));
-  ipcMain.handle('wardrobe:backgrounds', () => backgroundsView());
-  ipcMain.handle('wardrobe:buy-background', (_event, bg: unknown) => backgroundAct('buy_card_background', bg));
-  ipcMain.handle('wardrobe:set-background', (_event, bg: unknown) => backgroundAct('set_card_background', bg));
   ipcMain.on('wardrobe:close', () => closeWardrobe());
+  ipcMain.handle('profile:get', () => profileView());
+  ipcMain.handle('profile:preview', (_event, draft: unknown) => buildCardSvg(readDraft(draft)));
+  ipcMain.handle('profile:buy-background', async (_event, bg: unknown) => {
+    const view = await backgroundAct('buy_card_background', bg, false);
+    return { ...(await profileView(view.message, view.ok)) };
+  });
+  ipcMain.handle('profile:save', (_event, draft: unknown) => profileSave(draft));
+  ipcMain.on('profile:close', () => closeProfile());
   ipcMain.handle('results:get', () =>
     buildResults(lastFindings, {
       connected: lastConnected,

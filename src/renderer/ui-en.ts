@@ -5,6 +5,32 @@ import { LESSONS, RULE_IDS } from '../shared/lessons.js';
 /** 설정·경매장·랭킹 창의 영어 사전. 한국어 글자 그대로를 키로 쓴다(dom-i18n.ts 가 바꿔 끼운다). */
 export const UI_EN: Record<string, string> = {
   // 공통
+  // GitHub 프로필 꾸미기
+  'GitHub 프로필 꾸미기': 'GitHub profile',
+  '프로필 카드 미리보기': 'Profile card preview',
+  '카드 종류': 'Card type',
+  '한 마리 카드': 'Single-pet card',
+  '여러 마리 카드': 'Party card',
+  '카드 종류 고르기': 'Choose the card type',
+  '여러 마리가 마당에서 돌아다니며 자고, 먹고, 놀고, 각자 고유 행동도 해요.': 'Many pets wander the yard, sleep, eat, play and do their own signature moves.',
+  '내가 고른 동물 한 마리가 장면 속을 돌아다니고, 아래에 레벨과 기록이 붙어요.': 'One pet of your choice wanders the scene, with its level and records below.',
+  '배경': 'Background',
+  '배경 고르기': 'Choose the background',
+  '눌러 보면 위 미리보기에 바로 입혀져요. 사지 않은 배경도 미리 볼 수 있고, 저장하려면 먼저 사야 해요. 한 번 사면 한 마리·여러 마리 카드 모두에 계속 쓸 수 있어요.': 'Tap one to try it on the preview above. You can preview backgrounds you have not bought, but you need to buy them to save. Once bought, it works for both card types.',
+  '보여 줄 동물': 'Pet to show',
+  '카드에 보여 줄 동물 고르기': 'Choose the pet to show on the card',
+  '고른 종에서 경험치가 가장 높은 동물이 나와요. 색과 장식은 지금 입은 그대로 들어가요.': 'The pet of that species with the most XP is shown. Colors and accessories are the ones it wears now.',
+  '함께 지낼 동물': 'Pets in the party',
+  '레벨 높은 순으로 채우기': 'Fill by highest level',
+  '모두 비우기': 'Clear all',
+  '파티에 넣을 동물 고르기': 'Choose the pets for the party',
+  '최대 20마리까지 넣을 수 있어요. 마리마다 입고 있는 색과 장식, 이름이 그대로 보이고, 머리 위 이름표에 레벨이 나와요.': 'Up to 20 pets. Each keeps its colors, accessories and name, and its level shows on the tag above its head.',
+  '지금 키우는 동물': 'Current pet',
+  '저장 전 미리보기예요. 저장하면 프로필에 반영돼요': 'This is an unsaved preview. Save to apply it to your profile',
+  '지금 저장된 모습이에요': 'This is the saved look',
+  '저장하는 중…': 'Saving…',
+  '프로필 카드': 'Profile card',
+  'GitHub 프로필 카드의 배경과 보여 줄 동물, 여러 마리 카드는 메뉴의 `GitHub 프로필 꾸미기…` 에서 미리 보며 고를 수 있어요.': 'You can pick the GitHub profile card background, the pet to show and the party card with a live preview in the menu item `GitHub profile…`.',
   닫기: 'Close',
   '확인하는 중…': 'Checking…',
   // 설정

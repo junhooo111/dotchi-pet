@@ -7,6 +7,7 @@
  * 서버가 한 번 걸러서 저장하지만, 여기서도 다시 허용 목록·범위로 걸러서 쓴다(두 겹).
  */
 import { renderProfileCard } from './card.js';
+import { PARTY_MAX, renderPartyCard, type PartyPet } from './card-party.js';
 import { DEFAULT_BACKGROUND, isCardBackground, type CardBackground } from './card-scenes.js';
 import { ACHIEVEMENTS, buildCodex, emptyGrowth, localDay, type CodexView } from './growth.js';
 import { RULE_IDS } from './lessons.js';
@@ -99,4 +100,41 @@ export function renderCardFromRow(row: CardRow | null | undefined, now = Date.no
     ...(extras ? { codex: extras.codex, ...(extras.name ? { name: extras.name } : {}), ...(extras.stage ? { stage: extras.stage } : {}) } : {}),
   });
   return { svg, status: species ? 'ok' : 'empty' };
+}
+
+/** public_party_data() 가 돌려주는 모양: 파티 카드를 고른 사용자의 배경과 파티(개체별 종·경험치는 서버가 pets 표에서 읽은 값). */
+export interface PartyRow {
+  found?: boolean;
+  mode?: string;
+  background?: unknown;
+  party?: unknown;
+}
+
+/** 파티 한 줄을 안전하게 읽는다. 종을 모르거나 객체가 아니면 건너뛴다(null). 꾸미기 값은 허용 목록으로 다시 거른다. */
+export function readPartyPet(raw: unknown, now: number): PartyPet | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const e = raw as Record<string, unknown>;
+  if (!isSpeciesId(e['species_id'])) return null;
+  const species = e['species_id'];
+  const xp = typeof e['xp'] === 'number' && Number.isFinite(e['xp']) ? Math.max(0, Math.min(2_000_000, Math.floor(e['xp']))) : 0;
+  const style: PetStyle = {
+    variant: isVariant(e['variant']) ? e['variant'] : DEFAULT_STYLE.variant,
+    accessory: isAccessory(e['accessory']) ? e['accessory'] : DEFAULT_STYLE.accessory,
+    neck: isNeck(e['neck']) ? e['neck'] : 'none',
+    effect: isEffect(e['effect']) ? e['effect'] : 'none',
+  };
+  const name = sanitizePetName(e['name']);
+  const stage = e['stage'] === 'baby' || e['stage'] === 'adult' || (e['stage'] === 'legend' && hasLegendForm(species)) ? (e['stage'] as Stage) : undefined;
+  return { pet: { ...createPet(species, now), xp }, style, ...(name ? { name } : {}), ...(stage ? { stage } : {}) };
+}
+
+/** 파티 카드를 그릴 수 있으면(모드가 party 이고 한 마리 이상) SVG 를, 아니면 null(그러면 한 마리 카드로 그린다). */
+export function renderPartyFromRow(row: PartyRow | null | undefined, now = Date.now()): string | null {
+  if (!row || row.found !== true || row.mode !== 'party' || !Array.isArray(row.party)) return null;
+  const pets = row.party
+    .slice(0, PARTY_MAX)
+    .map((r) => readPartyPet(r, now))
+    .filter((p): p is PartyPet => p !== null);
+  if (pets.length === 0) return null;
+  return renderPartyCard({ pets, background: isCardBackground(row.background) ? row.background : DEFAULT_BACKGROUND });
 }

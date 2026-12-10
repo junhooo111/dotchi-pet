@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.40.0-profile-party-card",
+      "date": "2026-12-10",
+      "title": "GitHub 프로필에 동물 20마리까지!",
+      "body": "메뉴의 'GitHub 프로필 꾸미기'에서 한 마리·여러 마리 카드를 고르고, 배경을 입혀 보며 미리 본 뒤 저장해요. 카드 배경도 더 선명해졌어요.",
+      "en": {
+        "title": "Up to 20 pets on your GitHub profile!",
+        "body": "Use 'Decorate GitHub profile' to pick a single or party card, try backgrounds with a live preview, then save. Card backgrounds are sharper too."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.40.0"
+    },
+    {
       "id": "v0.39.11-offline-tickets",
       "date": "2026-12-10",
       "title": "로그인 전에 얻은 뽑기권이 사라지지 않아요",
@@ -318,17 +329,6 @@
         "body": "Animals you have met stay in your collection log even after you sell them. You can sell your last pet, and use the one you are raising for fusion or growth."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.24.0"
-    },
-    {
-      "id": "v0.23.0-more-animals",
-      "date": "2026-12-01",
-      "title": "새 동물 8마리가 왔어요",
-      "body": "다람쥐·고슴도치·사슴·젖소·늑대·말·코알라·캥거루가 뽑기에 나와요. 고급 동물이 7종으로 늘어서 고급 한 종이 나올 확률은 낮아졌어요.",
-      "en": {
-        "title": "8 new animals",
-        "body": "Squirrel, hedgehog, deer, cow, wolf, horse, koala and kangaroo join the gacha. Uncommon now has 7 animals, so each one is less likely."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.23.0"
     }
   ]
 }

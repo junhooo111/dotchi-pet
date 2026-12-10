@@ -59,7 +59,9 @@ describe('renderCardFromRow: 서버의 extras(꾸미기·연속일·도감)', ()
   it('색·장식에 따라 그림이 달라지고, extras 가 없으면 기본 카드', () => {
     const plain = renderCardFromRow(base, now).svg;
     expect(renderCardFromRow({ ...base, extras }, now).svg).not.toBe(plain);
-    expect(renderCardFromRow({ ...base, extras: { ...extras, accessory: 'none', variant: 'default', name: '', streak: 0, badges: 0, rules: 0, fixes: 0, quiz: 0, tips: 0 } }, now).svg).not.toBe(renderCardFromRow({ ...base, extras: { ...extras, accessory: 'crown', variant: 'default' } }, now).svg);
+    expect(renderCardFromRow({ ...base, extras: { ...extras, accessory: 'none', variant: 'default', name: '', streak: 0, badges: 0, rules: 0, fixes: 0, quiz: 0, tips: 0 } }, now).svg).not.toBe(
+      renderCardFromRow({ ...base, extras: { ...extras, accessory: 'crown', variant: 'default' } }, now).svg,
+    );
     expect(renderCardFromRow({ ...base, extras: null }, now).svg).toBe(plain);
   });
 
@@ -83,7 +85,6 @@ describe('renderCardFromRow: 서버의 extras(꾸미기·연속일·도감)', ()
   });
 });
 
-
 describe('카드의 소품', () => {
   it('extras 의 소품이 카드에 그려지고, 모르는 값은 무시한다', async () => {
     const { renderCardFromRow } = await import('./card-endpoint.js');
@@ -104,5 +105,36 @@ describe('renderCardFromRow: 카드 배경', () => {
     expect(renderCardFromRow(row('space')).svg).toContain('its house');
     expect(renderCardFromRow(row(undefined)).svg).toContain('its house');
     expect(renderCardFromRow(row({ evil: 1 })).svg).toContain('its house');
+  });
+});
+
+describe('renderPartyFromRow: 파티 카드', () => {
+  const pet = (over: Record<string, unknown> = {}) => ({ species_id: 'cat', xp: 900, name: '모찌', variant: 'default', accessory: 'none', neck: 'none', effect: 'none', ...over });
+  it('파티 모드이고 한 마리 이상이면 여러 마리 카드를 그린다', async () => {
+    const { renderPartyFromRow } = await import('./card-endpoint.js');
+    const svg = renderPartyFromRow({ found: true, mode: 'party', background: 'forest', party: [pet(), pet({ species_id: 'fox', name: '' })] });
+    expect(svg).toContain('2 pets playing together');
+    expect(svg).toContain('>모찌<');
+  });
+
+  it('한 마리 모드·빈 파티·못 찾은 사용자는 null 이라 한 마리 카드로 돌아간다', async () => {
+    const { renderPartyFromRow } = await import('./card-endpoint.js');
+    expect(renderPartyFromRow({ found: true, mode: 'single' })).toBeNull();
+    expect(renderPartyFromRow({ found: true, mode: 'party', party: [] })).toBeNull();
+    expect(renderPartyFromRow({ found: false })).toBeNull();
+    expect(renderPartyFromRow(null)).toBeNull();
+  });
+
+  it('이상한 값은 걸러서 그린다: 모르는 종은 건너뛰고, 꾸미기·단계는 허용 목록으로, 마리 수는 20까지', async () => {
+    const { renderPartyFromRow, readPartyPet } = await import('./card-endpoint.js');
+    expect(readPartyPet({ species_id: 'chimera' }, 0)).toBeNull();
+    expect(readPartyPet('x', 0)).toBeNull();
+    const p = readPartyPet(pet({ variant: '<script>', accessory: 'evil', stage: 'legend', xp: -5 }), 0);
+    expect(p?.style).toMatchObject({ variant: 'default', accessory: 'none' });
+    expect(p?.stage).toBeUndefined(); // 전설 모습이 없는 종은 전설로 그리지 않는다
+    expect(p?.pet.xp).toBe(0);
+    const many = Array.from({ length: 30 }, () => pet());
+    expect(renderPartyFromRow({ found: true, mode: 'party', party: many })).toContain('20 pets playing together');
+    expect(renderPartyFromRow({ found: true, mode: 'party', party: [pet({ name: '<img onerror=x>' })] })).not.toContain('<img');
   });
 });

@@ -126,7 +126,6 @@ describe('꾸미기 창', () => {
     await flush();
     expect(api.get).toHaveBeenCalledTimes(2);
     expect(buttons('accessories').find((b) => b.dataset['id'] === 'crown')!.getAttribute('aria-disabled')).toBeNull();
-    expect(buttons('card-species')).toHaveLength(SPECIES.length + 1); // 중복으로 쌓이지 않는다
   });
 
   it('이름을 쓰고 저장(또는 Enter)하면 이름만 메인에 보내고, 입력칸에는 저장된 이름이 보인다', async () => {
@@ -142,22 +141,6 @@ describe('꾸미기 창', () => {
     await flush();
     expect(api.set).toHaveBeenLastCalledWith({ name: '모찌' });
     expect(api.close).toHaveBeenCalledTimes(2); // Enter 로 저장해도 닫힌다
-  });
-
-  it('프로필 카드에 보여 줄 펫: 지금 키우는 펫 + 모든 동물을 보여 주고, 열린 것만 고른다', async () => {
-    const { api } = await open(data(emptyGrowth()));
-    const ids = buttons('card-species').map((b) => b.dataset['id']);
-    expect(ids).toEqual(['current', ...SPECIES.map((s) => s.id)]);
-    expect(buttons('card-species').find((b) => b.dataset['id'] === 'current')!.getAttribute('aria-pressed')).toBe('true');
-    buttons('card-species').find((b) => b.dataset['id'] === 'dog')!.click();
-    await flush();
-    expect(api.set).toHaveBeenLastCalledWith({ cardSpecies: 'dog' });
-    const locked = buttons('card-species').find((b) => b.dataset['id'] === 'penguin')!;
-    expect(locked.getAttribute('aria-disabled')).toBe('true');
-    api.set.mockClear();
-    locked.click();
-    await flush();
-    expect(api.set).not.toHaveBeenCalled();
   });
 
   it('모습(성장 단계): 자동과 지나온 단계가 열려 있고, 누르면 그 단계만 메인에 보낸다', async () => {
@@ -186,40 +169,5 @@ describe('꾸미기 창', () => {
     el('close').click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(api.close).toHaveBeenCalledTimes(2);
-  });
-
-  it('프로필 카드 배경: 기본은 무료로 고를 수 있고, 안 산 배경은 확인을 거쳐 사며, 산 배경은 바로 고른다', async () => {
-    const view = (over: Record<string, unknown> = {}) => ({ ok: true, message: '', loggedIn: true, coins: 900, price: 500, owned: [], selected: 'night', ...over });
-    const backgrounds = vi.fn(async () => view());
-    const buyBackground = vi.fn(async () => view({ coins: 400, owned: ['city'], selected: 'city', message: '샀어요' }));
-    const setBackground = vi.fn(async (bg: string) => view({ coins: 400, owned: ['city'], selected: bg }));
-    await open(data(emptyGrowth()), { backgrounds, buyBackground, setBackground });
-    expect(buttons('card-bg').map((b) => b.dataset['id'])).toEqual(['night', 'city', 'christmas', 'forest']);
-    expect(buttons('card-bg')[0]!.getAttribute('aria-pressed')).toBe('true');
-    expect(el('bg-coins').textContent).toContain('900');
-    // 안 산 배경을 누르면 확인만 뜬다(아직 사지 않는다)
-    buttons('card-bg')[1]!.click();
-    await flush();
-    expect(buyBackground).not.toHaveBeenCalled();
-    expect(el('bg-confirm').hidden).toBe(false);
-    el('bg-cancel').click();
-    expect(el('bg-confirm').hidden).toBe(true);
-    buttons('card-bg')[1]!.click();
-    el('bg-buy').click();
-    await flush();
-    expect(buyBackground).toHaveBeenCalledWith('city');
-    expect(buttons('card-bg')[1]!.getAttribute('aria-pressed')).toBe('true');
-    expect(el('bg-msg').textContent).toBe('샀어요');
-    // 산 배경과 기본 배경은 바로 바꾼다
-    buttons('card-bg')[0]!.click();
-    await flush();
-    expect(setBackground).toHaveBeenCalledWith('night');
-  });
-
-  it('프로필 카드 배경: 로그인하지 않았으면 기본 배경만 고를 수 있고 게임머니는 보이지 않는다', async () => {
-    const backgrounds = vi.fn(async () => ({ ok: true, message: '로그인하면 살 수 있어요', loggedIn: false, coins: 0, price: 500, owned: [], selected: 'night' }));
-    await open(data(emptyGrowth()), { backgrounds });
-    expect(el('bg-coins').textContent).toBe('');
-    expect(el('bg-msg').textContent).toBe('로그인하면 살 수 있어요');
   });
 });

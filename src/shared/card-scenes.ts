@@ -9,6 +9,7 @@
  */
 
 import { PROP_COLORS, propFrames, type Prop } from './art/props.js';
+import { christmasBackdrop, cityBackdrop, forestBackdrop, nightBackdrop } from './card-scenes-art.js';
 
 export const W = 420;
 export const H = 190;
@@ -115,10 +116,7 @@ const doorX = (doorCenter: number): number => doorCenter - CELL / 2;
 const N = { violet: '#a78bfa', accent: '#ffd166', ground: '#2a2e52', grass: '#3b4a7a', stone: '#3a3f6e', stoneTop: '#5a66b0', wall: '#4a4f86', roof: '#8b3a4a', roofTop: '#b0505f', door: '#2a1f3d', windowOff: '#2e3256', windowOn: '#ffd166', bg: '#232640' };
 
 function nightScene(): Scene {
-  const stars = [[40, 18], [88, 34], [150, 14], [212, 26], [268, 12], [310, 30], [366, 16], [400, 40]].map(([x, y]) => rect(x as number, y as number, 2, 2, N.violet)).join('');
-  const moon = `<circle cx="${W - 44}" cy="26" r="9" fill="${N.accent}"/><circle cx="${W - 40}" cy="23" r="8" fill="${N.bg}"/>`;
-  const ground = rect(0, GROUND + 1, W, STRIP_Y - GROUND - 1, N.ground);
-  const grass = Array.from({ length: 22 }, (_, i) => rect(MARGIN + i * 19, GROUND + 6, 9, 3, N.grass)).join('');
+  const back = nightBackdrop();
   const blocks = [[130, 8], [146, 16], [162, 24], [178, 32], [242, 24], [258, 16], [274, 8]] as const;
   const stairs = blocks.map(([x, h]) => rect(x, GROUND - h + 1, x === 178 ? 64 : 16, h, N.stone) + rect(x, GROUND - h + 1, x === 178 ? 64 : 16, 2, N.stoneTop)).join('');
   const hx = 326;
@@ -132,13 +130,22 @@ function nightScene(): Scene {
     rect(339 + 20, GROUND - 14, 2, 2, N.accent),
     rect(hx + 48, GROUND - 32, 14, 14, N.windowOff),
   ].join('');
+  // 계단 돌의 결과 집의 디테일(벽 널·지붕 기와·창틀·문 틀)
+  const stairDetail = blocks.map(([x, h]) => rect(x, GROUND - h + 3, x === 178 ? 64 : 16, 1, '#2a2e58') + rect(x + 7, GROUND - h + 3, 1, h - 2, '#2a2e58')).join('');
+  const houseDetail = [
+    ...Array.from({ length: 7 }, (_, i) => rect(hx + 8 + i * 10, GROUND - 38, 1, 38, '#3f4478')),
+    ...Array.from({ length: 8 }, (_, i) => rect(hx - 4 + i * 5 + 3, GROUND - 40 - (i + 1) * 4 + 3, Math.max(4, hw + 8 - i * 10 - 6), 1, '#6a2a3a')),
+    rect(hx + 47, GROUND - 33, 16, 1, '#2a2e58'), rect(hx + 47, GROUND - 17, 16, 1, '#2a2e58'), rect(hx + 47, GROUND - 33, 1, 17, '#2a2e58'), rect(hx + 62, GROUND - 33, 1, 17, '#2a2e58'),
+    rect(339 + 7, GROUND - 27, 18, 1, '#5a4a7a'), rect(339 + 7, GROUND - 27, 1, 27, '#5a4a7a'), rect(339 + 24, GROUND - 27, 1, 27, '#5a4a7a'),
+    rect(hx + 45, GROUND - 68, 12, 2, '#5a5f9a'),
+  ].join('');
   const lit = [rect(hx + 48, GROUND - 32, 14, 14, N.windowOn), rect(hx + 54, GROUND - 32, 2, 14, N.wall), rect(hx + 48, GROUND - 26, 14, 2, N.wall)].join('');
   return {
     id: 'night',
     bg: N.bg,
     label: 'walking around its house',
-    art: [stars, moon, ground, grass, stairs, house].join(''),
-    css: '',
+    art: [back.svg, stairs, stairDetail, house, houseDetail].join(''),
+    css: back.css,
     steps: [
       { k: 'sig', i: 0, at: [START_X, 0], dir: 1 },
       { k: 'walk', pts: [[START_X, 0], [106, 0], [170, 32], [194, 32]] },
@@ -162,7 +169,7 @@ function nightScene(): Scene {
 const C = { bg: '#1c2340', far: '#262c52', win: '#323a66', winOn: '#ffd166', side: '#3a4170', road: '#22264a', stripe: '#8d93c4', pole: '#555b8c', wood: '#7a5a3a', shop: '#3b4272', door: '#2a1f3d' };
 
 function cityScene(): Scene {
-  const stars = [[24, 10], [120, 8], [200, 14], [300, 9], [380, 12]].map(([x, y]) => rect(x as number, y as number, 2, 2, '#8d93c4')).join('');
+  const back = cityBackdrop();
   const towers: readonly [number, number, number][] = [[0, 30, 48], [30, 26, 64], [56, 34, 40], [92, 28, 72], [120, 36, 52], [156, 30, 66], [186, 32, 44], [218, 28, 78], [246, 36, 56], [282, 30, 70], [312, 28, 46]];
   const skyline = towers
     .map(([x, w, h], i) => {
@@ -194,13 +201,15 @@ function cityScene(): Scene {
     rect(336, 58, 26, 9, '#14172e'),
   ].join('');
   const shopLit = [rect(366, 62, 28, 20, '#ffd166'), rect(379, 62, 2, 20, C.shop), rect(366, 71, 28, 2, C.shop), rect(336, 58, 26, 9, '#ffb14d'), rect(341, 74, 16, 26, '#ffe9a8')].join('');
+  // 가게의 디테일: 차양 그림자·간판 테두리·창틀·문 손잡이 틀
+  const shopDetail = [rect(326, 54, 78, 1, '#00000040'), rect(326, 54, 78, 2, '#7a2a36'), rect(366, 62, 28, 1, '#5a6196'), rect(366, 81, 28, 1, '#5a6196'), rect(366, 62, 1, 20, '#5a6196'), rect(393, 62, 1, 20, '#5a6196'), rect(341, 74, 16, 1, '#5a6196'), rect(341, 74, 1, 26, '#5a6196'), rect(356, 74, 1, 26, '#5a6196'), rect(336, 58, 26, 1, '#ffb14d')].join('');
   const car = [rect(0, 107, 28, 8, '#d05a5a'), rect(6, 102, 15, 6, '#d05a5a'), rect(8, 103, 11, 4, '#9ad0ff'), rect(3, 113, 6, 4, '#14172e'), rect(19, 113, 6, 4, '#14172e'), rect(25, 109, 3, 2, '#ffe9a8')].join('');
   return {
     id: 'city',
     bg: C.bg,
     label: 'walking around the city',
-    art: [stars, skyline, sidewalk, road, cross, lamp, light, bench, shop].join(''),
-    css: '.glow{opacity:.07;animation:glow 3s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.07}50%{opacity:.11}}',
+    art: [back.svg, sidewalk, road, cross, lamp, light, bench, shop, shopDetail].join(''),
+    css: back.css + '.glow{opacity:.07;animation:glow 3s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.07}50%{opacity:.11}}',
     steps: [
       { k: 'sig', i: 0, at: [START_X, 0], dir: 1 },
       { k: 'walk', pts: [[START_X, 0], [118, 0]] },
@@ -231,8 +240,7 @@ function cityScene(): Scene {
 const X = { bg: '#141c3b', snow: '#c9d6f5', snowTop: '#f4f8ff', seam: '#b8c8ee', ice: '#e9f1ff', hill: '#26325e', hillLight: '#32407a', far: '#1c2548', pine: '#17402f' };
 
 function christmasScene(): Scene {
-  const stars = [[30, 10], [76, 26], [120, 8], [168, 20], [236, 10], [286, 24], [346, 8], [398, 20], [14, 40], [208, 40]].map(([x, y], i) => rect(x as number, y as number, 2, 2, '#e8eaff', ` class="tw${i % 2 === 0 ? 1 : 2}"`)).join('');
-  const moon = circle(W - 40, 24, 10, '#fff6c0') + circle(W - 35, 21, 9, X.bg);
+  const back = christmasBackdrop();
   // 먼 눈 언덕과 작은 전나무, 멀리 불 켜진 집
   const hills = rect(0, 78, 120, 23, X.hill) + rect(0, 72, 70, 8, X.hill) + rect(110, 84, 140, 17, X.hillLight) + rect(260, 76, 160, 25, X.hill) + rect(330, 70, 90, 8, X.hill);
   const pines = [8, 42, 300, 396]
@@ -282,8 +290,8 @@ function christmasScene(): Scene {
     id: 'christmas',
     bg: X.bg,
     label: 'walking around a snowy christmas village',
-    art: [stars, moon, hills, pines, farHouses, ground, gifts, snowman, tree, rudolf, santa, sack, igloo, garland, flakes].join(''),
-    css: '.sf{animation:snowfall 6s linear infinite}@keyframes snowfall{0%{opacity:0;transform:translate(0,-4px)}10%{opacity:1}100%{opacity:.8;transform:translate(8px,102px)}}.pa0{animation:on2 0.8s step-end infinite}.pa1{animation:on2 0.8s step-end infinite;animation-delay:0.4s}',
+    art: [back.svg, farHouses, gifts, snowman, tree, rudolf, santa, sack, igloo, garland, flakes].join(''),
+    css: back.css + '.sf{animation:snowfall 6s linear infinite}@keyframes snowfall{0%{opacity:0;transform:translate(0,-4px)}10%{opacity:1}100%{opacity:.8;transform:translate(8px,102px)}}.pa0{animation:on2 0.8s step-end infinite}.pa1{animation:on2 0.8s step-end infinite;animation-delay:0.4s}',
     steps: [
       { k: 'sig', i: 0, at: [START_X, 0], dir: 1 },
       { k: 'walk', pts: [[START_X, 0], [46, 0]] },
@@ -313,8 +321,7 @@ function christmasScene(): Scene {
 const F = { bg: '#10241f', far: '#173828', crown: '#1d4a32', crownLight: '#27613f', trunk: '#4a3524', ground: '#1f3a2a', grass: '#2d5a3c', log: '#6b4a2e', logEnd: '#8a6440', water: '#2c5f8f' };
 
 function forestScene(): Scene {
-  const stars = [[60, 10], [140, 18], [220, 8], [290, 20], [370, 10]].map(([x, y]) => rect(x as number, y as number, 2, 2, '#9fd8b4')).join('');
-  const moon = circle(W - 70, 22, 9, '#f4f0c0') + circle(W - 66, 19, 8, F.bg);
+  const back = forestBackdrop();
   const far = [[70, 40], [120, 52], [170, 36], [230, 48], [280, 40], [320, 56]]
     .map(([x, h]) => [rect((x as number) - 3, GROUND - (h as number), 6, h as number, F.far), rect((x as number) - 12, GROUND - (h as number) + 10, 24, 14, F.far), rect((x as number) - 8, GROUND - (h as number) + 2, 16, 10, F.far)].join(''))
     .join('');
@@ -336,8 +343,8 @@ function forestScene(): Scene {
     id: 'forest',
     bg: F.bg,
     label: 'walking around a quiet forest',
-    art: [stars, moon, far, bigTree, ground, pond, log, mush, tree2, flies].join(''),
-    css: '.ff{animation:ff 4s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(8px,-6px)}}',
+    art: [back.svg, bigTree, pond, log, mush, tree2, flies].join(''),
+    css: back.css + '.ff{animation:ff 4s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(8px,-6px)}}',
     steps: [
       { k: 'sig', i: 0, at: [START_X, 0], dir: 1 },
       { k: 'walk', pts: [[START_X, 0], [58, 0], [70, 10], [96, 10]] },

@@ -18,7 +18,7 @@ It grows from egg to baby, adult and legend; the gacha roulette spins and stops;
 <p align="center"><img src="docs/images/gif/growth.gif" width="520" alt="Egg, baby, adult and legend stages" /></p>
 <p align="center"><img src="docs/images/gif/gacha.gif" width="400" alt="The gacha roulette spinning and stopping" /> <img src="docs/images/gif/wardrobe.gif" width="360" alt="Trying on cosmetics one by one" /></p>
 
-> 🐣 **v0.39.11** · Windows 10/11 · macOS (preview) · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
+> 🐣 **v0.40.0** · Windows 10/11 · macOS (preview) · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
 
 <p align="center">
   <a href="https://dotchi-pet.vercel.app"><img src="docs/images/site-rainbow.svg" width="560" alt="Find us on the web — dotchi-pet.vercel.app" /></a>
@@ -493,7 +493,9 @@ Right-click → `Codex & records…` shows your streak, the kinds of problems yo
 
 ## Profile card
 
-**Card backgrounds**: the default is Night village (free); City, Christmas and Forest cost 500 coins each (Wardrobe → "Profile card background"). Each background changes what your animal does on the card, and every animal also does its own signature move.
+**Party card (v0.40.0)**: in the "Decorate GitHub profile" window you can show up to 20 pets on one card, try backgrounds with a live preview, and save to apply.
+
+**Card backgrounds**: the default is Night village (free); City, Christmas and Forest cost 500 coins each (menu → "Decorate GitHub profile"). Each background changes what your animal does on the card, and every animal also does its own signature move.
 
 You can put an **animated card** on your GitHub profile where your pet walks around a small town with stairs and a house. Below it are your level (grade color), XP, streak, codex and achievement counts.
 

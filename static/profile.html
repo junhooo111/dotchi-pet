@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:"
+    />
+    <title>GitHub 프로필 꾸미기</title>
+    <link rel="stylesheet" href="./profile.css" />
+  </head>
+  <body>
+    <header class="stage">
+      <h1>GitHub 프로필 꾸미기</h1>
+      <div class="preview"><img id="preview" alt="프로필 카드 미리보기" /></div>
+      <p class="status" id="status" role="status"></p>
+    </header>
+    <main>
+      <section>
+        <h2>카드 종류</h2>
+        <div class="choices" id="modes" role="group" aria-label="카드 종류 고르기">
+          <button type="button" data-mode="single">한 마리 카드</button>
+          <button type="button" data-mode="party">여러 마리 카드</button>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+      </section>
+      <section>
+        <h2>배경</h2>
+        <div class="choices" id="bgs" role="group" aria-label="배경 고르기"></div>
+        <p class="hint">눌러 보면 위 미리보기에 바로 입혀져요. 사지 않은 배경도 미리 볼 수 있고, 저장하려면 먼저 사야 해요. 한 번 사면 한 마리·여러 마리 카드 모두에 계속 쓸 수 있어요.</p>
+        <p class="hint" id="bg-coins"></p>
+        <div id="bg-confirm" hidden>
+          <span id="bg-confirm-text"></span>
+          <button id="bg-buy" type="button">사기</button>
+          <button id="bg-cancel" type="button">취소</button>
+        </div>
+      </section>
+      <section id="single-box">
+        <h2>보여 줄 동물</h2>
+        <div class="choices" id="species" role="group" aria-label="카드에 보여 줄 동물 고르기"></div>
+        <p class="hint">고른 종에서 경험치가 가장 높은 동물이 나와요. 색과 장식은 지금 입은 그대로 들어가요.</p>
+      </section>
+      <section id="party-box" hidden>
+        <h2>함께 지낼 동물 <span id="party-count"></span></h2>
+        <div class="tools">
+          <button type="button" id="party-suggest">레벨 높은 순으로 채우기</button>
+          <button type="button" id="party-clear">모두 비우기</button>
+        </div>
+        <div class="choices pets" id="pets" role="group" aria-label="파티에 넣을 동물 고르기"></div>
+        <p class="hint">최대 20마리까지 넣을 수 있어요. 마리마다 입고 있는 색과 장식, 이름이 그대로 보이고, 머리 위 이름표에 레벨이 나와요.</p>
+      </section>
+    </main>
+    <footer>
+      <p class="lock-hint" id="msg" role="status"></p>
+      <button id="save" type="button" class="primary">저장</button>
+      <button id="close" type="button">닫기</button>
+    </footer>
+    <script type="module" src="../dist/renderer/profile.js"></script>
+  </body>
+</html>

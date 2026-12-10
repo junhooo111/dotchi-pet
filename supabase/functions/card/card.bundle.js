@@ -2603,11 +2603,11 @@ function applyEffect(rows, effect, phase = 0) {
     put(26, 16 + rise, [".UU", ".U.", "UV."]);
   } else if (effect === "snow") {
     const flake = ["U.U", ".V.", "U.U"];
-    const star = [".U.", "UVU", ".U."];
-    put(2, 2 + fall, phase === 0 ? flake : star);
-    put(24, 0 + fall, phase === 0 ? flake : star);
-    put(0, 14 + fall, phase === 0 ? star : flake);
-    put(26, 14 + fall, phase === 0 ? flake : star);
+    const star2 = [".U.", "UVU", ".U."];
+    put(2, 2 + fall, phase === 0 ? flake : star2);
+    put(24, 0 + fall, phase === 0 ? flake : star2);
+    put(0, 14 + fall, phase === 0 ? star2 : flake);
+    put(26, 14 + fall, phase === 0 ? flake : star2);
   } else if (effect === "bubbles") {
     const big = ["UUU", "U.U", "UUU"];
     const small = ["VV", "VV"];
@@ -7210,6 +7210,12 @@ function spriteSet(id, stage, style = DEFAULT_STYLE) {
   cache2.set(key, made);
   return made;
 }
+function getSpecies(id) {
+  const found = SPECIES.find((s) => s.id === id);
+  if (!found)
+    throw new Error(`\uC54C \uC218 \uC5C6\uB294 \uD3AB \uC885\uB958: ${id}`);
+  return found;
+}
 function isSpeciesId(value) {
   return typeof value === "string" && SPECIES.some((s) => s.id === value);
 }
@@ -7494,11 +7500,578 @@ function signaturePlan(kind, speciesId) {
   }
 }
 
-// dist/shared/card-scenes.js
+// dist/shared/card-party-art.js
+var ART_W = 600;
+var ART_H = 250;
+var HORIZON = 100;
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var n1 = (v) => Math.round(v * 10) / 10;
+var rc = (x, y, w, h, fill, extra = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" fill="${fill}"${extra}/>`;
+var ci = (x, y, r2, fill, extra = "") => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r2)}" fill="${fill}"${extra}/>`;
+var poly = (pts, fill, extra = "") => `<polygon points="${pts.map(([x, y]) => `${n1(x)},${n1(y)}`).join(" ")}" fill="${fill}"${extra}/>`;
+var lin = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+var rad2 = (id, color, a0) => `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${a0}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+function ridge(r2, base, amp, fill, bottom = HORIZON + 2, step = 12) {
+  const f1 = 8e-3 + r2() * 0.01;
+  const f2 = 0.02 + r2() * 0.02;
+  const p1 = r2() * 6;
+  const p2 = r2() * 6;
+  const pts = [];
+  for (let x = 0; x <= ART_W + step; x += step)
+    pts.push([x, base - amp * (0.6 * Math.sin(x * f1 + p1) + 0.4 * Math.sin(x * f2 + p2) + 0.5)]);
+  return poly([...pts, [ART_W + step, bottom], [0, bottom]], fill);
+}
+function groundRows(fill, opacity) {
+  let s = "";
+  for (let y = HORIZON + 8, i = 0; y < ART_H; i++) {
+    const h = 3 + i * 1.3;
+    if (i % 2 === 0)
+      s += rc(0, y, ART_W, h, fill, ` fill-opacity="${opacity}"`);
+    y += h + 2 + i * 0.6;
+  }
+  return s;
+}
+var star = (x, y, big, c, cls) => big ? `<g${cls ? ` class="${cls}"` : ""}>${rc(x, y - 1.5, 1, 4, c)}${rc(x - 1.5, y, 4, 1, c)}</g>` : rc(x, y, 1.2, 1.2, c, cls ? ` class="${cls}"` : "");
+function nightArt() {
+  const r2 = rng(11);
+  let s = `<defs>${lin("nsky", [
+    [0, "#0d1030"],
+    [0.55, "#25296a"],
+    [1, "#5b4a90"]
+  ])}${lin("ngr", [
+    [0, "#34447f"],
+    [1, "#1b2656"]
+  ])}${rad2("nmoon", "#fff1c0", 0.5)}${rad2("nlamp", "#ffd98a", 0.65)}</defs>`;
+  s += rc(0, 0, ART_W, HORIZON + 4, "url(#nsky)");
+  for (let i = 0; i < 70; i++) {
+    const big = i % 9 === 0;
+    s += star(r2() * ART_W, r2() * 66, big, i % 4 === 0 ? "#ffe9a8" : i % 3 === 0 ? "#bcb0ff" : "#ffffff", i % 5 === 0 ? "tw1" : i % 7 === 0 ? "tw2" : "");
+  }
+  s += ci(498, 34, 46, "url(#nmoon)") + ci(498, 34, 14, "#fff1c0") + ci(493, 30, 3.2, "#e6d49c") + ci(503, 39, 2.4, "#e6d49c") + ci(502, 28, 1.8, "#e6d49c");
+  s += ridge(r2, 82, 34, "#1a1f52") + ridge(r2, 90, 22, "#222a62");
+  const houses = [
+    [24, 38, 26],
+    [78, 30, 20],
+    [150, 42, 28],
+    [236, 32, 22],
+    [330, 40, 26],
+    [402, 30, 20],
+    [440, 36, 24],
+    [528, 34, 22]
+  ];
+  houses.forEach(([x, w, h], i) => {
+    const y = HORIZON - h + 2;
+    s += rc(x, y, w, h, "#2a2c62") + poly([
+      [x - 4, y],
+      [x + w / 2, y - 13],
+      [x + w + 4, y]
+    ], "#3a3070");
+    if (i % 3 === 0)
+      s += rc(x + w - 9, y - 16, 5, 11, "#2a2c62");
+    const cols = Math.max(1, Math.floor(w / 13));
+    for (let c = 0; c < cols; c++)
+      s += rc(x + 5 + c * 12, y + 6, 5, 6, "#ffd166", i % 2 === c % 2 ? ' class="tw1"' : "") + rc(x + 5 + c * 12, y + 6, 5, 1, "#fff2b0");
+    s += rc(x + w / 2 - 3, y + h - 8, 6, 8, "#1b1a40");
+  });
+  const pine = (x, y, k) => rc(x - 1.5 * k, y, 3 * k, 8 * k, "#2a2230") + [0, 1, 2, 3].map((j) => poly([
+    [x - (14 - j * 2.6) * k, y - j * 8 * k + 2],
+    [x, y - j * 8 * k - 16 * k],
+    [x + (14 - j * 2.6) * k, y - j * 8 * k + 2]
+  ], j % 2 ? "#1f4a55" : "#1a3f4a")).join("");
+  [12, 62, 196, 296, 372, 478, 568].forEach((x, i) => {
+    s += pine(x, HORIZON + 1, i % 2 ? 0.9 : 1.1);
+  });
+  s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#ngr)") + rc(0, HORIZON, ART_W, 2, "#5a74b8") + groundRows("#6a82c8", 0.07);
+  for (let i = 0; i < 110; i++) {
+    const y = HORIZON + 8 + r2() * (ART_H - HORIZON - 12);
+    const k = 0.7 + (y - HORIZON) / (ART_H - HORIZON) * 0.9;
+    const x = r2() * ART_W;
+    s += rc(x, y - 3 * k, 1, 3 * k, "#5b7bc0") + rc(x + 2 * k, y - 4 * k, 1, 4 * k, "#6f8fd4") + rc(x - 2 * k, y - 2 * k, 1, 2 * k, "#4c6aae");
+  }
+  const flowerColors = ["#ff9fd0", "#ffe27a", "#e8eaff", "#b69cff"];
+  for (let i = 0; i < 30; i++) {
+    const y = HORIZON + 10 + r2() * (ART_H - HORIZON - 18);
+    const x = r2() * ART_W;
+    const c = flowerColors[i % 4];
+    s += rc(x, y, 2, 2, c) + rc(x + 0.5, y + 2, 1, 2, "#3f5f9a");
+  }
+  for (let x = 6; x < ART_W; x += 15)
+    s += rc(x, HORIZON + 4, 2.4, 10, "#4b4f96") + poly([
+      [x, HORIZON + 4],
+      [x + 1.2, HORIZON + 1.5],
+      [x + 2.4, HORIZON + 4]
+    ], "#5b60aa");
+  s += rc(0, HORIZON + 6, ART_W, 1.6, "#4b4f96") + rc(0, HORIZON + 10, ART_W, 1.6, "#4b4f96");
+  s += rc(570, HORIZON - 10, 3, 48, "#3a3f6e") + rc(566, HORIZON - 12, 11, 5, "#3a3f6e") + ci(571.5, HORIZON - 8, 28, "url(#nlamp)", ' class="tw2"') + rc(568, HORIZON - 9, 7, 5, "#ffe9a0");
+  for (let i = 0; i < 14; i++)
+    s += `<circle class="ff ff${i % 3}" cx="${n1(r2() * ART_W)}" cy="${n1(HORIZON + 10 + r2() * 110)}" r="1.4" fill="#fff6a0" style="animation-delay:${n1(r2() * 4)}s"/>`;
+  s += rc(0, ART_H - 5, ART_W, 5, "#141a40", ' fill-opacity=".5"');
+  const css = ".ff{animation:ffl 4s ease-in-out infinite}.ff1{animation-duration:5.2s}.ff2{animation-duration:3.4s}@keyframes ffl{0%{opacity:0;transform:translate(0,0)}35%{opacity:1}70%{opacity:.8;transform:translate(8px,-6px)}100%{opacity:0;transform:translate(14px,-2px)}}";
+  return { svg: s, css };
+}
+function cityArt() {
+  const r2 = rng(23);
+  let s = `<defs>${lin("csky", [
+    [0, "#1c2250"],
+    [0.45, "#6b4f93"],
+    [0.8, "#e0856e"],
+    [1, "#ffc58a"]
+  ])}${lin("cgr", [
+    [0, "#575c7a"],
+    [1, "#383c58"]
+  ])}${rad2("csun", "#ffd9a0", 0.7)}${rad2("clamp", "#ffe3a0", 0.6)}</defs>`;
+  s += rc(0, 0, ART_W, HORIZON + 4, "url(#csky)");
+  for (let i = 0; i < 22; i++)
+    s += star(r2() * ART_W, r2() * 40, false, "#ffffff", i % 4 === 0 ? "tw1" : "");
+  s += ci(430, 94, 62, "url(#csun)") + ci(430, 96, 18, "#ffe2b0");
+  const cloud = (x, y, w, c, cls) => `<g class="${cls}">${rc(x, y, w, 4, c)}${rc(x + 8, y - 3, w * 0.6, 3, c)}${rc(x + w * 0.3, y + 4, w * 0.5, 2, c)}</g>`;
+  s += cloud(40, 34, 70, "#f2a9a0", "cl1") + cloud(250, 52, 90, "#e8929a", "cl2") + cloud(470, 28, 60, "#f6b8a0", "cl1");
+  const skyline = (seed, base, wMin, wMax, hMin, hMax, body, win, density, lit) => {
+    const q = rng(seed);
+    let out = "";
+    for (let x = -6; x < ART_W; ) {
+      const w = wMin + q() * (wMax - wMin);
+      const h = hMin + q() * (hMax - hMin);
+      const y = base - h;
+      out += rc(x, y, w, h + 2, body);
+      if (q() < 0.3)
+        out += rc(x + w / 2 - 0.8, y - 10, 1.6, 10, body) + (lit ? ci(x + w / 2, y - 10, 1.6, "#ff5050", ' class="tw1"') : "");
+      if (q() < 0.25)
+        out += rc(x + 3, y - 4, w - 6, 4, body);
+      for (let wy = y + 5; wy < base - 4; wy += 7)
+        for (let wx = x + 3.5; wx < x + w - 4; wx += 6)
+          if (q() < density)
+            out += rc(wx, wy, 3, 3.5, win, lit && q() < 0.12 ? ' class="tw2"' : "");
+      x += w + 1 + q() * 2;
+    }
+    return out;
+  };
+  s += skyline(5, HORIZON + 1, 18, 32, 28, 64, "#4a4778", "#8a82b8", 0.25, false);
+  s += skyline(9, HORIZON + 2, 22, 40, 18, 46, "#2c2d57", "#ffd166", 0.5, true);
+  s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#cgr)") + rc(0, HORIZON, ART_W, 5, "#7b7fa0") + rc(0, HORIZON + 5, ART_W, 1.5, "#2a2c48") + groundRows("#8a8fb0", 0.06);
+  for (let x = 0; x <= ART_W; x += 40)
+    s += rc(x, HORIZON + 7, 1, ART_H - HORIZON, "#2a2c48", ' fill-opacity=".35"');
+  s += `<ellipse cx="330" cy="228" rx="16" ry="4.5" fill="#2a2c48"/><ellipse cx="330" cy="227" rx="12" ry="3" fill="#4a4e6e"/>`;
+  const planter = (x) => rc(x - 11, HORIZON + 8, 22, 10, "#6a4a3a") + rc(x - 13, HORIZON + 6, 26, 4, "#8a6a52") + rc(x - 1.5, HORIZON - 22, 3, 28, "#5a3f2e") + [
+    [-9, -22, 9],
+    [8, -24, 10],
+    [0, -34, 11],
+    [-5, -14, 8],
+    [7, -12, 8]
+  ].map(([dx, dy, rr], i) => ci(x + dx, HORIZON + dy, rr, i % 2 ? "#3f8a52" : "#4fa060")).join("");
+  s += planter(160) + planter(470);
+  [70, 300, 545].forEach((x, i) => {
+    s += rc(x - 1.5, HORIZON - 26, 3, 52, "#2a2c48") + rc(x - 1.5, HORIZON - 28, 14, 3, "#2a2c48") + ci(x + 11, HORIZON - 22, 26, "url(#clamp)", i % 2 ? ' class="tw2"' : ' class="tw1"') + rc(x + 8, HORIZON - 26, 7, 4, "#ffe9a0");
+  });
+  s += rc(366, HORIZON + 16, 34, 3, "#7a5a3e") + rc(366, HORIZON + 10, 34, 3, "#8a6a4a") + rc(368, HORIZON + 19, 3, 6, "#3a3e58") + rc(395, HORIZON + 19, 3, 6, "#3a3e58");
+  s += rc(0, ART_H - 5, ART_W, 5, "#23253f", ' fill-opacity=".5"');
+  const css = ".cl1{animation:cld 40s linear infinite}.cl2{animation:cld 60s linear infinite}@keyframes cld{0%{transform:translate(-60px,0)}100%{transform:translate(120px,0)}}";
+  return { svg: s, css };
+}
+function christmasArt() {
+  const r2 = rng(37);
+  let s = `<defs>${lin("xsky", [
+    [0, "#0a1230"],
+    [0.5, "#1b3a72"],
+    [1, "#4a76ae"]
+  ])}${lin("xgr", [
+    [0, "#f4f8ff"],
+    [0.6, "#d6e3f4"],
+    [1, "#b9cbe6"]
+  ])}${rad2("xmoon", "#e6f2ff", 0.5)}${rad2("xwin", "#ffd98a", 0.6)}</defs>`;
+  s += rc(0, 0, ART_W, HORIZON + 4, "url(#xsky)");
+  for (let i = 0; i < 60; i++)
+    s += star(r2() * ART_W, r2() * 62, i % 10 === 0, i % 4 === 0 ? "#ffe9a8" : "#ffffff", i % 5 === 0 ? "tw1" : i % 7 === 0 ? "tw2" : "");
+  s += `<g class="tw2"><polygon points="0,50 90,30 220,44 330,24 460,40 600,20 600,46 460,58 330,42 220,62 90,50 0,68" fill="#5cf0b0" fill-opacity=".1"/></g>`;
+  s += ci(88, 32, 40, "url(#xmoon)") + ci(88, 32, 12, "#eef6ff") + ci(84, 29, 2.6, "#cfe0f2") + ci(92, 36, 2, "#cfe0f2");
+  const peaks = [
+    [-10, 90],
+    [60, 50],
+    [130, 84],
+    [210, 44],
+    [300, 86],
+    [390, 54],
+    [470, 88],
+    [560, 48],
+    [620, 90]
+  ];
+  s += poly([...peaks.map(([x, y]) => [x, y]), [620, HORIZON + 2], [-10, HORIZON + 2]], "#3b5c92");
+  peaks.forEach(([x, y], i) => {
+    if (i % 2 === 1)
+      s += poly([
+        [x - 14, y + 14],
+        [x, y],
+        [x + 14, y + 14],
+        [x + 6, y + 11],
+        [x, y + 16],
+        [x - 7, y + 11]
+      ], "#f2f7ff");
+  });
+  s += ridge(r2, 90, 18, "#cfdcf0") + ridge(r2, 96, 10, "#e4edf8");
+  const hx = 478;
+  s += rc(hx, HORIZON - 26, 52, 28, "#6a3a3a") + poly([
+    [hx - 6, HORIZON - 26],
+    [hx + 26, HORIZON - 46],
+    [hx + 58, HORIZON - 26]
+  ], "#f2f7ff") + poly([
+    [hx - 6, HORIZON - 26],
+    [hx + 26, HORIZON - 46],
+    [hx + 58, HORIZON - 26],
+    [hx + 50, HORIZON - 24],
+    [hx + 26, HORIZON - 40],
+    [hx + 2, HORIZON - 24]
+  ], "#c8d6ea") + rc(hx + 38, HORIZON - 50, 8, 14, "#7a4a4a") + rc(hx + 37, HORIZON - 52, 10, 3, "#f2f7ff");
+  s += rc(hx + 8, HORIZON - 18, 12, 10, "#ffd166", ' class="tw1"') + rc(hx + 8, HORIZON - 18, 12, 1, "#fff2b0") + rc(hx + 32, HORIZON - 18, 12, 10, "#ffd166") + ci(hx + 14, HORIZON - 12, 20, "url(#xwin)") + rc(hx + 23, HORIZON - 14, 6, 14, "#4a2a2a");
+  s += `<g class="fxup2"><circle cx="${hx + 42}" cy="${HORIZON - 56}" r="4" fill="#ffffff" fill-opacity=".6"/><circle cx="${hx + 46}" cy="${HORIZON - 64}" r="5" fill="#ffffff" fill-opacity=".4"/></g>`;
+  for (let i = 0; i < 9; i++)
+    s += ci(hx - 3 + i * 7.2, HORIZON - 26 + i % 2 * 1.5, 1.6, ["#ff5d6c", "#ffe066", "#6bd36b", "#4fc3f7"][i % 4], i % 2 ? ' class="tw1"' : ' class="tw2"');
+  const fir = (x, base, k) => rc(x - 1.5 * k, base - 2, 3 * k, 6 * k, "#4a3030") + [0, 1, 2, 3].map((j) => poly([
+    [x - (13 - j * 2.4) * k, base - j * 7.5 * k],
+    [x, base - j * 7.5 * k - 15 * k],
+    [x + (13 - j * 2.4) * k, base - j * 7.5 * k]
+  ], "#1f5a45") + poly([
+    [x - (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k],
+    [x, base - j * 7.5 * k - 15 * k],
+    [x + (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k]
+  ], "#e8f1fb")).join("");
+  [20, 52, 150, 246, 340, 420, 590].forEach((x, i) => {
+    s += fir(x, HORIZON + 2, 0.85 + i % 3 * 0.2);
+  });
+  s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#xgr)") + rc(0, HORIZON, ART_W, 2, "#ffffff");
+  for (let i = 0; i < 26; i++) {
+    const y = HORIZON + 10 + r2() * (ART_H - HORIZON - 18);
+    s += `<ellipse cx="${n1(r2() * ART_W)}" cy="${n1(y)}" rx="${n1(14 + r2() * 24)}" ry="${n1(2 + r2() * 3)}" fill="#9db6d8" fill-opacity=".28"/>`;
+  }
+  for (let i = 0; i < 40; i++)
+    s += rc(r2() * ART_W, HORIZON + 6 + r2() * (ART_H - HORIZON - 10), 1.4, 1.4, "#ffffff", i % 3 === 0 ? ' class="tw1"' : i % 3 === 1 ? ' class="tw2"' : "");
+  const tx = 36;
+  const tb = HORIZON + 24;
+  s += rc(tx - 3, tb - 4, 6, 10, "#6a4a34");
+  [0, 1, 2, 3, 4].forEach((j) => {
+    s += poly([
+      [tx - (24 - j * 4), tb - j * 14],
+      [tx, tb - j * 14 - 22],
+      [tx + (24 - j * 4), tb - j * 14]
+    ], j % 2 ? "#2b7a52" : "#237048");
+  });
+  s += poly([
+    [tx, tb - 98],
+    [tx + 3, tb - 91],
+    [tx + 10, tb - 91],
+    [tx + 4, tb - 86],
+    [tx + 6, tb - 79],
+    [tx, tb - 83],
+    [tx - 6, tb - 79],
+    [tx - 4, tb - 86],
+    [tx - 10, tb - 91],
+    [tx - 3, tb - 91]
+  ], "#ffe066", ' class="tw1"');
+  const orn = [
+    [-10, -10, "#ff5d6c"],
+    [8, -16, "#4fc3f7"],
+    [-4, -30, "#ffe066"],
+    [10, -38, "#ff5d6c"],
+    [-8, -48, "#b57cf5"],
+    [3, -60, "#ff9f43"],
+    [-3, -72, "#4fc3f7"]
+  ];
+  orn.forEach(([dx, dy, c], i) => {
+    s += ci(tx + dx, tb + dy, 2.4, c, i % 2 ? ' class="tw2"' : ' class="tw1"');
+  });
+  s += rc(tx + 16, tb, 14, 11, "#d9433f") + rc(tx + 22, tb, 2.4, 11, "#ffe066") + rc(tx + 16, tb + 4, 14, 2.4, "#ffe066") + rc(tx - 36, tb + 2, 12, 9, "#3f7ad9") + rc(tx - 31, tb + 2, 2.4, 9, "#ffffff") + rc(tx - 36, tb + 5, 12, 2.4, "#ffffff");
+  const sx = 560;
+  const sb = 214;
+  s += ci(sx, sb, 11, "#f4f8ff") + ci(sx, sb - 16, 8, "#f4f8ff") + ci(sx, sb - 28, 6, "#f4f8ff") + rc(sx - 4, sb - 30, 1.6, 1.6, "#222") + rc(sx + 2.4, sb - 30, 1.6, 1.6, "#222") + poly([
+    [sx, sb - 28],
+    [sx + 7, sb - 27],
+    [sx, sb - 26]
+  ], "#ff8a3a") + rc(sx - 7, sb - 35, 14, 2.6, "#222") + rc(sx - 4.5, sb - 43, 9, 9, "#222") + rc(sx - 7, sb - 24, 14, 2.6, "#d9433f");
+  for (let i = 0; i < 44; i++)
+    s += `<rect class="sn sn${i % 4}" x="${n1(r2() * ART_W)}" y="-6" width="${i % 5 === 0 ? 2.4 : 1.6}" height="${i % 5 === 0 ? 2.4 : 1.6}" fill="#ffffff" style="animation-delay:-${n1(r2() * 9)}s"/>`;
+  s += rc(0, ART_H - 5, ART_W, 5, "#8fa6c8", ' fill-opacity=".45"');
+  const css = ".sn{animation:snow 7s linear infinite}.sn1{animation-duration:9s}.sn2{animation-duration:6s}.sn3{animation-duration:11s}@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(-8px,128px)}100%{transform:translate(6px,262px)}}.fxup2{animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}";
+  return { svg: s, css };
+}
+function forestArt() {
+  const r2 = rng(53);
+  let s = `<defs>${lin("fsky", [
+    [0, "#6fc0ea"],
+    [0.6, "#bfe8f6"],
+    [1, "#f5f6d0"]
+  ])}${lin("fgr", [
+    [0, "#69bd5c"],
+    [1, "#3b8546"]
+  ])}${rad2("fsun", "#fff7c0", 0.75)}</defs>`;
+  s += rc(0, 0, ART_W, HORIZON + 4, "url(#fsky)");
+  s += ci(520, 26, 60, "url(#fsun)") + ci(520, 26, 15, "#fffbd0");
+  s += `<g class="tw2">${poly([
+    [512, 30],
+    [470, HORIZON + 6],
+    [520, HORIZON + 6]
+  ], "#ffffff", ' fill-opacity=".09"')}${poly([
+    [520, 30],
+    [540, HORIZON + 6],
+    [590, HORIZON + 6]
+  ], "#ffffff", ' fill-opacity=".08"')}${poly([
+    [506, 30],
+    [380, HORIZON + 6],
+    [430, HORIZON + 6]
+  ], "#ffffff", ' fill-opacity=".06"')}</g>`;
+  const cloud = (x, y, k, cls) => `<g class="${cls}">${ci(x, y, 9 * k, "#ffffff")}${ci(x + 12 * k, y - 4 * k, 11 * k, "#ffffff")}${ci(x + 26 * k, y, 9 * k, "#ffffff")}${rc(x - 8 * k, y, 42 * k, 8 * k, "#ffffff")}${rc(x - 8 * k, y + 5 * k, 42 * k, 3 * k, "#dcecf6")}</g>`;
+  s += cloud(60, 30, 1, "cl1") + cloud(230, 52, 0.8, "cl2") + cloud(360, 24, 0.9, "cl1");
+  s += ridge(r2, 80, 26, "#8cc9a0") + ridge(r2, 88, 20, "#6fb48a");
+  const crown = (x, base, k, c1, c2, c3) => ci(x - 11 * k, base - 22 * k, 11 * k, c1) + ci(x + 10 * k, base - 24 * k, 12 * k, c1) + ci(x, base - 34 * k, 13 * k, c2) + ci(x - 4 * k, base - 38 * k, 6 * k, c3) + ci(x + 9 * k, base - 30 * k, 4 * k, c3);
+  for (let i = 0; i < 9; i++) {
+    const x = 20 + i * 68 + r2() * 14;
+    s += rc(x - 2, HORIZON - 12, 4, 16, "#4a6a52") + crown(x, HORIZON - 2, 0.7, "#3f8f5a", "#4fa468", "#68bf7e");
+  }
+  const bigTree = (x, k) => poly([
+    [x - 6 * k, HORIZON + 14],
+    [x - 3 * k, HORIZON - 30],
+    [x + 3 * k, HORIZON - 30],
+    [x + 6 * k, HORIZON + 14]
+  ], "#6a4a2e") + rc(x - 1 * k, HORIZON - 26, 1.6, 36, "#52361f") + crown(x, HORIZON - 26, 1.5 * k, "#2c7a48", "#379a58", "#5bbd78");
+  s += bigTree(38, 1) + bigTree(222, 0.9) + bigTree(404, 1) + bigTree(578, 0.9);
+  s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#fgr)") + rc(0, HORIZON, ART_W, 2.5, "#8bd878") + groundRows("#a9e08c", 0.1);
+  for (let i = 0; i < 140; i++) {
+    const y = HORIZON + 8 + r2() * (ART_H - HORIZON - 12);
+    const k = 0.7 + (y - HORIZON) / (ART_H - HORIZON) * 0.9;
+    const x = r2() * ART_W;
+    s += rc(x, y - 3.4 * k, 1, 3.4 * k, "#8bd878") + rc(x + 2 * k, y - 4.6 * k, 1, 4.6 * k, "#a3e48a") + rc(x - 2 * k, y - 2.4 * k, 1, 2.4 * k, "#5aa853");
+  }
+  const flowerColors = ["#ffffff", "#ffe066", "#ff9fd0", "#c9a3ff"];
+  for (let i = 0; i < 44; i++) {
+    const y = HORIZON + 10 + r2() * (ART_H - HORIZON - 18);
+    const x = r2() * ART_W;
+    const c = flowerColors[i % 4];
+    s += rc(x, y, 1.6, 4, "#3f8a46") + ci(x + 0.8, y - 0.5, 1.9, c) + ci(x + 0.8, y - 0.5, 0.7, "#f2a93a");
+  }
+  const mush = (x, y, k) => rc(x - 1.5 * k, y - 4 * k, 3 * k, 5 * k, "#f3ead8") + `<ellipse cx="${x}" cy="${n1(y - 5 * k)}" rx="${n1(5 * k)}" ry="${n1(3.4 * k)}" fill="#e0453f"/>` + ci(x - 2 * k, y - 6 * k, 0.9 * k, "#fff") + ci(x + 2 * k, y - 5 * k, 0.9 * k, "#fff");
+  s += mush(150, 232, 1.2) + mush(160, 236, 0.8) + mush(372, 238, 1) + `<ellipse cx="258" cy="${HORIZON + 38}" rx="9" ry="4.5" fill="#9aa3a8"/><ellipse cx="256" cy="${HORIZON + 36}" rx="6" ry="2.6" fill="#b8c0c4"/>`;
+  s += `<ellipse cx="300" cy="238" rx="150" ry="8" fill="#a98458" fill-opacity=".55"/><ellipse cx="300" cy="237" rx="120" ry="5" fill="#c4a070" fill-opacity=".5"/>`;
+  const bf = (x, y, c, i) => `<g class="bf bf${i}" style="transform-origin:${x}px ${y}px"><g class="wg">${rc(x - 3, y - 2, 3, 3, c)}${rc(x + 1, y - 2, 3, 3, c)}</g>${rc(x - 0.4, y - 1, 1, 3, "#3a2a2a")}</g>`;
+  s += bf(120, 150, "#ff9fd0", 0) + bf(330, 140, "#ffd166", 1) + bf(470, 176, "#9fd0ff", 2);
+  s += rc(0, ART_H - 5, ART_W, 5, "#2c6a3a", ' fill-opacity=".45"');
+  const css = ".cl1{animation:cld 50s linear infinite}.cl2{animation:cld 75s linear infinite}@keyframes cld{0%{transform:translate(-50px,0)}100%{transform:translate(110px,0)}}.bf{animation:bfly 9s ease-in-out infinite}.bf1{animation-duration:12s}.bf2{animation-duration:7s}@keyframes bfly{0%{transform:translate(0,0)}25%{transform:translate(34px,-14px)}50%{transform:translate(70px,6px)}75%{transform:translate(30px,16px)}100%{transform:translate(0,0)}}.wg{animation:flap .5s step-end infinite}@keyframes flap{0%{opacity:1}50%{opacity:.35}}";
+  return { svg: s, css };
+}
+function partyArt(bg) {
+  switch (bg) {
+    case "city":
+      return cityArt();
+    case "christmas":
+      return christmasArt();
+    case "forest":
+      return forestArt();
+    default:
+      return nightArt();
+  }
+}
+
+// dist/shared/card-scenes-art.js
 var W = 420;
+var GROUND4 = 100;
+var STRIP = 120;
+function groundBand(r2, grad, top, blade, dots, dotCount) {
+  let s = rc(0, GROUND4 + 1, W, STRIP - GROUND4 - 1, `url(#${grad})`) + rc(0, GROUND4 + 1, W, 1.5, top);
+  for (let i = 0; i < 70; i++) {
+    const x = r2() * W;
+    const y = GROUND4 + 4 + r2() * 14;
+    const k = 0.7 + (y - GROUND4) / 18 * 0.7;
+    s += rc(x, y - 3 * k, 1, 3 * k, blade[0]) + rc(x + 1.8 * k, y - 4 * k, 1, 4 * k, blade[1]) + rc(x - 1.8 * k, y - 2 * k, 1, 2 * k, blade[2]);
+  }
+  for (let i = 0; i < dotCount; i++)
+    s += rc(r2() * W, GROUND4 + 5 + r2() * 12, 1.6, 1.6, dots[i % dots.length]);
+  return s;
+}
+function nightBackdrop() {
+  const r2 = rng(101);
+  let s = `<defs>${lin("bnsky", [
+    [0, "#0d1030"],
+    [0.6, "#25296a"],
+    [1, "#5b4a90"]
+  ])}${lin("bngr", [
+    [0, "#34447f"],
+    [1, "#1b2656"]
+  ])}${rad2("bnmoon", "#fff1c0", 0.5)}</defs>`;
+  s += rc(0, 0, W, GROUND4 + 1, "url(#bnsky)");
+  for (let i = 0; i < 52; i++)
+    s += star(r2() * W, r2() * 56, i % 9 === 0, i % 4 === 0 ? "#ffe9a8" : i % 3 === 0 ? "#bcb0ff" : "#ffffff", i % 5 === 0 ? "tw1" : i % 7 === 0 ? "tw2" : "");
+  s += ci(262, 28, 34, "url(#bnmoon)") + ci(262, 28, 10, "#fff1c0") + ci(259, 25, 2.4, "#e6d49c") + ci(265, 31, 1.8, "#e6d49c");
+  s += ridge(r2, 74, 24, "#1a1f52") + ridge(r2, 84, 14, "#222a62");
+  [
+    [14, 20],
+    [58, 16],
+    [214, 18],
+    [300, 16],
+    [402, 18]
+  ].forEach(([x, w], i) => {
+    const y = GROUND4 - 12;
+    s += rc(x, y, w, 12, "#2a2c62") + poly([
+      [x - 2, y],
+      [x + w / 2, y - 8],
+      [x + w + 2, y]
+    ], "#3a3070") + rc(x + 4, y + 4, 4, 4, "#ffd166", i % 2 ? ' class="tw1"' : "");
+  });
+  const pine = (x, k) => rc(x - 1, GROUND4 - 4, 2, 5, "#2a2230") + [0, 1, 2].map((j) => poly([
+    [x - (9 - j * 2) * k, GROUND4 - 3 - j * 6 * k],
+    [x, GROUND4 - 14 * k - j * 6 * k],
+    [x + (9 - j * 2) * k, GROUND4 - 3 - j * 6 * k]
+  ], j % 2 ? "#1f4a55" : "#1a3f4a")).join("");
+  [4, 44, 118, 196, 262, 372, 414].forEach((x, i) => {
+    s += pine(x, i % 2 ? 0.9 : 1.1);
+  });
+  s += groundBand(r2, "bngr", "#5a74b8", ["#5b7bc0", "#6f8fd4", "#4c6aae"], ["#ff9fd0", "#ffe27a", "#e8eaff", "#b69cff"], 22);
+  for (let i = 0; i < 9; i++)
+    s += `<circle class="ff ff${i % 3}" cx="${n1(r2() * W)}" cy="${n1(GROUND4 - 30 + r2() * 44)}" r="1.2" fill="#fff6a0" style="animation-delay:${n1(r2() * 4)}s"/>`;
+  const css = ".ff{animation:ffl 4s ease-in-out infinite}.ff1{animation-duration:5.2s}.ff2{animation-duration:3.4s}@keyframes ffl{0%{opacity:0;transform:translate(0,0)}35%{opacity:1}70%{opacity:.8;transform:translate(8px,-6px)}100%{opacity:0;transform:translate(14px,-2px)}}";
+  return { svg: s, css };
+}
+function cityBackdrop() {
+  const r2 = rng(113);
+  let s = `<defs>${lin("bcsky", [
+    [0, "#1c2250"],
+    [0.5, "#6b4f93"],
+    [0.85, "#e0856e"],
+    [1, "#ffc58a"]
+  ])}${rad2("bcsun", "#ffd9a0", 0.7)}</defs>`;
+  s += rc(0, 0, W, GROUND4 + 1, "url(#bcsky)");
+  for (let i = 0; i < 16; i++)
+    s += star(r2() * W, r2() * 34, false, "#ffffff", i % 4 === 0 ? "tw1" : "");
+  s += ci(330, 86, 44, "url(#bcsun)") + ci(330, 88, 12, "#ffe2b0");
+  const cloud = (x, y, w, c, cls) => `<g class="${cls}">${rc(x, y, w, 3, c)}${rc(x + 6, y - 2, w * 0.6, 2, c)}${rc(x + w * 0.3, y + 3, w * 0.5, 2, c)}</g>`;
+  s += cloud(30, 26, 52, "#f2a9a0", "bcl1") + cloud(180, 40, 64, "#e8929a", "bcl2") + cloud(320, 20, 44, "#f6b8a0", "bcl1");
+  const skyline = (seed, base, wMin, wMax, hMin, hMax, body, win, density, lit) => {
+    const q = rng(seed);
+    let out = "";
+    for (let x = -4; x < W; ) {
+      const w = wMin + q() * (wMax - wMin);
+      const h = hMin + q() * (hMax - hMin);
+      const y = base - h;
+      out += rc(x, y, w, h + 2, body);
+      if (q() < 0.3)
+        out += rc(x + w / 2 - 0.6, y - 8, 1.2, 8, body) + (lit ? ci(x + w / 2, y - 8, 1.3, "#ff5050", ' class="tw1"') : "");
+      for (let wy = y + 4; wy < base - 3; wy += 6)
+        for (let wx = x + 3; wx < x + w - 4; wx += 5)
+          if (q() < density)
+            out += rc(wx, wy, 2.4, 3, win, lit && q() < 0.1 ? ' class="tw2"' : "");
+      x += w + 1 + q() * 2;
+    }
+    return out;
+  };
+  s += skyline(7, GROUND4 + 1, 14, 26, 22, 52, "#4a4778", "#8a82b8", 0.22, false);
+  s += skyline(11, GROUND4 + 2, 18, 32, 14, 36, "#2c2d57", "#ffd166", 0.5, true);
+  const css = ".bcl1{animation:bcld 40s linear infinite}.bcl2{animation:bcld 60s linear infinite}@keyframes bcld{0%{transform:translate(-40px,0)}100%{transform:translate(90px,0)}}";
+  return { svg: s, css };
+}
+function christmasBackdrop() {
+  const r2 = rng(127);
+  let s = `<defs>${lin("bxsky", [
+    [0, "#0a1230"],
+    [0.55, "#1b3a72"],
+    [1, "#4a76ae"]
+  ])}${lin("bxgr", [
+    [0, "#f4f8ff"],
+    [0.6, "#d6e3f4"],
+    [1, "#b9cbe6"]
+  ])}${rad2("bxmoon", "#e6f2ff", 0.5)}</defs>`;
+  s += rc(0, 0, W, GROUND4 + 1, "url(#bxsky)");
+  for (let i = 0; i < 44; i++)
+    s += star(r2() * W, r2() * 52, i % 10 === 0, i % 4 === 0 ? "#ffe9a8" : "#ffffff", i % 5 === 0 ? "tw1" : i % 7 === 0 ? "tw2" : "");
+  s += `<g class="tw2"><polygon points="0,38 70,22 160,34 250,16 340,30 420,14 420,36 340,48 250,32 160,50 70,40 0,56" fill="#5cf0b0" fill-opacity=".1"/></g>`;
+  s += ci(W - 40, 26, 30, "url(#bxmoon)") + ci(W - 40, 26, 9, "#eef6ff") + ci(W - 43, 24, 2, "#cfe0f2");
+  const peaks = [
+    [-10, 80],
+    [40, 46],
+    [100, 76],
+    [160, 40],
+    [230, 78],
+    [290, 48],
+    [350, 80],
+    [410, 44],
+    [440, 82]
+  ];
+  s += poly([...peaks, [440, GROUND4 + 1], [-10, GROUND4 + 1]], "#3b5c92");
+  peaks.forEach(([x, y], i) => {
+    if (i % 2 === 1)
+      s += poly([
+        [x - 11, y + 11],
+        [x, y],
+        [x + 11, y + 11],
+        [x + 5, y + 8],
+        [x, y + 13],
+        [x - 6, y + 8]
+      ], "#f2f7ff");
+  });
+  s += ridge(r2, 84, 12, "#cfdcf0") + ridge(r2, 90, 7, "#e4edf8");
+  const fir = (x, k) => rc(x - 1, GROUND4 - 3, 2, 4, "#4a3030") + [0, 1, 2].map((j) => poly([
+    [x - (10 - j * 2) * k, GROUND4 - 3 - j * 6 * k],
+    [x, GROUND4 - 14 * k - j * 6 * k],
+    [x + (10 - j * 2) * k, GROUND4 - 3 - j * 6 * k]
+  ], "#1f5a45") + poly([
+    [x - (6 - j * 1.4) * k, GROUND4 - 7 - j * 6 * k],
+    [x, GROUND4 - 14 * k - j * 6 * k],
+    [x + (6 - j * 1.4) * k, GROUND4 - 7 - j * 6 * k]
+  ], "#e8f1fb")).join("");
+  [10, 48, 108, 232, 280, 408].forEach((x, i) => {
+    s += fir(x, 0.8 + i % 3 * 0.18);
+  });
+  s += rc(0, GROUND4 + 1, W, STRIP - GROUND4 - 1, "url(#bxgr)") + rc(0, GROUND4 + 1, W, 2, "#ffffff");
+  for (let i = 0; i < 10; i++)
+    s += `<ellipse cx="${n1(r2() * W)}" cy="${n1(GROUND4 + 7 + r2() * 11)}" rx="${n1(10 + r2() * 18)}" ry="${n1(1.4 + r2() * 1.6)}" fill="#9db6d8" fill-opacity=".3"/>`;
+  for (let i = 0; i < 22; i++)
+    s += rc(r2() * W, GROUND4 + 4 + r2() * 14, 1.3, 1.3, "#ffffff", i % 3 === 0 ? ' class="tw1"' : i % 3 === 1 ? ' class="tw2"' : "");
+  return { svg: s, css: "" };
+}
+function forestBackdrop() {
+  const r2 = rng(139);
+  let s = `<defs>${lin("bfsky", [
+    [0, "#081a1a"],
+    [0.6, "#12352e"],
+    [1, "#2a5a44"]
+  ])}${lin("bfgr", [
+    [0, "#2f5a3a"],
+    [1, "#183326"]
+  ])}${rad2("bfmoon", "#f4f0c0", 0.45)}</defs>`;
+  s += rc(0, 0, W, GROUND4 + 1, "url(#bfsky)");
+  for (let i = 0; i < 26; i++)
+    s += star(r2() * W, r2() * 40, i % 9 === 0, "#9fd8b4", i % 5 === 0 ? "tw1" : i % 7 === 0 ? "tw2" : "");
+  s += ci(250, 24, 28, "url(#bfmoon)") + ci(250, 24, 9, "#f4f0c0") + ci(247, 21, 1.8, "#d8d4a0");
+  s += ridge(r2, 72, 18, "#12302a") + ridge(r2, 82, 14, "#173828");
+  for (let i = 0; i < 10; i++) {
+    const x = 12 + i * 42 + r2() * 12;
+    s += rc(x - 1.5, GROUND4 - 26, 3, 28, "#10241f") + ci(x, GROUND4 - 32, 11, "#173828") + ci(x - 7, GROUND4 - 26, 7, "#1d4a32") + ci(x + 7, GROUND4 - 27, 8, "#1d4a32");
+  }
+  s += `<g class="bmist"><rect x="-20" y="78" width="140" height="6" fill="#9fd8b4" fill-opacity=".08"/><rect x="200" y="86" width="180" height="5" fill="#9fd8b4" fill-opacity=".07"/></g>`;
+  s += groundBand(r2, "bfgr", "#4a8a5a", ["#4a8a5a", "#5aa86a", "#2d5a3c"], ["#ffe27a", "#ffffff", "#ff9fd0", "#c9a3ff"], 18);
+  for (let i = 0; i < 5; i++) {
+    const x = 20 + r2() * 380;
+    s += poly([
+      [x, GROUND4 + 14],
+      [x - 5, GROUND4 + 6],
+      [x - 1, GROUND4 + 9],
+      [x, GROUND4 + 3],
+      [x + 1, GROUND4 + 9],
+      [x + 5, GROUND4 + 6]
+    ], "#3d7a4a");
+  }
+  return { svg: s, css: ".bmist{animation:bmist 18s ease-in-out infinite}@keyframes bmist{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,0)}}" };
+}
+
+// dist/shared/card-scenes.js
+var W2 = 420;
 var H = 190;
 var CELL = 32;
-var GROUND4 = 100;
+var GROUND5 = 100;
 var STRIP_Y = 120;
 var MARGIN = 14;
 var START_X = MARGIN;
@@ -7539,30 +8112,40 @@ function propArt(prop, x, base, scale) {
 var doorX = (doorCenter) => doorCenter - CELL / 2;
 var N3 = { violet: "#a78bfa", accent: "#ffd166", ground: "#2a2e52", grass: "#3b4a7a", stone: "#3a3f6e", stoneTop: "#5a66b0", wall: "#4a4f86", roof: "#8b3a4a", roofTop: "#b0505f", door: "#2a1f3d", windowOff: "#2e3256", windowOn: "#ffd166", bg: "#232640" };
 function nightScene() {
-  const stars = [[40, 18], [88, 34], [150, 14], [212, 26], [268, 12], [310, 30], [366, 16], [400, 40]].map(([x, y]) => rect2(x, y, 2, 2, N3.violet)).join("");
-  const moon = `<circle cx="${W - 44}" cy="26" r="9" fill="${N3.accent}"/><circle cx="${W - 40}" cy="23" r="8" fill="${N3.bg}"/>`;
-  const ground = rect2(0, GROUND4 + 1, W, STRIP_Y - GROUND4 - 1, N3.ground);
-  const grass = Array.from({ length: 22 }, (_, i) => rect2(MARGIN + i * 19, GROUND4 + 6, 9, 3, N3.grass)).join("");
+  const back = nightBackdrop();
   const blocks = [[130, 8], [146, 16], [162, 24], [178, 32], [242, 24], [258, 16], [274, 8]];
-  const stairs = blocks.map(([x, h]) => rect2(x, GROUND4 - h + 1, x === 178 ? 64 : 16, h, N3.stone) + rect2(x, GROUND4 - h + 1, x === 178 ? 64 : 16, 2, N3.stoneTop)).join("");
+  const stairs = blocks.map(([x, h]) => rect2(x, GROUND5 - h + 1, x === 178 ? 64 : 16, h, N3.stone) + rect2(x, GROUND5 - h + 1, x === 178 ? 64 : 16, 2, N3.stoneTop)).join("");
   const hx = 326;
   const hw = 72;
-  const roofRows = Array.from({ length: 8 }, (_, i) => rect2(hx - 6 + i * 5, GROUND4 - 40 - (i + 1) * 4 + 1, hw + 12 - i * 10, 4, i === 7 ? N3.roofTop : N3.roof)).join("");
+  const roofRows = Array.from({ length: 8 }, (_, i) => rect2(hx - 6 + i * 5, GROUND5 - 40 - (i + 1) * 4 + 1, hw + 12 - i * 10, 4, i === 7 ? N3.roofTop : N3.roof)).join("");
   const house = [
-    rect2(hx + 46, GROUND4 - 66, 8, 20, N3.wall),
-    rect2(hx, GROUND4 - 40 + 1, hw, 40, N3.wall),
+    rect2(hx + 46, GROUND5 - 66, 8, 20, N3.wall),
+    rect2(hx, GROUND5 - 40 + 1, hw, 40, N3.wall),
     roofRows,
-    rect2(339 + 8, GROUND4 - 26 + 1, 16, 26, N3.door),
-    rect2(339 + 20, GROUND4 - 14, 2, 2, N3.accent),
-    rect2(hx + 48, GROUND4 - 32, 14, 14, N3.windowOff)
+    rect2(339 + 8, GROUND5 - 26 + 1, 16, 26, N3.door),
+    rect2(339 + 20, GROUND5 - 14, 2, 2, N3.accent),
+    rect2(hx + 48, GROUND5 - 32, 14, 14, N3.windowOff)
   ].join("");
-  const lit = [rect2(hx + 48, GROUND4 - 32, 14, 14, N3.windowOn), rect2(hx + 54, GROUND4 - 32, 2, 14, N3.wall), rect2(hx + 48, GROUND4 - 26, 14, 2, N3.wall)].join("");
+  const stairDetail = blocks.map(([x, h]) => rect2(x, GROUND5 - h + 3, x === 178 ? 64 : 16, 1, "#2a2e58") + rect2(x + 7, GROUND5 - h + 3, 1, h - 2, "#2a2e58")).join("");
+  const houseDetail = [
+    ...Array.from({ length: 7 }, (_, i) => rect2(hx + 8 + i * 10, GROUND5 - 38, 1, 38, "#3f4478")),
+    ...Array.from({ length: 8 }, (_, i) => rect2(hx - 4 + i * 5 + 3, GROUND5 - 40 - (i + 1) * 4 + 3, Math.max(4, hw + 8 - i * 10 - 6), 1, "#6a2a3a")),
+    rect2(hx + 47, GROUND5 - 33, 16, 1, "#2a2e58"),
+    rect2(hx + 47, GROUND5 - 17, 16, 1, "#2a2e58"),
+    rect2(hx + 47, GROUND5 - 33, 1, 17, "#2a2e58"),
+    rect2(hx + 62, GROUND5 - 33, 1, 17, "#2a2e58"),
+    rect2(339 + 7, GROUND5 - 27, 18, 1, "#5a4a7a"),
+    rect2(339 + 7, GROUND5 - 27, 1, 27, "#5a4a7a"),
+    rect2(339 + 24, GROUND5 - 27, 1, 27, "#5a4a7a"),
+    rect2(hx + 45, GROUND5 - 68, 12, 2, "#5a5f9a")
+  ].join("");
+  const lit = [rect2(hx + 48, GROUND5 - 32, 14, 14, N3.windowOn), rect2(hx + 54, GROUND5 - 32, 2, 14, N3.wall), rect2(hx + 48, GROUND5 - 26, 14, 2, N3.wall)].join("");
   return {
     id: "night",
     bg: N3.bg,
     label: "walking around its house",
-    art: [stars, moon, ground, grass, stairs, house].join(""),
-    css: "",
+    art: [back.svg, stairs, stairDetail, house, houseDetail].join(""),
+    css: back.css,
     steps: [
       { k: "sig", i: 0, at: [START_X, 0], dir: 1 },
       { k: "walk", pts: [[START_X, 0], [106, 0], [170, 32], [194, 32]] },
@@ -7575,29 +8158,29 @@ function nightScene() {
     ],
     overlays: [
       { from: "house", to: "house", svg: lit },
-      { from: "house", to: "house", svg: zText(hx + 52, GROUND4 - 36, N3.violet) }
+      { from: "house", to: "house", svg: zText(hx + 52, GROUND5 - 36, N3.violet) }
     ]
   };
 }
 var C = { bg: "#1c2340", far: "#262c52", win: "#323a66", winOn: "#ffd166", side: "#3a4170", road: "#22264a", stripe: "#8d93c4", pole: "#555b8c", wood: "#7a5a3a", shop: "#3b4272", door: "#2a1f3d" };
 function cityScene() {
-  const stars = [[24, 10], [120, 8], [200, 14], [300, 9], [380, 12]].map(([x, y]) => rect2(x, y, 2, 2, "#8d93c4")).join("");
+  const back = cityBackdrop();
   const towers = [[0, 30, 48], [30, 26, 64], [56, 34, 40], [92, 28, 72], [120, 36, 52], [156, 30, 66], [186, 32, 44], [218, 28, 78], [246, 36, 56], [282, 30, 70], [312, 28, 46]];
   const skyline = towers.map(([x, w, h], i) => {
-    const body = rect2(x, GROUND4 - h, w, h, C.far);
+    const body = rect2(x, GROUND5 - h, w, h, C.far);
     const wins = [];
     for (let r2 = 0; r2 < Math.floor((h - 10) / 10); r2++) {
       for (let c = 0; c < Math.floor((w - 4) / 8); c++) {
         const on = (i * 5 + r2 * 3 + c * 7) % 4 < 2;
         const blink = on && (i + r2 + c) % 5 === 0 ? ` class="tw${(i + c) % 2 === 0 ? 1 : 2}"` : "";
-        wins.push(rect2(x + 4 + c * 8, GROUND4 - h + 6 + r2 * 10, 4, 5, on ? C.winOn : C.win, blink));
+        wins.push(rect2(x + 4 + c * 8, GROUND5 - h + 6 + r2 * 10, 4, 5, on ? C.winOn : C.win, blink));
       }
     }
     return body + wins.join("");
   }).join("");
-  const sidewalk = rect2(0, GROUND4 + 1, W, 7, C.side) + rect2(0, GROUND4 + 1, W, 1, "#5a6196");
-  const road = rect2(0, GROUND4 + 8, W, STRIP_Y - GROUND4 - 8, C.road) + Array.from({ length: 14 }, (_, i) => rect2(6 + i * 30, GROUND4 + 14, 14, 2, "#6a70a0")).join("");
-  const cross = Array.from({ length: 7 }, (_, i) => rect2(124 + i * 11, GROUND4 + 8, 6, STRIP_Y - GROUND4 - 8, C.stripe)).join("");
+  const sidewalk = rect2(0, GROUND5 + 1, W2, 7, C.side) + rect2(0, GROUND5 + 1, W2, 1, "#5a6196");
+  const road = rect2(0, GROUND5 + 8, W2, STRIP_Y - GROUND5 - 8, C.road) + Array.from({ length: 14 }, (_, i) => rect2(6 + i * 30, GROUND5 + 14, 14, 2, "#6a70a0")).join("");
+  const cross = Array.from({ length: 7 }, (_, i) => rect2(124 + i * 11, GROUND5 + 8, 6, STRIP_Y - GROUND5 - 8, C.stripe)).join("");
   const lamp = [rect2(44, 58, 3, 42, "#8088b8"), rect2(36, 54, 19, 4, "#8088b8"), rect2(38, 58, 15, 3, "#ffe9a8"), rect2(40, 61, 11, 8, "#ffd166", ' class="glow"'), rect2(36, 69, 19, 10, "#ffd166", ' class="glow"'), rect2(32, 79, 27, 21, "#ffd166", ' class="glow"')].join("");
   const light = [rect2(160, 56, 3, 44, C.pole), rect2(155, 30, 13, 28, "#14172e"), circle(161, 37, 3, "#5a2430"), circle(161, 44, 3, "#5a4e24"), circle(161, 51, 3, "#245a3a")].join("");
   const bench = [rect2(212, 84, 36, 3, C.wood), rect2(212, 92, 36, 4, C.wood), rect2(215, 96, 3, 5, "#5a4128"), rect2(243, 96, 3, 5, "#5a4128")].join("");
@@ -7611,13 +8194,14 @@ function cityScene() {
     rect2(336, 58, 26, 9, "#14172e")
   ].join("");
   const shopLit = [rect2(366, 62, 28, 20, "#ffd166"), rect2(379, 62, 2, 20, C.shop), rect2(366, 71, 28, 2, C.shop), rect2(336, 58, 26, 9, "#ffb14d"), rect2(341, 74, 16, 26, "#ffe9a8")].join("");
+  const shopDetail = [rect2(326, 54, 78, 1, "#00000040"), rect2(326, 54, 78, 2, "#7a2a36"), rect2(366, 62, 28, 1, "#5a6196"), rect2(366, 81, 28, 1, "#5a6196"), rect2(366, 62, 1, 20, "#5a6196"), rect2(393, 62, 1, 20, "#5a6196"), rect2(341, 74, 16, 1, "#5a6196"), rect2(341, 74, 1, 26, "#5a6196"), rect2(356, 74, 1, 26, "#5a6196"), rect2(336, 58, 26, 1, "#ffb14d")].join("");
   const car = [rect2(0, 107, 28, 8, "#d05a5a"), rect2(6, 102, 15, 6, "#d05a5a"), rect2(8, 103, 11, 4, "#9ad0ff"), rect2(3, 113, 6, 4, "#14172e"), rect2(19, 113, 6, 4, "#14172e"), rect2(25, 109, 3, 2, "#ffe9a8")].join("");
   return {
     id: "city",
     bg: C.bg,
     label: "walking around the city",
-    art: [stars, skyline, sidewalk, road, cross, lamp, light, bench, shop].join(""),
-    css: ".glow{opacity:.07;animation:glow 3s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.07}50%{opacity:.11}}",
+    art: [back.svg, sidewalk, road, cross, lamp, light, bench, shop, shopDetail].join(""),
+    css: back.css + ".glow{opacity:.07;animation:glow 3s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.07}50%{opacity:.11}}",
     steps: [
       { k: "sig", i: 0, at: [START_X, 0], dir: 1 },
       { k: "walk", pts: [[START_X, 0], [118, 0]] },
@@ -7643,14 +8227,13 @@ function cityScene() {
 }
 var X = { bg: "#141c3b", snow: "#c9d6f5", snowTop: "#f4f8ff", seam: "#b8c8ee", ice: "#e9f1ff", hill: "#26325e", hillLight: "#32407a", far: "#1c2548", pine: "#17402f" };
 function christmasScene() {
-  const stars = [[30, 10], [76, 26], [120, 8], [168, 20], [236, 10], [286, 24], [346, 8], [398, 20], [14, 40], [208, 40]].map(([x, y], i) => rect2(x, y, 2, 2, "#e8eaff", ` class="tw${i % 2 === 0 ? 1 : 2}"`)).join("");
-  const moon = circle(W - 40, 24, 10, "#fff6c0") + circle(W - 35, 21, 9, X.bg);
+  const back = christmasBackdrop();
   const hills = rect2(0, 78, 120, 23, X.hill) + rect2(0, 72, 70, 8, X.hill) + rect2(110, 84, 140, 17, X.hillLight) + rect2(260, 76, 160, 25, X.hill) + rect2(330, 70, 90, 8, X.hill);
   const pines = [8, 42, 300, 396].map((x) => rect2(x + 3, 70, 3, 30, "#10281f") + rect2(x, 80, 9, 8, X.pine) + rect2(x - 2, 88, 13, 8, X.pine) + rect2(x + 1, 72, 5, 8, X.pine) + rect2(x, 78, 9, 1, "#e9f1ff")).join("");
   const farHouse = (x, y, w, i) => rect2(x, y, w, 12, X.far) + rect2(x - 2, y - 3, w + 4, 3, "#e9f1ff") + rect2(x, y - 6, w, 3, "#e9f1ff") + rect2(x + 4, y + 3, 4, 4, "#ffd166", ` class="tw${i % 2 === 0 ? 1 : 2}"`) + rect2(x + w - 8, y + 3, 4, 4, "#ffd166");
   const farHouses = [farHouse(62, 88, 18, 0), farHouse(246, 88, 18, 1), farHouse(150, 90, 16, 1)].join("");
-  const ground = rect2(0, GROUND4 + 1, W, STRIP_Y - GROUND4 - 1, X.snow) + rect2(0, GROUND4 + 1, W, 3, X.snowTop) + [30, 120, 210, 300, 380].map((x) => rect2(x, GROUND4 + 9, 22, 2, X.snowTop)).join("") + [70, 170, 260, 340].map((x) => rect2(x, GROUND4 + 14, 2, 2, "#ffffff", ' class="tw1"')).join("");
-  const base = GROUND4 + 1;
+  const ground = rect2(0, GROUND5 + 1, W2, STRIP_Y - GROUND5 - 1, X.snow) + rect2(0, GROUND5 + 1, W2, 3, X.snowTop) + [30, 120, 210, 300, 380].map((x) => rect2(x, GROUND5 + 9, 22, 2, X.snowTop)).join("") + [70, 170, 260, 340].map((x) => rect2(x, GROUND5 + 14, 2, 2, "#ffffff", ' class="tw1"')).join("");
+  const base = GROUND5 + 1;
   const snowman = propArt("xmassnowman", 84, base, 2);
   const tree = propArt("xmastree", 168, base, 3);
   const gifts = propArt("giftbox", 150, base, 1) + propArt("giftbox", 138, base, 1);
@@ -7660,7 +8243,7 @@ function christmasScene() {
   const cx = 374;
   const dome2 = Array.from({ length: 6 }, (_, k) => {
     const hw = Math.round(Math.sqrt(36 * 36 - (6 * k + 3) ** 2));
-    return rect2(cx - hw, GROUND4 - 6 * (k + 1) + 1, hw * 2, 5, X.ice) + rect2(cx - hw, GROUND4 - 6 * (k + 1) + 6, hw * 2, 1, X.seam);
+    return rect2(cx - hw, GROUND5 - 6 * (k + 1) + 1, hw * 2, 5, X.ice) + rect2(cx - hw, GROUND5 - 6 * (k + 1) + 6, hw * 2, 1, X.seam);
   }).join("");
   const wreath = circle(cx, 76, 5, "none", ' stroke="#2f9e4f" stroke-width="3"') + rect2(cx - 1, 80, 3, 3, "#e5484d") + rect2(cx - 6, 74, 2, 2, "#e5484d") + rect2(cx + 4, 74, 2, 2, "#ffd34a", ' class="tw2"');
   const igloo = [dome2, rect2(cx - 8, 82, 16, 19, "#2a1f3d"), rect2(cx - 10, 80, 20, 3, X.ice), wreath].join("");
@@ -7698,8 +8281,8 @@ function christmasScene() {
     id: "christmas",
     bg: X.bg,
     label: "walking around a snowy christmas village",
-    art: [stars, moon, hills, pines, farHouses, ground, gifts, snowman, tree, rudolf, santa, sack, igloo, garland, flakes].join(""),
-    css: ".sf{animation:snowfall 6s linear infinite}@keyframes snowfall{0%{opacity:0;transform:translate(0,-4px)}10%{opacity:1}100%{opacity:.8;transform:translate(8px,102px)}}.pa0{animation:on2 0.8s step-end infinite}.pa1{animation:on2 0.8s step-end infinite;animation-delay:0.4s}",
+    art: [back.svg, farHouses, gifts, snowman, tree, rudolf, santa, sack, igloo, garland, flakes].join(""),
+    css: back.css + ".sf{animation:snowfall 6s linear infinite}@keyframes snowfall{0%{opacity:0;transform:translate(0,-4px)}10%{opacity:1}100%{opacity:.8;transform:translate(8px,102px)}}.pa0{animation:on2 0.8s step-end infinite}.pa1{animation:on2 0.8s step-end infinite;animation-delay:0.4s}",
     steps: [
       { k: "sig", i: 0, at: [START_X, 0], dir: 1 },
       { k: "walk", pts: [[START_X, 0], [46, 0]] },
@@ -7724,13 +8307,12 @@ function christmasScene() {
 }
 var F = { bg: "#10241f", far: "#173828", crown: "#1d4a32", crownLight: "#27613f", trunk: "#4a3524", ground: "#1f3a2a", grass: "#2d5a3c", log: "#6b4a2e", logEnd: "#8a6440", water: "#2c5f8f" };
 function forestScene() {
-  const stars = [[60, 10], [140, 18], [220, 8], [290, 20], [370, 10]].map(([x, y]) => rect2(x, y, 2, 2, "#9fd8b4")).join("");
-  const moon = circle(W - 70, 22, 9, "#f4f0c0") + circle(W - 66, 19, 8, F.bg);
-  const far = [[70, 40], [120, 52], [170, 36], [230, 48], [280, 40], [320, 56]].map(([x, h]) => [rect2(x - 3, GROUND4 - h, 6, h, F.far), rect2(x - 12, GROUND4 - h + 10, 24, 14, F.far), rect2(x - 8, GROUND4 - h + 2, 16, 10, F.far)].join("")).join("");
+  const back = forestBackdrop();
+  const far = [[70, 40], [120, 52], [170, 36], [230, 48], [280, 40], [320, 56]].map(([x, h]) => [rect2(x - 3, GROUND5 - h, 6, h, F.far), rect2(x - 12, GROUND5 - h + 10, 24, 14, F.far), rect2(x - 8, GROUND5 - h + 2, 16, 10, F.far)].join("")).join("");
   const bigTree = [rect2(18, 56, 12, 44, F.trunk), circle(24, 44, 26, F.crown), circle(14, 54, 16, F.crownLight), circle(36, 52, 16, F.crown)].join("");
-  const ground = rect2(0, GROUND4 + 1, W, STRIP_Y - GROUND4 - 1, F.ground) + Array.from({ length: 24 }, (_, i) => rect2(6 + i * 17, GROUND4 + 5 + i % 3 * 4, 8, 3, F.grass)).join("");
-  const pond = [rect2(188, GROUND4 + 3, 64, 14, F.water), rect2(194, GROUND4 + 6, 14, 1, "#7fb4ff"), rect2(226, GROUND4 + 11, 16, 1, "#7fb4ff")].join("");
-  const pondRipple = [rect2(198, GROUND4 + 7, 22, 1, "#d6ecff"), rect2(214, GROUND4 + 12, 26, 1, "#d6ecff"), rect2(204, GROUND4 + 5, 8, 1, "#d6ecff")].join("");
+  const ground = rect2(0, GROUND5 + 1, W2, STRIP_Y - GROUND5 - 1, F.ground) + Array.from({ length: 24 }, (_, i) => rect2(6 + i * 17, GROUND5 + 5 + i % 3 * 4, 8, 3, F.grass)).join("");
+  const pond = [rect2(188, GROUND5 + 3, 64, 14, F.water), rect2(194, GROUND5 + 6, 14, 1, "#7fb4ff"), rect2(226, GROUND5 + 11, 16, 1, "#7fb4ff")].join("");
+  const pondRipple = [rect2(198, GROUND5 + 7, 22, 1, "#d6ecff"), rect2(214, GROUND5 + 12, 26, 1, "#d6ecff"), rect2(204, GROUND5 + 5, 8, 1, "#d6ecff")].join("");
   const log = [rect2(70, 90, 60, 10, F.log), rect2(70, 90, 5, 10, F.logEnd), rect2(125, 90, 5, 10, F.logEnd), rect2(84, 94, 20, 1, "#523720"), rect2(100, 97, 16, 1, "#523720")].join("");
   const tree2 = [rect2(346, 40, 56, 60, F.trunk), circle(374, 34, 34, F.crown), circle(354, 42, 20, F.crownLight), circle(394, 40, 20, F.crown), rect2(358, 70, 16, 31, "#14100a"), rect2(360, 66, 12, 5, "#14100a")].join("");
   const hollowLit = [rect2(358, 70, 16, 31, "#ffd166"), rect2(360, 66, 12, 5, "#ffd166"), rect2(364, 86, 4, 6, "#ff9a3c")].join("");
@@ -7745,8 +8327,8 @@ function forestScene() {
     id: "forest",
     bg: F.bg,
     label: "walking around a quiet forest",
-    art: [stars, moon, far, bigTree, ground, pond, log, mush, tree2, flies].join(""),
-    css: ".ff{animation:ff 4s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(8px,-6px)}}",
+    art: [back.svg, bigTree, pond, log, mush, tree2, flies].join(""),
+    css: back.css + ".ff{animation:ff 4s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(8px,-6px)}}",
     steps: [
       { k: "sig", i: 0, at: [START_X, 0], dir: 1 },
       { k: "walk", pts: [[START_X, 0], [58, 0], [70, 10], [96, 10]] },
@@ -7961,7 +8543,7 @@ function renderProfileCard(input) {
     return names.map((n, i) => `<use class="a${key}_${i % 2}" href="#f_${n}" opacity="0"/>`).join("");
   };
   const walkFrames = () => [0, 1, 2, 3].map((i) => `<use class="wk${i}" href="#f_walk${i + 1}" opacity="0"/>`).join("");
-  const standY = (at) => GROUND4 - 31 - at[1];
+  const standY = (at) => GROUND5 - 31 - at[1];
   const petSvg = [];
   slots.forEach((s, i) => {
     const step = s.step;
@@ -7976,7 +8558,7 @@ function renderProfileCard(input) {
         return { t: at, x: q[0], y: -q[1] };
       });
       css.push(trackKeyframes(`${cls}k`, keys, loop));
-      petSvg.push(`<g transform="translate(0,${GROUND4 - 31})"><g class="${cls}"><g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}</g></g>`);
+      petSvg.push(`<g transform="translate(0,${GROUND5 - 31})"><g class="${cls}"><g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}</g></g>`);
     } else if (step.k === "hide") {
       css.push(visibleBetween(`${cls}k`, p(s.start), p(s.start + s.dur)));
     } else if (step.k === "sit" || step.k === "sleep" || step.k === "idle") {
@@ -8030,7 +8612,7 @@ function renderProfileCard(input) {
     ["TIPS", `${codex.tipsSeen}/${codex.tipsTotal}`]
   ];
   const chipW = 58;
-  const chipGap = (W - 2 * MARGIN - chips.length * chipW) / (chips.length - 1);
+  const chipGap = (W2 - 2 * MARGIN - chips.length * chipW) / (chips.length - 1);
   const chipY = STRIP_Y + 34;
   const chipsSvg = chips.map(([k, v], i) => {
     const x = MARGIN + i * (chipW + chipGap);
@@ -8041,21 +8623,21 @@ function renderProfileCard(input) {
     ].join("");
   }).join("");
   const barX = 236;
-  const barW = W - MARGIN - barX - 52;
+  const barW = W2 - MARGIN - barX - 52;
   const fill = Math.round(barW * Math.min(1, prog.into / prog.need) / 2) * 2;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}" font-family="'Courier New', Consolas, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', monospace">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W2}" height="${H}" viewBox="0 0 ${W2} ${H}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}" font-family="'Courier New', Consolas, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', monospace">`,
     `<title>${esc(label)}</title>`,
     `<style>${css.join("")}</style>`,
     `<defs>${defs}</defs>`,
-    rect2(0, 0, W, H, COLORS.bg),
-    rect2(0, 0, W, STRIP_Y, scene.bg),
+    rect2(0, 0, W2, H, COLORS.bg),
+    rect2(0, 0, W2, STRIP_Y, scene.bg),
     scene.art,
     petSvg.join(""),
     overlaySvg.join(""),
     still,
     // 정보줄
-    rect2(0, STRIP_Y, W, 2, COLORS.line),
+    rect2(0, STRIP_Y, W2, 2, COLORS.line),
     rect2(MARGIN, STRIP_Y + 12, 8, 8, COLORS.accent),
     `<text x="${MARGIN + 14}" y="${STRIP_Y + 20}" font-size="13" font-weight="700" fill="${COLORS.accent}">${esc(name || pet.speciesId.toUpperCase())}</text>`,
     `<text x="${MARGIN + 14 + textWidth(name || pet.speciesId.toUpperCase(), 13) + 8}" y="${STRIP_Y + 20}" font-size="11" fill="${COLORS.mute}">${esc((name ? `${pet.speciesId} ${stage}` : stage).toUpperCase())}</text>`,
@@ -8064,7 +8646,451 @@ function renderProfileCard(input) {
     rect2(barX, STRIP_Y + 12, Math.max(2, fill), 8, tier.color),
     `<text x="${barX + barW + 6}" y="${STRIP_Y + 20}" font-size="9" fill="${COLORS.mute}">${prog.into}/${prog.need}</text>`,
     chipsSvg,
-    `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="none" stroke="${COLORS.line}" stroke-width="4"/>`,
+    `<rect x="2" y="2" width="${W2 - 4}" height="${H - 4}" fill="none" stroke="${COLORS.line}" stroke-width="4"/>`,
+    `</svg>`
+  ].join("\n");
+}
+
+// dist/shared/card-party.js
+var PARTY_MAX = 20;
+var PARTY_W = 600;
+var PARTY_H = 300;
+var ARENA_H = 250;
+var FEET_MIN = 134;
+var FEET_MAX = 236;
+var PET_SCALE = 0.75;
+var PET = CELL * PET_SCALE;
+var SPEED2 = 26;
+var COLORS2 = {
+  line: "#6d28d9",
+  accent: "#ffd166",
+  mute: "#9aa0c8",
+  chip: "#2b2f55",
+  white: "#e8eaff",
+  violet: "#a78bfa"
+};
+var SKY = { night: "#232640", city: "#3a4666", christmas: "#1d2b4d", forest: "#7ec8ee" };
+function hash(s) {
+  let h = 2166136261;
+  for (const ch of s)
+    h = Math.imul(h ^ (ch.codePointAt(0) ?? 0), 16777619);
+  return h >>> 0;
+}
+var FOOD = [
+  [455, 196],
+  [505, 196]
+];
+var BED = [92, 190];
+var TOY = [292, 204];
+var topLeft = (feet) => [Math.round((feet[0] - PET / 2) * 10) / 10, Math.round((feet[1] - PET * (31 / 32)) * 10) / 10];
+var clampFeet = (p) => [Math.min(PARTY_W - 22, Math.max(22, p[0])), Math.min(FEET_MAX, Math.max(FEET_MIN, p[1]))];
+var POSE_FRAMES = {
+  idle: ["idleA", "idleB"],
+  sit: ["sitA", "sitB"],
+  sleep: ["sleepA", "sleepB"],
+  eat: ["eatA", "eatB"],
+  play: ["happyA", "happyB"]
+};
+var POSE_PERIOD = {
+  idle: 1.2,
+  sit: 1.2,
+  sleep: 2.4,
+  eat: 0.6,
+  play: 0.5
+};
+var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function planDay(seed, sigCount, sigSecs) {
+  const r2 = rng(seed);
+  const pick2 = (a, b) => a + r2() * (b - a);
+  const start = clampFeet([pick2(30, PARTY_W - 30), pick2(FEET_MIN, FEET_MAX)]);
+  const segs = [];
+  let at = start;
+  const go = (to) => {
+    const target = clampFeet(to);
+    const d = dist(at, target);
+    if (d > 3)
+      segs.push({ k: "walk", from: at, to: target, sec: d / SPEED2 });
+    at = d > 3 ? target : at;
+  };
+  const jitter = (c, rx, ry) => [c[0] + pick2(-rx, rx), c[1] + pick2(-ry, ry)];
+  const todo = ["sig", "eat", "sleep", "play", ...r2() < 0.6 ? ["sit"] : [], ...r2() < 0.5 ? ["wander"] : []];
+  for (let i = todo.length - 1; i > 0; i--) {
+    const j = Math.floor(r2() * (i + 1));
+    [todo[i], todo[j]] = [todo[j], todo[i]];
+  }
+  let sigIdx = Math.floor(r2() * 3);
+  for (const what of todo) {
+    if (what === "eat") {
+      go(jitter(FOOD[Math.floor(r2() * FOOD.length)], 20, 6));
+      segs.push({ k: "stay", pose: "eat", at, sec: pick2(4, 6), flip: false });
+    } else if (what === "sleep") {
+      go(jitter(BED, 38, 6));
+      segs.push({
+        k: "stay",
+        pose: "sleep",
+        at,
+        sec: pick2(9, 14),
+        flip: r2() < 0.5
+      });
+    } else if (what === "play") {
+      go(jitter(TOY, 22, 6));
+      segs.push({
+        k: "stay",
+        pose: "play",
+        at,
+        sec: pick2(4, 6),
+        flip: at[0] > TOY[0]
+      });
+    } else if (what === "sit") {
+      go(jitter([pick2(60, PARTY_W - 60), pick2(FEET_MIN, FEET_MAX)], 0, 0));
+      segs.push({
+        k: "stay",
+        pose: "sit",
+        at,
+        sec: pick2(3, 5),
+        flip: r2() < 0.5
+      });
+    } else if (what === "wander") {
+      go([pick2(30, PARTY_W - 30), pick2(FEET_MIN, FEET_MAX)]);
+    } else if (sigCount > 0) {
+      go([pick2(70, PARTY_W - 70), pick2(FEET_MIN, FEET_MAX)]);
+      const i = sigIdx++ % sigCount;
+      segs.push({
+        k: "sig",
+        i,
+        at,
+        dir: at[0] < PARTY_W / 2 ? 1 : -1,
+        sec: sigSecs[i] ?? 3
+      });
+    } else {
+      segs.push({ k: "stay", pose: "idle", at, sec: 2, flip: r2() < 0.5 });
+    }
+  }
+  go(start);
+  segs.push({
+    k: "stay",
+    pose: "idle",
+    at: start,
+    sec: pick2(1.5, 3),
+    flip: r2() < 0.5
+  });
+  const loop = segs.reduce((s, g) => s + g.sec, 0);
+  return { segs, loop, start };
+}
+var r3 = (n) => Math.round(n * 1e3) / 1e3;
+var pct2 = (n) => `${r3(n)}%`;
+var EPS = 2e-3;
+function visibleIntervals(name, raw, loop) {
+  const ivs = [];
+  for (const [a, b] of [...raw].sort((x, y) => x[0] - y[0])) {
+    const prev = ivs[ivs.length - 1];
+    if (prev && a - prev[1] <= loop * EPS * 2 / 100)
+      prev[1] = Math.max(prev[1], b);
+    else
+      ivs.push([a, b]);
+  }
+  const out = [];
+  const first = ivs[0];
+  out.push(`0%{opacity:${first[0] <= 2e-3 ? 1 : 0}}`);
+  for (const [a, b] of ivs) {
+    const from = a / loop * 100;
+    const to = b / loop * 100;
+    if (a > 2e-3)
+      out.push(`${pct2(from - EPS)}{opacity:0}`, `${pct2(from)}{opacity:1}`);
+    if (b < loop - 2e-3)
+      out.push(`${pct2(to)}{opacity:1}`, `${pct2(to + EPS)}{opacity:0}`);
+  }
+  const last = ivs[ivs.length - 1];
+  out.push(`100%{opacity:${last[1] >= loop - 2e-3 ? 1 : 0}}`);
+  return `@keyframes ${name}{${out.join("")}}`;
+}
+function trackKeys(name, keys, loop) {
+  const out = keys.map((k) => `${pct2(Math.min(100, k.t / loop * 100))}{transform:translate(${r3(k.p[0])}px,${r3(k.p[1])}px)}`);
+  return `@keyframes ${name}{${out.join("")}}`;
+}
+var spark2 = (x, y, c, cls) => `<g class="${cls}">${rect2(x, y - 2, 1, 5, c)}${rect2(x - 2, y, 5, 1, c)}</g>`;
+function fxArt2(fx) {
+  switch (fx) {
+    case "berry":
+      return `<g class="fxb">${rect2(27, 17, 3, 3, "#e05a6a")}${rect2(28, 16, 1, 1, "#6bd36b")}</g>`;
+    case "leaf":
+      return `<g class="fxb">${rect2(27, 17, 4, 2, "#6bd36b")}${rect2(28, 16, 2, 1, "#3fa05a")}</g>`;
+    case "notes":
+      return `<g class="fxup">${rect2(24, -2, 1, 6, "#ffd166")}${rect2(22, 3, 3, 2, "#ffd166")}${rect2(24, -2, 3, 1, "#ffd166")}</g>`;
+    case "dust":
+      return `<g class="fxdust">${rect2(-4, 29, 2, 2, "#9aa0c8")}${rect2(-9, 27, 2, 2, "#9aa0c8")}</g>`;
+    case "fire":
+      return `<g class="fxf">${rect2(30, 10, 5, 4, "#ffe066")}${rect2(35, 9, 5, 5, "#ffb02e")}${rect2(40, 8, 5, 6, "#ff7a2a")}</g>`;
+    case "bolt":
+    case "storm":
+      return `<g class="tw1"><path d="M34 -14 L30 -2 L36 -2 L31 14 L35 14 L28 30" fill="none" stroke="#7fd0ff" stroke-width="2.4"/></g>`;
+    case "wave":
+    case "waves":
+    case "splash":
+      return `<g class="wv">${rect2(-6, 30, 44, 3, "#2c5f8f")}${rect2(2, 30, 9, 1, "#9fd0ff")}</g>`;
+    case "bubbles":
+      return `<g class="fxup">${[
+        [4, 20, "#ff9fd0"],
+        [27, 16, "#9fe8ff"],
+        [14, 8, "#ffe9a0"]
+      ].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="none" stroke="${c}" stroke-width="1.2"/>`).join("")}</g>`;
+    default:
+      return spark2(3, 6, "#ffd166", "tw1") + spark2(29, 3, "#fff6c0", "tw2");
+  }
+}
+var SHARED_CSS2 = [
+  ...[0, 1, 2, 3].map((i) => `.wk${i}{animation:on4 0.6s step-end infinite;animation-delay:${(i * 0.15).toFixed(2)}s}`),
+  "@keyframes on4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}",
+  "@keyframes on2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}",
+  ".zz{animation:zfloat 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}",
+  "@keyframes zfloat{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-14px)}}",
+  ".tw1{animation:tw 2.4s step-end infinite}.tw2{animation:tw 3.1s step-end infinite}@keyframes tw{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}",
+  ".fxup{animation:fxup 1.5s ease-out infinite}@keyframes fxup{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(0,-8px)}}",
+  ".fxf{animation:on2 0.3s step-end infinite}.fxb{animation:on2 0.4s step-end infinite}",
+  ".fxdust{animation:fxdust 0.8s ease-out infinite}@keyframes fxdust{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(-6px,-3px)}}",
+  ".wv{animation:wv 1.2s step-end infinite}@keyframes wv{0%{transform:translate(0,0)}50%{transform:translate(2px,0)}}",
+  ".shk{animation:shk .16s step-end infinite}@keyframes shk{0%{transform:translate(-1px,0)}50%{transform:translate(1px,0)}}",
+  ".bob{animation:bob 0.5s ease-in-out infinite}@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-3px)}}",
+  ".ball{animation:ballb 1.1s ease-in-out infinite}@keyframes ballb{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-7px)}}",
+  ".steam{animation:fxup 2s ease-out infinite}",
+  // 이름표 반짝임: 빛이 훑고 지나가는 시간은 등급이 높을수록 짧다. 후광은 숨 쉬듯 밝아진다
+  ".shn{animation:shn 4s linear infinite}.shn3{animation-duration:3s}.shn4{animation-duration:2.2s}.shn5{animation-duration:1.5s}",
+  "@keyframes shn{0%{transform:translate(0,0)}55%{transform:translate(70px,0)}100%{transform:translate(70px,0)}}",
+  ".pg{animation:pg 1.8s ease-in-out infinite}@keyframes pg{0%,100%{opacity:.35}50%{opacity:1}}",
+  "@media (prefers-reduced-motion:reduce){*{animation:none!important}.still{opacity:1!important}}"
+].join("");
+var textW = (s, size) => Array.from(s).reduce((sum, ch) => sum + ((ch.codePointAt(0) ?? 0) > 11904 ? size : size * 0.6), 0);
+function nameTag(level, label, uid, animate = true) {
+  const tier = levelTier(level);
+  const t = tier.tier;
+  const w = Math.ceil(textW(label, 6)) + 6;
+  const x = Math.round((PET - w) / 2);
+  const delay = `animation-delay:-${(hash(uid) % 30 / 10).toFixed(1)}s`;
+  let out = "";
+  if (t >= 3)
+    out += `<rect${animate ? ' class="pg"' : ""} x="${x - 2}" y="-11" width="${w + 4}" height="13" fill="${tier.color}" fill-opacity="${t >= 5 ? 0.55 : 0.35}" style="${delay}"/>`;
+  out += rect2(x, -9, w, 9, tier.color);
+  if (t === 1)
+    out += `<rect x="${x + 0.4}" y="-8.6" width="${w - 0.8}" height="8.2" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width=".8"/>`;
+  if (t >= 2)
+    out += `<rect x="${x + 0.4}" y="-8.6" width="${w - 0.8}" height="8.2" fill="none" stroke="#ffffff" stroke-opacity="${t >= 5 ? 0.9 : 0.65}" stroke-width=".8"/>`;
+  if (t >= 5)
+    out += `<rect x="${x - 1}" y="-10" width="${w + 2}" height="11" fill="none" stroke="#fff3b0" stroke-width=".8"/>`;
+  out += `<text x="${PET / 2}" y="-2.2" text-anchor="middle" font-size="6" font-weight="700" fill="${tier.onColor}">${esc2(label)}</text>`;
+  if (t >= 2 && animate) {
+    const cid = `tc${uid}`;
+    out += `<clipPath id="${cid}"><rect x="${x}" y="-9" width="${w}" height="9"/></clipPath><g clip-path="url(#${cid})"><g class="shn shn${t}" style="${delay}"><polygon points="${x - 10},0 ${x - 4},-9 ${x + 1},-9 ${x - 5},0" fill="#ffffff" fill-opacity="${t >= 4 ? 0.85 : 0.6}"/></g></g>`;
+  }
+  if (t >= 4)
+    out += `<g${animate ? ' class="tw1"' : ""}>${rect2(x - 3, -7, 1, 4, "#fff6c0")}${rect2(x - 4.5, -5.5, 4, 1, "#fff6c0")}</g>`;
+  if (t >= 5)
+    out += `<g${animate ? ' class="tw2"' : ""}>${rect2(x + w + 2, -8, 1, 4, "#fff6c0")}${rect2(x + w + 0.5, -6.5, 4, 1, "#fff6c0")}</g><g${animate ? ' class="tw1"' : ""}>${rect2(x + w / 2 - 0.5, -14, 1, 3, "#ffffff")}${rect2(x + w / 2 - 1.5, -13, 3, 1, "#ffffff")}</g>`;
+  const lvColor = t >= 5 ? "#ffe27a" : "#fff";
+  const lv = `<text x="${PET / 2}" y="${t >= 5 ? -14.5 : -11.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="${lvColor}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">LV${level}</text>`;
+  return out + lv;
+}
+var esc2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var BED_COLORS = {
+  night: ["#4b2f6e", "#7d55a0", "#e8eaff"],
+  city: ["#3a4a6e", "#5f78a8", "#e8eaff"],
+  christmas: ["#9c2a34", "#d9433f", "#ffffff"],
+  forest: ["#7a5a34", "#a8814a", "#f3ead8"]
+};
+function arenaArt(bg, css) {
+  const art2 = partyArt(bg);
+  css.push(art2.css);
+  const bowls = FOOD.map(([x, y]) => `<ellipse cx="${x}" cy="${y + 1}" rx="14" ry="3" fill="#000" fill-opacity=".22"/>` + rect2(x - 11, y - 8, 22, 8, "#b9753a") + rect2(x - 11, y - 3, 22, 3, "#9a5e2c") + rect2(x - 12, y - 10, 24, 3, "#e6b070") + rect2(x - 8, y - 14, 4, 4, "#e05a6a") + rect2(x - 3, y - 15, 4, 5, "#f2a93a") + rect2(x + 2, y - 14, 5, 4, "#6bd36b")).join("");
+  const [bedDark, bedMid, pillow] = BED_COLORS[bg];
+  const bed = `<ellipse cx="${BED[0]}" cy="${BED[1] + 12}" rx="58" ry="4" fill="#000" fill-opacity=".2"/>` + rect2(BED[0] - 52, BED[1] - 4, 104, 16, bedDark) + rect2(BED[0] - 48, BED[1] - 2, 96, 12, bedMid) + rect2(BED[0] - 48, BED[1] - 2, 96, 2, "#ffffff", ' fill-opacity=".18"') + rect2(BED[0] - 44, BED[1] - 7, 22, 8, pillow) + rect2(BED[0] + 22, BED[1] - 7, 22, 8, pillow) + rect2(BED[0] - 44, BED[1] - 1, 22, 2, "#000", ' fill-opacity=".1"');
+  const ball = `<ellipse cx="${TOY[0]}" cy="${TOY[1] + 1}" rx="7" ry="2" fill="#000" fill-opacity=".22"/><g class="ball"><circle cx="${TOY[0]}" cy="${TOY[1] - 6}" r="6" fill="#ff6a6a"/><rect x="${TOY[0] - 6}" y="${TOY[1] - 7}" width="12" height="2" fill="#fff"/><circle cx="${TOY[0] - 2}" cy="${TOY[1] - 9}" r="1.4" fill="#fff" fill-opacity=".7"/></g>`;
+  return art2.svg + bed + bowls + ball;
+}
+function partyStats(pets) {
+  const list = pets.slice(0, PARTY_MAX);
+  return {
+    count: list.length,
+    topLevel: list.reduce((m, p) => Math.max(m, levelOf(p.pet.xp)), 0)
+  };
+}
+function renderPartyCard(input) {
+  const bg = input.background ?? DEFAULT_BACKGROUND;
+  const list = input.pets.slice(0, PARTY_MAX);
+  const css = [SHARED_CSS2];
+  const defs = [];
+  const defKey = /* @__PURE__ */ new Map();
+  const frameDefined = /* @__PURE__ */ new Set();
+  const altDone = /* @__PURE__ */ new Set();
+  const body = [];
+  const stills = [];
+  const tags = [];
+  const prefixOf = (p, stage) => {
+    const key = `${p.pet.speciesId}|${stage}|${JSON.stringify(p.style)}`;
+    let id = defKey.get(key);
+    if (!id) {
+      id = `s${defKey.size}`;
+      defKey.set(key, id);
+    }
+    return { id, set: spriteSet(p.pet.speciesId, stage, p.style) };
+  };
+  const useFrame = (pre, n) => {
+    const key = `${pre.id}_${n}`;
+    if (!frameDefined.has(key)) {
+      frameDefined.add(key);
+      defs.push(`<g id="${key}">${spriteRects(pre.set.frames[n], pre.set.palette)}</g>`);
+    }
+    return key;
+  };
+  const altFrames = (pre, names, period) => {
+    if (names.length === 1)
+      return `<use href="#${useFrame(pre, names[0])}"/>`;
+    const k = Math.round(period * 10);
+    if (!altDone.has(k)) {
+      altDone.add(k);
+      css.push(`.a${k}_0{animation:on2 ${period}s step-end infinite}.a${k}_1{animation:on2 ${period}s step-end infinite;animation-delay:${(period / 2).toFixed(2)}s}`);
+    }
+    return names.map((n, i) => `<use class="a${k}_${i % 2}" href="#${useFrame(pre, n)}" opacity="0"/>`).join("");
+  };
+  const flipAttr = (flipped) => flipped ? ` transform="translate(${CELL},0) scale(-1,1)"` : "";
+  list.forEach((p, idx) => {
+    const stage = p.stage ?? stageOf(p.pet);
+    const pre = prefixOf(p, stage);
+    const sigs = signaturesOf(p.pet.speciesId, stage);
+    const plans = sigs.map((s) => signaturePlan(s, p.pet.speciesId));
+    const day = planDay(hash(`${p.pet.speciesId}:${idx}:${Math.floor(p.pet.xp / 100)}`), plans.length, plans.map((q) => q.sec));
+    const timed = [];
+    let t = 0;
+    const put = (seg) => {
+      timed.push({ seg, t0: t, t1: t + seg.sec });
+      t += seg.sec;
+    };
+    for (const seg of day.segs) {
+      put(seg);
+      if (seg.k === "sig") {
+        const plan = plans[seg.i];
+        const off = Math.max(...plan.beats.map((b) => Math.abs(b.move?.dx1 ?? 0))) * PET_SCALE * seg.dir;
+        if (Math.abs(off) > 2) {
+          const from = clampFeet([seg.at[0] + off, seg.at[1]]);
+          put({
+            k: "walk",
+            from,
+            to: seg.at,
+            sec: Math.abs(from[0] - seg.at[0]) / SPEED2 + 0.01
+          });
+        }
+      }
+    }
+    const loop = Math.max(1, r3(t));
+    const keys = [];
+    const pushKey = (tt, feet) => {
+      const tl = topLeft(feet);
+      const prev = keys[keys.length - 1];
+      if (prev && prev.p[0] === tl[0] && prev.p[1] === tl[1] && prev.t === tt)
+        return;
+      keys.push({ t: tt, p: tl });
+    };
+    for (const { seg, t0, t1 } of timed) {
+      if (seg.k === "walk") {
+        pushKey(t0 + (keys.length ? 1e-3 : 0), seg.from);
+        pushKey(t1, seg.to);
+      } else {
+        pushKey(t0 + (keys.length ? 1e-3 : 0), seg.at);
+        pushKey(t1, seg.at);
+      }
+    }
+    const first = keys[0];
+    if (first.t > 0)
+      keys.unshift({ t: 0, p: first.p });
+    const lastK = keys[keys.length - 1];
+    if (lastK.t < loop)
+      keys.push({ t: loop, p: lastK.p });
+    css.push(`.t${idx}{animation:t${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`t${idx}k`, keys, loop));
+    const ivs = /* @__PURE__ */ new Map();
+    const add = (key, a, b) => {
+      ivs.set(key, [...ivs.get(key) ?? [], [a, b]]);
+    };
+    const poseBody = /* @__PURE__ */ new Map();
+    const sigGroups = [];
+    for (const { seg, t0, t1 } of timed) {
+      if (seg.k === "walk") {
+        const flip = seg.to[0] < seg.from[0];
+        const key = `w${flip ? 1 : 0}`;
+        add(key, t0, t1);
+        if (!poseBody.has(key))
+          poseBody.set(key, `<g${flipAttr(flip)}>${[0, 1, 2, 3].map((i) => `<use class="wk${i}" href="#${useFrame(pre, `walk${i + 1}`)}" opacity="0"/>`).join("")}</g>`);
+      } else if (seg.k === "stay") {
+        const key = `${seg.pose}${seg.flip ? 1 : 0}`;
+        add(key, t0, t1);
+        if (!poseBody.has(key)) {
+          const zs = seg.pose === "sleep" ? `<text class="zz" x="${CELL - 6}" y="12" font-size="9" font-weight="700" fill="${COLORS2.violet}">Z</text><text class="zz zz2" x="${CELL}" y="4" font-size="7" font-weight="700" fill="${COLORS2.violet}">z</text>` : "";
+          const fx = seg.pose === "eat" ? fxArt2("berry") : "";
+          const inner = `<g${flipAttr(seg.flip)}>${altFrames(pre, POSE_FRAMES[seg.pose], POSE_PERIOD[seg.pose])}${fx}</g>${zs}`;
+          poseBody.set(key, seg.pose === "play" ? `<g class="bob">${inner}</g>` : inner);
+        }
+      } else {
+        const plan = plans[seg.i];
+        const beats = plan.beats.map((b, k) => {
+          const bc = `g${idx}s${t0.toFixed(0)}b${k}`;
+          const b0 = t0 + b.from * seg.sec;
+          const b1 = t0 + b.to * seg.sec;
+          css.push(`.${bc}{opacity:0;animation:${bc}k ${r3(loop)}s linear infinite}`);
+          if (b.move) {
+            const f = (tt) => r3(tt / loop * 100);
+            const dx = (v) => r3(v * seg.dir);
+            css.push(`@keyframes ${bc}k{0%{opacity:0}${pct2(Math.max(0, f(b0) - EPS))}{opacity:0}${pct2(f(b0))}{opacity:1;transform:translate(${dx(b.move.dx0)}px,${b.move.dy0}px)}${pct2(f(b1))}{opacity:1;transform:translate(${dx(b.move.dx1)}px,${b.move.dy1}px)}${pct2(f(b1) + EPS)}{opacity:0}100%{opacity:0}}`);
+          } else
+            css.push(visibleIntervals(`${bc}k`, [[b0, b1]], loop));
+          const flipped = seg.dir === -1 !== !!b.flip;
+          let inner = `<g${flipAttr(flipped)}>${altFrames(pre, b.frames, 0.8)}${b.fx ? fxArt2(b.fx) : ""}</g>`;
+          if (b.bob)
+            inner = `<g class="bob">${inner}</g>`;
+          if (b.shake)
+            inner = `<g class="shk">${inner}</g>`;
+          return `<g class="${bc}">${inner}</g>`;
+        });
+        sigGroups.push(beats.join(""));
+      }
+    }
+    const poseSvg = [...poseBody].map(([key, svg]) => {
+      const cls = `q${idx}${key}`;
+      css.push(`.${cls}{opacity:0;animation:${cls}k ${r3(loop)}s linear infinite}`, visibleIntervals(`${cls}k`, ivs.get(key), loop));
+      return `<g class="${cls}">${svg}</g>`;
+    });
+    const shadow = `<ellipse cx="${r3(PET / 2)}" cy="${r3(PET * (31 / 32) + 0.5)}" rx="${r3(PET * 0.3)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
+    const feetY = Math.round(day.start[1]);
+    body.push({
+      y: feetY,
+      svg: `<g class="t${idx}">${shadow}<g transform="scale(${PET_SCALE})">${poseSvg.join("")}${sigGroups.join("")}</g></g>`
+    });
+    const s0 = topLeft(day.start);
+    const tagLabel = p.name?.trim() || getSpecies(p.pet.speciesId).name;
+    const tag = nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}`);
+    tags.push(`<g class="t${idx}">${tag}</g>`);
+    stills.push(`<g class="still" opacity="0" transform="translate(${s0[0]},${s0[1]})"><g transform="scale(${PET_SCALE})"><use href="#${useFrame(pre, "idleA")}"/></g>${nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}s`, false)}</g>`);
+  });
+  body.sort((a, b) => a.y - b.y);
+  const stats = partyStats(list);
+  const label = `${stats.count} pets playing together, top level ${stats.topLevel}`;
+  const chips = [["PETS", `${stats.count}/${PARTY_MAX}`]];
+  const chipsSvg = chips.map(([k, v], i) => {
+    const x = PARTY_W - 14 - (chips.length - i) * 78 + 6;
+    return rect2(x, ARENA_H + 8, 72, 32, COLORS2.chip) + `<text x="${x + 36}" y="${ARENA_H + 20}" text-anchor="middle" font-size="8" fill="${COLORS2.mute}">${k}</text><text x="${x + 36}" y="${ARENA_H + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="${COLORS2.white}">${esc2(v)}</text>`;
+  }).join("");
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${PARTY_W}" height="${PARTY_H}" viewBox="0 0 ${PARTY_W} ${PARTY_H}" shape-rendering="crispEdges" role="img" aria-label="${esc2(label)}" font-family="'Courier New', Consolas, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', monospace">`,
+    `<title>${esc2(label)}</title>`,
+    `<style>${css.join("")}</style>`,
+    `<defs>${defs.join("")}</defs>`,
+    rect2(0, 0, PARTY_W, PARTY_H, SKY[bg]),
+    arenaArt(bg, css),
+    body.map((b) => b.svg).join(""),
+    tags.join(""),
+    stills.join(""),
+    rect2(0, ARENA_H, PARTY_W, 2, COLORS2.line),
+    rect2(0, ARENA_H + 2, PARTY_W, PARTY_H - ARENA_H - 2, "#232640"),
+    rect2(14, ARENA_H + 16, 8, 8, COLORS2.accent),
+    `<text x="28" y="${ARENA_H + 25}" font-size="14" font-weight="700" fill="${COLORS2.accent}">MY PET PARTY</text>`,
+    chipsSvg,
+    `<rect x="2" y="2" width="${PARTY_W - 4}" height="${PARTY_H - 4}" fill="none" stroke="${COLORS2.line}" stroke-width="4"/>`,
     `</svg>`
   ].join("\n");
 }
@@ -8079,11 +9105,11 @@ function sanitizePetName(v) {
 }
 
 // dist/shared/card-endpoint.js
-var W2 = 420;
+var W3 = 420;
 var H2 = 190;
 var DAY_MS = 864e5;
 function notFoundSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}"><rect width="${W2}" height="${H2}" rx="6" fill="#232640"/><rect x="1.5" y="1.5" width="${W2 - 3}" height="${H2 - 3}" rx="5" fill="none" stroke="#6d28d9" stroke-width="3"/><text x="${W2 / 2}" y="${H2 / 2 - 4}" text-anchor="middle" font-family="monospace" font-size="16" fill="#ffd166">NO PET CARD</text><text x="${W2 / 2}" y="${H2 / 2 + 18}" text-anchor="middle" font-family="monospace" font-size="11" fill="#9aa0c8">LOG IN WITH GITHUB IN THE APP</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W3}" height="${H2}" viewBox="0 0 ${W3} ${H2}"><rect width="${W3}" height="${H2}" rx="6" fill="#232640"/><rect x="1.5" y="1.5" width="${W3 - 3}" height="${H2 - 3}" rx="5" fill="none" stroke="#6d28d9" stroke-width="3"/><text x="${W3 / 2}" y="${H2 / 2 - 4}" text-anchor="middle" font-family="monospace" font-size="16" fill="#ffd166">NO PET CARD</text><text x="${W3 / 2}" y="${H2 / 2 + 18}" text-anchor="middle" font-family="monospace" font-size="11" fill="#9aa0c8">LOG IN WITH GITHUB IN THE APP</text></svg>`;
 }
 var num = (v, max) => typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0;
 function readExtras(raw, speciesId, now) {
@@ -8132,7 +9158,35 @@ function renderCardFromRow(row, now = Date.now()) {
   });
   return { svg, status: species ? "ok" : "empty" };
 }
+function readPartyPet(raw, now) {
+  if (typeof raw !== "object" || raw === null)
+    return null;
+  const e = raw;
+  if (!isSpeciesId(e["species_id"]))
+    return null;
+  const species = e["species_id"];
+  const xp = typeof e["xp"] === "number" && Number.isFinite(e["xp"]) ? Math.max(0, Math.min(2e6, Math.floor(e["xp"]))) : 0;
+  const style = {
+    variant: isVariant(e["variant"]) ? e["variant"] : DEFAULT_STYLE.variant,
+    accessory: isAccessory(e["accessory"]) ? e["accessory"] : DEFAULT_STYLE.accessory,
+    neck: isNeck(e["neck"]) ? e["neck"] : "none",
+    effect: isEffect(e["effect"]) ? e["effect"] : "none"
+  };
+  const name = sanitizePetName(e["name"]);
+  const stage = e["stage"] === "baby" || e["stage"] === "adult" || e["stage"] === "legend" && hasLegendForm(species) ? e["stage"] : void 0;
+  return { pet: { ...createPet(species, now), xp }, style, ...name ? { name } : {}, ...stage ? { stage } : {} };
+}
+function renderPartyFromRow(row, now = Date.now()) {
+  if (!row || row.found !== true || row.mode !== "party" || !Array.isArray(row.party))
+    return null;
+  const pets = row.party.slice(0, PARTY_MAX).map((r2) => readPartyPet(r2, now)).filter((p) => p !== null);
+  if (pets.length === 0)
+    return null;
+  return renderPartyCard({ pets, background: isCardBackground(row.background) ? row.background : DEFAULT_BACKGROUND });
+}
 export {
   readExtras,
-  renderCardFromRow
+  readPartyPet,
+  renderCardFromRow,
+  renderPartyFromRow
 };

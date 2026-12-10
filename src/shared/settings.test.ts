@@ -10,7 +10,7 @@ describe('sanitizeSettings', () => {
   });
 
   it('유효한 값은 그대로 받는다', () => {
-    const s = { petScale: 2, inspectEnabled: false, scanSeconds: 30, tipMinutes: 0, autoUpdate: false, showNews: false, showCompanion: false, showWater: false, errorReports: true, disabledRules: ['contrast'], ignored: ['http://localhost:3000/|img-alt|img'], variant: 'pastel', accessory: 'crown', neck: 'scarf', effect: 'hearts', prop: 'ball', petName: '콩이', displayStage: 'baby', cardSpecies: 'fox', language: 'en' };
+    const s = { petScale: 2, inspectEnabled: false, scanSeconds: 30, tipMinutes: 0, autoUpdate: false, showNews: false, showCompanion: false, showWater: false, errorReports: true, disabledRules: ['contrast'], ignored: ['http://localhost:3000/|img-alt|img'], variant: 'pastel', accessory: 'crown', neck: 'scarf', effect: 'hearts', prop: 'ball', petName: '콩이', displayStage: 'baby', cardSpecies: 'fox', cardMode: 'party', cardParty: ['a', 'b'], language: 'en' };
     expect(sanitizeSettings(s)).toEqual(s);
   });
 
@@ -37,6 +37,14 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ cardSpecies: 'penguin' }).cardSpecies).toBe('penguin');
     expect(sanitizeSettings({ cardSpecies: 'chimera' }).cardSpecies).toBe('current');
     expect(sanitizeSettings({}).cardSpecies).toBe('current');
+  });
+
+  it('프로필 카드 종류는 single·party 만, 파티는 중복 없는 id 최대 20개만 받는다', () => {
+    expect(sanitizeSettings({ cardMode: 'party' }).cardMode).toBe('party');
+    for (const bad of ['grid', 1, null, undefined]) expect(sanitizeSettings({ cardMode: bad }).cardMode).toBe('single');
+    expect(sanitizeSettings({ cardParty: ['a', 'a', 3, 'b'] }).cardParty).toEqual(['a', 'b']);
+    expect(sanitizeSettings({ cardParty: Array.from({ length: 30 }, (_, i) => `p${i}`) }).cardParty).toHaveLength(20);
+    expect(sanitizeSettings({ cardParty: 'x' }).cardParty).toEqual([]);
   });
 
   it('허용하지 않는 값은 항목별로 기본값으로 바꾼다(나머지는 유지)', () => {
