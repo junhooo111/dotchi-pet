@@ -42,3 +42,21 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  mac-package:
+    # 배포하는 맥 zip 을 실제로 만들어 풀고 띄워 본다. 소스 스모크로는 번들 구성 오류(앱이 아예 안 켜짐)를 못 잡는다.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack:mac
+        env:
+          PYTHON: python3
+      - name: Packaged app smoke
+        timeout-minutes: 5
+        run: bash scripts/mac-package-smoke.sh
