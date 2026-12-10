@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.39.11-offline-tickets",
+      "date": "2026-12-10",
+      "title": "로그인 전에 얻은 뽑기권이 사라지지 않아요",
+      "body": "로그인하기 전에 받은 보상은 이제 대기열에 두었다가 로그인하면 받아요. 출석·업데이트 선물도 로그인하면 서버가 줘요. 전에 사라진 뽑기권은 되돌려 드렸어요.",
+      "en": {
+        "title": "Tickets earned before login no longer disappear",
+        "body": "Rewards earned before logging in are now queued and received when you log in. Daily and update gifts are given after login. Tickets lost earlier were restored."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.39.11"
+    },
+    {
       "id": "v0.39.10-gift-crash-fix",
       "date": "2026-12-09",
       "title": "선물 상자를 받을 때 나던 오류를 고쳤어요",
@@ -318,17 +329,6 @@
         "body": "Squirrel, hedgehog, deer, cow, wolf, horse, koala and kangaroo join the gacha. Uncommon now has 7 animals, so each one is less likely."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.23.0"
-    },
-    {
-      "id": "v0.22.1-card-fix",
-      "date": "2026-12-01",
-      "title": "프로필 카드의 동물 정보를 바로잡았어요",
-      "body": "카드에 고른 동물에 다른 동물의 닉네임이나 장식이 붙어 보이던 문제를 고쳤어요. 이제 카드에는 고른 동물 자신의 이름과 모습이 나와요.",
-      "en": {
-        "title": "Profile card shows the right animal",
-        "body": "Fixed the card showing another animal's nickname or decorations on the animal you picked. It now shows that animal's own name and look."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.22.1"
     }
   ]
 }

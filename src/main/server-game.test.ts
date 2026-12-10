@@ -196,6 +196,28 @@ describe('뽑기권 획득 대기열', () => {
     expect(new ServerGame(rpc, dir).pendingCount).toBe(1); // 앱을 다시 켜도 남아 있다
   });
 
+  it('로그인 전에 얻은 획득은 queueGrant 로 대기열에 두고(같은 열쇠는 한 번, 파일에도 저장), 로그인(activate)하면 보내 뽑기권에 반영한다', async () => {
+    const { rpc, calls } = fakeRpc({ import_local_collection: () => ok({ imported: false }), grant_tickets: () => ok({ granted: 2, tickets: 12 }) }, profileTables);
+    const dir = tmpDir();
+    const g = new ServerGame(rpc, dir);
+    expect(g.queueGrant({ kind: 'care', amount: 1, key: 'care:7' })).toBe(true);
+    expect(g.queueGrant({ kind: 'care', amount: 1, key: 'care:7' })).toBe(true);
+    expect(g.queueGrant({ kind: 'uptime', amount: 1, key: '2026-12-10' })).toBe(true);
+    expect(g.pendingCount).toBe(2);
+    expect(new ServerGame(rpc, dir).pendingCount).toBe(2);
+    expect((await g.activate()).ok).toBe(true);
+    expect(calls.filter((c) => c.fn === 'grant_tickets')).toHaveLength(2);
+    expect(g.pendingCount).toBe(0);
+    expect(g.state?.tickets).toBe(12); // 보낸 뒤의 서버 뽑기권이 상태에 들어 있다
+  });
+
+  it('대기열이 가득 차면 queueGrant 는 false 를 돌려준다', () => {
+    const { rpc } = fakeRpc({});
+    const g = new ServerGame(rpc, tmpDir());
+    for (let i = 0; i < 100; i++) expect(g.queueGrant({ kind: 'care', amount: 1, key: `care:${i}` })).toBe(true);
+    expect(g.queueGrant({ kind: 'care', amount: 1, key: 'care:100' })).toBe(false);
+  });
+
   it('서버가 거절(상한·잘못된 요청)하면 대기열에 두지 않는다', async () => {
     const { rpc } = fakeRpc({ grant_tickets: () => fail('invalid_grant') });
     const g = new ServerGame(rpc, tmpDir());

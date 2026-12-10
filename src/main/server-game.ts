@@ -357,7 +357,8 @@ export class ServerGame {
     const imp = await this.rpc.call<{ imported: boolean; reason?: string }>('import_local_collection');
     if (imp.error && isNetwork(imp.error.message)) return { ok: false, message: friendlyError(imp.error.message) };
     const r = await this.refresh();
-    if (r.ok) void this.flushPending();
+    // 로그인하기 전에 쌓아 둔 획득을 서버에 보낸 뒤에 돌려줘야, 호출한 쪽이 맞춰 읽는 뽑기권에 그만큼이 들어 있다
+    if (r.ok) await this.flushPending();
     return r;
   }
 
@@ -488,6 +489,18 @@ export class ServerGame {
     if (r.error || !r.data) return null;
     if (this.state) this.state = { ...this.state, tickets: r.data.tickets };
     return r.data;
+  }
+
+  /**
+   * 로그인하기 전(또는 서버 준비 전)에 얻은 뽑기권 획득을 대기열에 둔다. 로그인하면 flushPending 이 서버에 보내고,
+   * 양과 하루 상한은 서버가 정한다. 같은 열쇠는 한 번만 둔다. 대기열이 가득 차면 false.
+   */
+  queueGrant(g: Grant): boolean {
+    if (this.pending.some((p) => p.kind === g.kind && p.key === g.key)) return true;
+    if (this.pending.length >= MAX_PENDING) return false;
+    this.pending.push(g);
+    this.savePending();
+    return true;
   }
 
   /**

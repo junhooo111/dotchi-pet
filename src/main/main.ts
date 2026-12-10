@@ -591,6 +591,18 @@ function saveCollectionSafe(): void {
  */
 function serverAward(kind: Grant['kind'], count: number, perCall: number, keyBase: string, text: (granted: number) => string): boolean {
   const game = serverGame;
+  if (game && count > 0 && !serverOn()) {
+    // 로그인 전(또는 서버 준비 전): 로컬 뽑기권으로 쥐고 있으면 로그인 때 서버 값으로 덮여 사라진다.
+    // 그래서 대기열에 두었다가 로그인하면 서버에 보내(양·상한은 서버가 정한다) 받는다.
+    let queued = true;
+    for (let i = 0; i < Math.ceil(count / perCall); i++) queued = game.queueGrant({ kind, amount: Math.min(perCall, count - i * perCall), key: `${keyBase}:${i}` }) && queued;
+    if (queued) {
+      collection = { ...collection, tickets: Math.max(0, collection.tickets - count) };
+      saveCollectionSafe();
+      announceTickets(auth?.user ? L('뽑기권을 받을 준비가 되면 알려 드려요', 'You will get your ticket(s) once the server is ready') : L(`뽑기권 +${count}장은 로그인하면 받을 수 있어요`, `+${count} ticket(s) will arrive when you log in`));
+      return true;
+    }
+  }
   if (!serverOn() || !game || count <= 0) return false;
   collection = { ...collection, tickets: Math.max(0, collection.tickets - count) };
   saveCollectionSafe();
@@ -776,6 +788,8 @@ function checkDaily(): void {
     });
     return;
   }
+  // 서버 기반 앱에서 로그인 전이면 출석 뽑기권을 로컬로 쥐지 않는다(로그인 때 서버 값으로 덮여 사라진다). 로그인하면 서버가 준다.
+  if (serverGame) return;
   const r = claimDaily(collection, localDay(Date.now()));
   if (r.tickets === 0) return;
   collection = r.collection;
@@ -3631,8 +3645,9 @@ if (!app.requestSingleInstanceLock()) {
         collection = { ...collection, appVersion: app.getVersion() };
       } else {
         const gift = claimUpdateGift(collection, app.getVersion());
-        collection = gift.collection;
-        updateGift = gift.tickets;
+        // 서버 기반 앱의 업데이트 선물은 로그인하면 서버가 준다. 로컬로 쥐면 로그인 때 덮여 사라지니 버전만 기억한다.
+        collection = serverGame ? { ...gift.collection, tickets: collection.tickets } : gift.collection;
+        updateGift = serverGame ? 0 : gift.tickets;
       }
     }
     const startPet = activeOwned(collection);
