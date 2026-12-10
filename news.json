@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.41.1-mac-launch",
+      "date": "2026-12-10",
+      "title": "맥에서 앱이 안 켜지던 문제를 고쳤어요",
+      "body": "맥 버전이 켜지지 않던 문제를 고쳤어요. 맥에서 쓰는 분은 릴리스 페이지에서 새 파일을 받아 응용 프로그램 폴더의 앱을 바꿔 주세요. 키우던 펫은 그대로예요.",
+      "en": {
+        "title": "Fixed the Mac app not opening",
+        "body": "The macOS version would not open. Mac users: download the new file from the release page and replace the app in Applications. Your pets stay as they are."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.41.1"
+    },
+    {
       "id": "v0.41.0-card-perspective",
       "date": "2026-12-10",
       "title": "프로필 카드에 원근감·크기 조절·연못이 생겼어요",
@@ -318,17 +329,6 @@
         "body": "When you switch the pet you raise, friends' companion pets and your profile card now follow. Fixed new colors showing as unlocked before you owned them."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.25.1"
-    },
-    {
-      "id": "v0.25.0-more-cosmetics",
-      "date": "2026-12-01",
-      "title": "새 꾸미기 27가지가 왔어요",
-      "body": "모자 9, 목 장식 5, 효과 4, 소품 5, 색 4가지가 꾸미기 뽑기에 나와요. 월계관·티아라·햇살 왕관, 별빛 오라, 수정 구슬을 찾아보세요.",
-      "en": {
-        "title": "27 new cosmetics",
-        "body": "9 hats, 5 neck items, 4 effects, 5 props and 4 colors join the cosmetic gacha. Look for the laurel wreath, tiara, sunburst crown, starlight aura and crystal ball."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.25.0"
     }
   ]
 }
