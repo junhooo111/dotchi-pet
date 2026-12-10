@@ -17,7 +17,8 @@ import { planShownPet } from '../shared/shown-pet.js';
 import { NO_LOOK, lookFromSettings } from '../shared/pet-look.js';
 import { pickCardPet } from '../shared/card-pick.js';
 import { PARTY_MAX, renderPartyCard } from '../shared/card-party.js';
-import { buildLayoutPets, buildPartyPets, isCardMode, livePartyIds, sanitizePartyIds, suggestParty, type CardMode } from '../shared/profile-card.js';
+import { clampSize } from '../shared/card-size.js';
+import { buildLayoutPets, buildPartyPets, isCardMode, livePartyIds, sanitizePartyIds, sanitizeSizes, suggestParty, type CardMode } from '../shared/profile-card.js';
 import { BACKEND, cardMarkdown } from '../shared/backend.js';
 import { AccountSync, backupLocal, type Choice, type ConflictInfo } from './account-sync.js';
 import { awayLook, mergeReturn, returnFromView, returnText, type SittingReturn } from '../shared/sitting-return.js';
@@ -910,7 +911,7 @@ function applySettings(patch: unknown): Settings {
     console.error('설정 저장 실패', error);
   }
   if (settings.language !== before.language && win && !win.isDestroyed()) win.webContents.send('pet:lang', currentLang());
-  if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop || settings.petName !== before.petName || settings.displayStage !== before.displayStage || settings.cardSpecies !== before.cardSpecies || settings.cardMode !== before.cardMode || JSON.stringify(settings.cardParty) !== JSON.stringify(before.cardParty)) scheduleCardPush();
+  if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop || settings.petName !== before.petName || settings.displayStage !== before.displayStage || settings.cardSpecies !== before.cardSpecies || settings.cardMode !== before.cardMode || JSON.stringify(settings.cardParty) !== JSON.stringify(before.cardParty) || settings.cardSize !== before.cardSize || JSON.stringify(settings.cardSizes) !== JSON.stringify(before.cardSizes)) scheduleCardPush();
   if (settings.variant !== before.variant || settings.accessory !== before.accessory || settings.neck !== before.neck || settings.effect !== before.effect || settings.prop !== before.prop) {
     const had = collection;
     saveActiveLook();
@@ -1202,9 +1203,11 @@ interface ProfileDraft {
   background: CardBackground;
   party: string[];
   species: SpeciesId | 'current';
+  size: number;
+  sizes: Record<string, number>;
 }
 
-const savedDraft = (): ProfileDraft => ({ mode: settings.cardMode, background: savedBackground, party: settings.cardParty, species: settings.cardSpecies });
+const savedDraft = (): ProfileDraft => ({ mode: settings.cardMode, background: savedBackground, party: settings.cardParty, species: settings.cardSpecies, size: settings.cardSize, sizes: settings.cardSizes });
 
 /** 창이 보낸 값을 믿지 않고 다시 거른다 */
 function readDraft(raw: unknown): ProfileDraft {
@@ -1216,6 +1219,8 @@ function readDraft(raw: unknown): ProfileDraft {
     background: isCardBackground(r['background']) ? r['background'] : savedBackground,
     party: livePartyIds(collection, sanitizePartyIds(r['party'])),
     species: species as SpeciesId | 'current',
+    size: clampSize(r['size']),
+    sizes: sanitizeSizes(r['sizes']),
   };
 }
 
@@ -1230,7 +1235,7 @@ function syncForCard(): PetState {
 function buildCardSvg(d: ProfileDraft): string {
   const current = syncForCard();
   if (d.mode === 'party') {
-    return renderPartyCard({ pets: buildPartyPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName } }, d.party), background: d.background });
+    return renderPartyCard({ pets: buildPartyPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName }, sizes: d.sizes }, d.party), background: d.background });
   }
   // 카드에는 고른 동물(없으면 지금 키우는 동물) 자신의 레벨·모습이 나온다.
   // 서버 카드와 같은 규칙으로 한 마리를 골라, 그 개체의 이름·모습만 쓴다(지금 키우는 개체가 아니면 기본 모습).
@@ -1242,6 +1247,7 @@ function buildCardSvg(d: ProfileDraft): string {
     style: ((l) => ({ variant: l.variant, accessory: l.accessory, neck: l.neck, effect: l.effect }))(pick.isActive ? lookFromSettings(settings) : (pick.owned?.look ?? NO_LOOK)),
     prop: pick.isActive ? settings.prop : (pick.owned?.look?.prop ?? 'none'),
     background: d.background,
+    size: d.size,
     codex: buildCodex(growth, growthCtx(), Date.now()),
   });
 }
@@ -1267,6 +1273,8 @@ async function profileView(message = '', ok = true) {
     background: savedBackground,
     party: livePartyIds(collection, settings.cardParty),
     species: settings.cardSpecies,
+    size: settings.cardSize,
+    sizes: settings.cardSizes,
     pets,
     speciesOptions,
     suggested: suggestParty(collection),
@@ -1284,7 +1292,7 @@ async function profileSave(raw: unknown) {
     const view = await backgroundsView();
     if (!view.owned.includes(d.background)) return { ...(await profileView(L('아직 사지 않은 배경이에요. 먼저 사야 저장할 수 있어요', 'You have not bought this background yet. Buy it to save'), false)), saved: false };
   }
-  applySettings({ cardMode: d.mode, cardParty: d.party, cardSpecies: d.species });
+  applySettings({ cardMode: d.mode, cardParty: d.party, cardSpecies: d.species, cardSize: d.size, cardSizes: d.sizes });
   if (online && rpc) {
     const r = await rpc.call('set_card_background', { p_bg: d.background });
     if (r.error) return { ...(await profileView(friendlyError(r.error.message), false)), saved: false };
@@ -2708,10 +2716,10 @@ let lastLayoutPush = '';
 async function pushCardLayout(force = false): Promise<boolean> {
   const game = serverGame;
   if (!serverOn() || !game) return false;
-  const pets = settings.cardMode === 'party' ? buildLayoutPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName } }, settings.cardParty) : [];
-  const key = JSON.stringify([settings.cardMode, pets]);
+  const pets = settings.cardMode === 'party' ? buildLayoutPets({ collection, active: { look: lookFromSettings(settings), name: settings.petName }, sizes: settings.cardSizes }, settings.cardParty) : [];
+  const key = JSON.stringify([settings.cardMode, pets, settings.cardSize]);
   if (!force && key === lastLayoutPush) return true;
-  const ok = await game.pushCardLayout(settings.cardMode, pets);
+  const ok = await game.pushCardLayout(settings.cardMode, pets, settings.cardSize);
   if (ok) lastLayoutPush = key;
   return ok;
 }

@@ -6,6 +6,7 @@
  * 순수 함수라서 시계·파일·화면 없이 테스트한다.
  */
 import { PARTY_MAX, type PartyPet } from './card-party.js';
+import { clampSize } from './card-size.js';
 import type { Collection, OwnedPet } from './collection.js';
 import { NO_LOOK, type PetLook } from './pet-look.js';
 import { stageOf, type Stage } from './pet.js';
@@ -24,6 +25,19 @@ export interface LayoutPet {
   neck: string;
   effect: string;
   stage?: Stage;
+  size: number;
+}
+
+/** 개체별 크기 배율 표를 안전하게: 문자열 id → 0.5~2, 1 이 아닌 것만 */
+export function sanitizeSizes(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return out;
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (id === '' || id.length > 64 || Object.keys(out).length >= 200) continue;
+    const size = clampSize(v);
+    if (size !== 1) out[id] = size;
+  }
+  return out;
 }
 
 /** 파티 id 목록을 안전하게: 문자열만, 중복 없이, 최대 PARTY_MAX 마리 */
@@ -57,6 +71,8 @@ export interface PartyContext {
   collection: Collection;
   /** 지금 키우는 개체의 설정 속 모습·이름 */
   active: { look: PetLook; name: string };
+  /** 개체별 크기 배율(없으면 1) */
+  sizes?: Readonly<Record<string, number>>;
 }
 
 /** 이 화면에서 바로 그릴 파티 */
@@ -69,6 +85,7 @@ export function buildPartyPets(ctx: PartyContext, ids: readonly string[]): Party
       style: { variant: look.variant, accessory: look.accessory, neck: look.neck, effect: look.effect },
       ...(name ? { name } : {}),
       stage: stageOf(o.pet),
+      size: clampSize(ctx.sizes?.[id]),
     };
   });
 }
@@ -78,6 +95,6 @@ export function buildLayoutPets(ctx: PartyContext, ids: readonly string[]): Layo
   return livePartyIds(ctx.collection, ids).map((id) => {
     const o = ctx.collection.pets[id] as OwnedPet;
     const { look, name } = cardLookOf(o, id === ctx.collection.active, ctx.active);
-    return { id, name, variant: look.variant, accessory: look.accessory, neck: look.neck, effect: look.effect };
+    return { id, name, variant: look.variant, accessory: look.accessory, neck: look.neck, effect: look.effect, size: clampSize(ctx.sizes?.[id]) };
   });
 }

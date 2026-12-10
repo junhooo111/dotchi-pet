@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "v0.41.0-card-perspective",
+      "date": "2026-12-10",
+      "title": "프로필 카드에 원근감·크기 조절·연못이 생겼어요",
+      "body": "여러 마리 카드에서 동물이 멀수록 작게 보이고, 마리마다 크기를 조절할 수 있어요. 물 동물은 연못에서 헤엄치고, 크리스마스엔 산타 썰매가 날아다녀요.",
+      "en": {
+        "title": "Profile card: perspective, pet sizes and a pond",
+        "body": "On party cards pets look smaller when far away, and you can resize each pet. Water pets swim in a pond, and Santa's sleigh flies by at Christmas."
+      },
+      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.41.0"
+    },
+    {
       "id": "v0.40.0-profile-party-card",
       "date": "2026-12-10",
       "title": "GitHub 프로필에 동물 20마리까지!",
@@ -318,17 +329,6 @@
         "body": "9 hats, 5 neck items, 4 effects, 5 props and 4 colors join the cosmetic gacha. Look for the laurel wreath, tiara, sunburst crown, starlight aura and crystal ball."
       },
       "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.25.0"
-    },
-    {
-      "id": "v0.24.0-pokedex-last-pet",
-      "date": "2026-12-01",
-      "title": "도감은 남고, 마지막 한 마리도 팔 수 있어요",
-      "body": "한 번 만난 동물은 팔아도 도감에 남아요. 마지막 한 마리도 경매장에 올릴 수 있고, 키우는 동물도 조합이나 성장 재료로 쓸 수 있어요.",
-      "en": {
-        "title": "Your collection log stays, and the last pet can be sold",
-        "body": "Animals you have met stay in your collection log even after you sell them. You can sell your last pet, and use the one you are raising for fusion or growth."
-      },
-      "url": "https://github.com/junhooo111/dotchi-pet/releases/tag/v0.24.0"
     }
   ]
 }

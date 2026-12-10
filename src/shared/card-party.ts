@@ -8,15 +8,17 @@
  *
  * 순수 함수라서 시계·파일·화면 없이 테스트한다. 글자는 영문 대문자·숫자만 쓴다(card.ts 와 같은 이유).
  */
+import { clampSize } from './card-size.js';
 import { levelOf, levelTier, stageOf, type PetState, type Stage } from './pet.js';
 import { getSpecies, spriteSet, type PetStyle, type SpeciesId } from './species.js';
 import type { FrameName } from './art/frames.js';
 import { signaturesOf } from './signatures.js';
 import { signaturePlan, type Beat, type SigFx } from './card-signature.js';
-import { partyArt, rng } from './card-party-art.js';
+import { AQUATIC, POND, WATER_COLORS, partyArt, rng } from './card-party-art.js';
 import { CELL, DEFAULT_BACKGROUND, rect, spriteRects, type CardBackground } from './card-scenes.js';
 
 /** 한 카드에 올릴 수 있는 최대 마리 수 */
+export { SIZE_MAX, SIZE_MIN, clampSize } from './card-size.js';
 export const PARTY_MAX = 20;
 
 export const PARTY_W = 600;
@@ -26,7 +28,6 @@ const GROUND_TOP = 100; // 하늘과 땅의 경계
 const FEET_MIN = 134; // 발이 닿는 줄의 범위
 const FEET_MAX = 236;
 const PET_SCALE = 0.75; // 앱의 32px 펫을 24px 로 줄여 그린다
-const PET = CELL * PET_SCALE;
 const SPEED = 26; // 걷는 속도(px/초)
 
 export interface PartyPet {
@@ -34,6 +35,8 @@ export interface PartyPet {
   style: PetStyle;
   name?: string;
   stage?: Stage;
+  /** 크기 배율(기본 1 = 24px). SIZE_MIN~SIZE_MAX 안으로 맞춘다 */
+  size?: number;
 }
 
 export interface PartyInput {
@@ -70,10 +73,24 @@ const FOOD: readonly Pt[] = [
 const BED: Pt = [92, 190];
 const TOY: Pt = [292, 204];
 
-/** 스프라이트 왼쪽 위(= 트랙 좌표)로 바꾼다: 발 가운데 → 그림 칸 왼쪽 위 */
-const topLeft = (feet: Pt): Pt => [Math.round((feet[0] - PET / 2) * 10) / 10, Math.round((feet[1] - PET * (31 / 32)) * 10) / 10];
+/** 원근: 마당 안쪽(위, FEET_MIN)은 멀어서 작고 바깥쪽(아래, FEET_MAX)은 가까워 크다. 발 높이(y)에 따라 선형으로 변한다. */
+const DEPTH_FAR = 0.62;
+const DEPTH_NEAR = 1.3;
+const depth = (y: number): number => DEPTH_FAR + ((Math.min(FEET_MAX, Math.max(FEET_MIN, y)) - FEET_MIN) / (FEET_MAX - FEET_MIN)) * (DEPTH_NEAR - DEPTH_FAR);
+/** 이름표 크기: 멀리 있어도 읽히게 펫보다 변화가 작다(0.8~1) */
+const tagDepth = (y: number): number => 0.8 + ((depth(y) - DEPTH_FAR) / (DEPTH_NEAR - DEPTH_FAR)) * 0.2;
 
 const clampFeet = (p: Pt): Pt => [Math.min(PARTY_W - 22, Math.max(22, p[0])), Math.min(FEET_MAX, Math.max(FEET_MIN, p[1]))];
+
+/** 땅 동물은 연못 안으로 들어가지 않는다: 연못(여유 포함) 안이면 아래쪽 물가로 밀어낸다 */
+const landFeet = (p: Pt): Pt => {
+  const q = clampFeet(p);
+  const nx = (q[0] - POND.cx) / (POND.rx + 12);
+  const ny = (q[1] - POND.cy) / (POND.ry + 10);
+  return nx * nx + ny * ny < 1 ? clampFeet([q[0], POND.cy + POND.ry + 12]) : q;
+};
+/** 물 동물은 연못 안쪽(가장자리에서 조금 안)에만 있는다 */
+const pondFeet = (p: Pt): Pt => [Math.min(POND.cx + POND.rx * 0.74, Math.max(POND.cx - POND.rx * 0.74, p[0])), Math.min(POND.cy + POND.ry * 0.55, Math.max(POND.cy - POND.ry * 0.5, p[1]))];
 
 type Pose = 'idle' | 'sit' | 'sleep' | 'eat' | 'play';
 
@@ -110,13 +127,13 @@ interface Day {
 function planDay(seed: number, sigCount: number, sigSecs: readonly number[]): Day {
   const r = rng(seed);
   const pick = (a: number, b: number): number => a + r() * (b - a);
-  const start = clampFeet([pick(30, PARTY_W - 30), pick(FEET_MIN, FEET_MAX)]);
+  const start = landFeet([pick(30, PARTY_W - 30), pick(FEET_MIN, FEET_MAX)]);
   const segs: Seg[] = [];
   let at: Pt = start;
   const go = (to: Pt): void => {
-    const target = clampFeet(to);
+    const target = landFeet(to);
     const d = dist(at, target);
-    if (d > 3) segs.push({ k: 'walk', from: at, to: target, sec: d / SPEED });
+    if (d > 3) segs.push({ k: 'walk', from: at, to: target, sec: d / (SPEED * depth((at[1] + target[1]) / 2)) });
     at = d > 3 ? target : at;
   };
   const jitter = (c: Pt, rx: number, ry: number): Pt => [c[0] + pick(-rx, rx), c[1] + pick(-ry, ry)];
@@ -187,6 +204,40 @@ function planDay(seed: number, sigCount: number, sigSecs: readonly number[]): Da
   return { segs, loop, start };
 }
 
+/** 물에 사는 동물의 하루: 연못 안을 헤엄쳐 다니다 고유 행동을 하고, 물 위에 떠서 자고 논다(밥·잠자리 대신) */
+function planSwim(seed: number, sigCount: number, sigSecs: readonly number[]): Day {
+  const r = rng(seed);
+  const pick = (a: number, b: number): number => a + r() * (b - a);
+  const spot = (): Pt => pondFeet([pick(POND.cx - POND.rx, POND.cx + POND.rx), pick(POND.cy - POND.ry, POND.cy + POND.ry)]);
+  const start = spot();
+  const segs: Seg[] = [];
+  let at: Pt = start;
+  const go = (to: Pt): void => {
+    const target = pondFeet(to);
+    const d = dist(at, target);
+    if (d > 3) segs.push({ k: 'walk', from: at, to: target, sec: d / (SPEED * 0.8 * depth((at[1] + target[1]) / 2)) });
+    at = d > 3 ? target : at;
+  };
+  const todo = ['swim', 'sig', 'swim', 'float', 'swim', 'play', 'swim'];
+  for (let i = todo.length - 1; i > 1; i--) {
+    const j = 1 + Math.floor(r() * i);
+    [todo[i], todo[j]] = [todo[j] as string, todo[i] as string];
+  }
+  let sigIdx = Math.floor(r() * 3);
+  for (const what of todo) {
+    go(spot());
+    if (what === 'float') segs.push({ k: 'stay', pose: 'sleep', at, sec: pick(6, 10), flip: r() < 0.5 });
+    else if (what === 'play') segs.push({ k: 'stay', pose: 'play', at, sec: pick(3, 5), flip: at[0] > POND.cx });
+    else if (what === 'sig' && sigCount > 0) {
+      const i = sigIdx++ % sigCount;
+      segs.push({ k: 'sig', i, at, dir: at[0] < POND.cx ? 1 : -1, sec: sigSecs[i] ?? 3 });
+    } else if (what === 'sig') segs.push({ k: 'stay', pose: 'idle', at, sec: 2, flip: r() < 0.5 });
+  }
+  go(start);
+  segs.push({ k: 'stay', pose: 'idle', at: start, sec: pick(1.5, 3), flip: r() < 0.5 });
+  return { segs, loop: segs.reduce((s, g) => s + g.sec, 0), start };
+}
+
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 const pct = (n: number): string => `${r3(n)}%`;
 const EPS = 0.002; // 한 번에 바뀌는 칸 사이의 틈(% 단위)
@@ -215,8 +266,8 @@ function visibleIntervals(name: string, raw: readonly [number, number][], loop: 
 }
 
 /** 시각마다 위치가 정해진 keyframes. 같은 시각에 위치가 바뀌는(순간 이동) 곳은 틈을 둔다. */
-function trackKeys(name: string, keys: readonly { t: number; p: Pt }[], loop: number): string {
-  const out = keys.map((k) => `${pct(Math.min(100, (k.t / loop) * 100))}{transform:translate(${r3(k.p[0])}px,${r3(k.p[1])}px)}`);
+function trackKeys(name: string, keys: readonly { t: number; p: Pt }[], loop: number, at: (p: Pt) => string): string {
+  const out = keys.map((k) => `${pct(Math.min(100, (k.t / loop) * 100))}{transform:${at(k.p)}}`);
   return `@keyframes ${name}{${out.join('')}}`;
 }
 
@@ -258,7 +309,7 @@ const SHARED_CSS = [
   ...[0, 1, 2, 3].map((i) => `.wk${i}{animation:on4 0.6s step-end infinite;animation-delay:${(i * 0.15).toFixed(2)}s}`),
   '@keyframes on4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}',
   '@keyframes on2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}',
-  '.zz{animation:zfloat 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}',
+  '.wrip{transform-box:fill-box;transform-origin:center;animation:wrip 2.2s ease-out infinite}.wrip2{animation-delay:-1.1s}@keyframes wrip{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}.zz{animation:zfloat 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}',
   '@keyframes zfloat{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-14px)}}',
   '.tw1{animation:tw 2.4s step-end infinite}.tw2{animation:tw 3.1s step-end infinite}@keyframes tw{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}',
   '.fxup{animation:fxup 1.5s ease-out infinite}@keyframes fxup{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(0,-8px)}}',
@@ -276,6 +327,19 @@ const SHARED_CSS = [
   '@media (prefers-reduced-motion:reduce){*{animation:none!important}.still{opacity:1!important}}',
 ].join('');
 
+/** 물에 잠긴 모습: 몸 아래쪽을 물빛으로 살짝 덮고, 몸 둘레로 물결 고리가 번진다(그림 칸 좌표, 발 가운데 아래) */
+function waterFront(pet: number, bg: CardBackground): string {
+  const [shallow, deep] = WATER_COLORS[bg];
+  const cx = pet / 2;
+  const fy = pet * (31 / 32);
+  return (
+    `<ellipse cx="${r3(cx)}" cy="${r3(fy - pet * 0.1)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.2)}" fill="${shallow}" fill-opacity=".62"/>` +
+    `<ellipse cx="${r3(cx)}" cy="${r3(fy - pet * 0.04)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.12)}" fill="${deep}" fill-opacity=".45"/>` +
+    `<ellipse class="wrip" cx="${r3(cx)}" cy="${r3(fy - pet * 0.06)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.16)}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8"/>` +
+    `<ellipse class="wrip wrip2" cx="${r3(cx)}" cy="${r3(fy - pet * 0.06)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.16)}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8"/>`
+  );
+}
+
 /** 글자 폭 어림값(px): 영문·숫자는 폭 0.6em, 한글 등 넓은 글자는 1em */
 const textW = (s: string, size: number): number => Array.from(s).reduce((sum, ch) => sum + ((ch.codePointAt(0) ?? 0) > 0x2e80 ? size : size * 0.6), 0);
 
@@ -285,11 +349,11 @@ const textW = (s: string, size: number): number => Array.from(s).reduce((sum, ch
  * 명인은 거기에 반짝이 별이 붙고, 신화는 금빛 이중 테두리·강한 후광·별 셋이 붙는다. 움직임은 CSS 만 쓴다.
  * uid 는 빛이 알약 밖으로 나가지 않게 자르는 영역의 id(카드 안에서 겹치지 않게), animate 가 false 면 움직임 없는 그림(움직임 줄이기 설정용).
  */
-function nameTag(level: number, label: string, uid: string, animate = true): string {
+function nameTag(level: number, label: string, uid: string, pet: number, animate = true): string {
   const tier = levelTier(level);
   const t = tier.tier;
   const w = Math.ceil(textW(label, 6)) + 6;
-  const x = Math.round((PET - w) / 2);
+  const x = Math.round((pet - w) / 2);
   const delay = `animation-delay:-${((hash(uid) % 30) / 10).toFixed(1)}s`;
   let out = '';
   // 후광(달인부터): 알약 뒤에서 숨 쉬듯 밝아진다
@@ -299,7 +363,7 @@ function nameTag(level: number, label: string, uid: string, animate = true): str
   if (t === 1) out += `<rect x="${x + 0.4}" y="-8.6" width="${w - 0.8}" height="8.2" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width=".8"/>`;
   if (t >= 2) out += `<rect x="${x + 0.4}" y="-8.6" width="${w - 0.8}" height="8.2" fill="none" stroke="#ffffff" stroke-opacity="${t >= 5 ? 0.9 : 0.65}" stroke-width=".8"/>`;
   if (t >= 5) out += `<rect x="${x - 1}" y="-10" width="${w + 2}" height="11" fill="none" stroke="#fff3b0" stroke-width=".8"/>`;
-  out += `<text x="${PET / 2}" y="-2.2" text-anchor="middle" font-size="6" font-weight="700" fill="${tier.onColor}">${esc(label)}</text>`;
+  out += `<text x="${pet / 2}" y="-2.2" text-anchor="middle" font-size="6" font-weight="700" fill="${tier.onColor}">${esc(label)}</text>`;
   // 훑고 지나가는 빛(베테랑부터): 높은 등급일수록 더 자주
   if (t >= 2 && animate) {
     const cid = `tc${uid}`;
@@ -310,7 +374,7 @@ function nameTag(level: number, label: string, uid: string, animate = true): str
   if (t >= 5)
     out += `<g${animate ? ' class="tw2"' : ''}>${rect(x + w + 2, -8, 1, 4, '#fff6c0')}${rect(x + w + 0.5, -6.5, 4, 1, '#fff6c0')}</g><g${animate ? ' class="tw1"' : ''}>${rect(x + w / 2 - 0.5, -14, 1, 3, '#ffffff')}${rect(x + w / 2 - 1.5, -13, 3, 1, '#ffffff')}</g>`;
   const lvColor = t >= 5 ? '#ffe27a' : '#fff';
-  const lv = `<text x="${PET / 2}" y="${t >= 5 ? -14.5 : -11.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="${lvColor}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">LV${level}</text>`;
+  const lv = `<text x="${pet / 2}" y="${t >= 5 ? -14.5 : -11.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="${lvColor}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">LV${level}</text>`;
   return out + lv;
 }
 
@@ -411,10 +475,13 @@ export function renderPartyCard(input: PartyInput): string {
 
   list.forEach((p, idx) => {
     const stage = p.stage ?? stageOf(p.pet);
+    const ps = PET_SCALE * clampSize(p.size);
+    const PET = CELL * ps;
     const pre = prefixOf(p, stage);
     const sigs = signaturesOf(p.pet.speciesId as SpeciesId, stage);
     const plans = sigs.map((s) => signaturePlan(s, p.pet.speciesId));
-    const day = planDay(
+    const swims = AQUATIC.has(p.pet.speciesId);
+    const day = (swims ? planSwim : planDay)(
       hash(`${p.pet.speciesId}:${idx}:${Math.floor(p.pet.xp / 100)}`),
       plans.length,
       plans.map((q) => q.sec),
@@ -436,14 +503,14 @@ export function renderPartyCard(input: PartyInput): string {
       put(seg);
       if (seg.k === 'sig') {
         const plan = plans[seg.i] as (typeof plans)[number];
-        const off = Math.max(...plan.beats.map((b) => Math.abs(b.move?.dx1 ?? 0))) * PET_SCALE * seg.dir;
+        const off = Math.max(...plan.beats.map((b) => Math.abs(b.move?.dx1 ?? 0))) * ps * depth(seg.at[1]) * seg.dir;
         if (Math.abs(off) > 2) {
-          const from: Pt = clampFeet([seg.at[0] + off, seg.at[1]]);
+          const from: Pt = (swims ? pondFeet : landFeet)([seg.at[0] + off, seg.at[1]]);
           put({
             k: 'walk',
             from,
             to: seg.at,
-            sec: Math.abs(from[0] - seg.at[0]) / SPEED + 0.01,
+            sec: Math.abs(from[0] - seg.at[0]) / (SPEED * depth(seg.at[1])) + 0.01,
           });
         }
       }
@@ -453,10 +520,9 @@ export function renderPartyCard(input: PartyInput): string {
     // 트랙(위치): 걷는 동안은 이어서 움직이고, 머무는 동안은 그 자리에 있는다.
     const keys: { t: number; p: Pt }[] = [];
     const pushKey = (tt: number, feet: Pt): void => {
-      const tl = topLeft(feet);
       const prev = keys[keys.length - 1];
-      if (prev && prev.p[0] === tl[0] && prev.p[1] === tl[1] && prev.t === tt) return;
-      keys.push({ t: tt, p: tl });
+      if (prev && prev.p[0] === feet[0] && prev.p[1] === feet[1] && prev.t === tt) return;
+      keys.push({ t: tt, p: feet });
     };
     for (const { seg, t0, t1 } of timed) {
       if (seg.k === 'walk') {
@@ -471,7 +537,11 @@ export function renderPartyCard(input: PartyInput): string {
     if (first.t > 0) keys.unshift({ t: 0, p: first.p });
     const lastK = keys[keys.length - 1] as { t: number; p: Pt };
     if (lastK.t < loop) keys.push({ t: loop, p: lastK.p });
-    css.push(`.t${idx}{animation:t${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`t${idx}k`, keys, loop));
+    // 몸은 발 위치로 옮기고 원근 배율만큼 키운다. 이름표는 같은 시각표를 따르되 머리 위 높이와 크기를 따로 계산한다.
+    const bodyAt = (f: Pt): string => `translate(${r3(f[0])}px,${r3(f[1])}px) scale(${r3(depth(f[1]))})`;
+    const tagAt = (f: Pt): string => `translate(${r3(f[0])}px,${r3(f[1] - PET * (31 / 32) * depth(f[1]))}px) scale(${r3(tagDepth(f[1]))})`;
+    css.push(`.t${idx}{animation:t${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`t${idx}k`, keys, loop, bodyAt));
+    css.push(`.u${idx}{animation:u${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`u${idx}k`, keys, loop, tagAt));
 
     // 자세(보이는 때): 같은 자세 여러 토막은 한 그룹에 구간을 모은다
     const ivs = new Map<string, [number, number][]>();
@@ -527,19 +597,20 @@ export function renderPartyCard(input: PartyInput): string {
       css.push(`.${cls}{opacity:0;animation:${cls}k ${r3(loop)}s linear infinite}`, visibleIntervals(`${cls}k`, ivs.get(key) as [number, number][], loop));
       return `<g class="${cls}">${svg}</g>`;
     });
-    const shadow = `<ellipse cx="${r3(PET / 2)}" cy="${r3(PET * (31 / 32) + 0.5)}" rx="${r3(PET * 0.3)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
-    const feetY = Math.round(day.start[1]);
+    const shadow = swims ? '' : `<ellipse cx="${r3(PET / 2)}" cy="${r3(PET * (31 / 32) + 0.5)}" rx="${r3(PET * 0.3)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
+    // 앞뒤 겹침: 하루 동안 발 높이의 평균이 낮은(안쪽) 펫을 먼저 그린다
+    const meanY = keys.reduce((sum, k) => sum + k.p[1], 0) / keys.length;
     body.push({
-      y: feetY,
-      svg: `<g class="t${idx}">${shadow}<g transform="scale(${PET_SCALE})">${poseSvg.join('')}${sigGroups.join('')}</g></g>`,
+      y: meanY,
+      svg: `<g class="t${idx}"><g transform="translate(${r3(-PET / 2)},${r3(-PET * (31 / 32))})">${shadow}<g transform="scale(${ps})">${poseSvg.join('')}${sigGroups.join('')}</g>${swims ? waterFront(PET, bg) : ''}</g></g>`,
     });
-    const s0 = topLeft(day.start);
+    const f0 = day.start;
     const tagLabel = p.name?.trim() || getSpecies(p.pet.speciesId as SpeciesId).name;
-    const tag = nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}`);
+    const tag = nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}`, 0);
     // 이름표는 다른 펫에 가리지 않게 맨 위 층에 따로 두고, 같은 트랙을 따라 움직이게 한다
-    tags.push(`<g class="t${idx}">${tag}</g>`);
+    tags.push(`<g class="u${idx}">${tag}</g>`);
     stills.push(
-      `<g class="still" opacity="0" transform="translate(${s0[0]},${s0[1]})"><g transform="scale(${PET_SCALE})"><use href="#${useFrame(pre, 'idleA')}"/></g>${nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}s`, false)}</g>`,
+      `<g class="still" opacity="0"><g transform="translate(${f0[0]},${f0[1]}) scale(${r3(depth(f0[1]))}) translate(${r3(-PET / 2)},${r3(-PET * (31 / 32))})"><g transform="scale(${ps})"><use href="#${useFrame(pre, 'idleA')}"/></g></g><g transform="translate(${f0[0]},${r3(f0[1] - PET * (31 / 32) * depth(f0[1]))}) scale(${r3(tagDepth(f0[1]))})">${nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}s`, 0, false)}</g></g>`,
     );
   });
 
@@ -558,13 +629,15 @@ export function renderPartyCard(input: PartyInput): string {
     })
     .join('');
 
+  // 배경 그림의 CSS 도 <style> 에 들어가야 하므로 그림을 먼저 만든다
+  const arena = arenaArt(bg, css);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PARTY_W}" height="${PARTY_H}" viewBox="0 0 ${PARTY_W} ${PARTY_H}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}" font-family="'Courier New', Consolas, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', monospace">`,
     `<title>${esc(label)}</title>`,
     `<style>${css.join('')}</style>`,
     `<defs>${defs.join('')}</defs>`,
     rect(0, 0, PARTY_W, PARTY_H, SKY[bg]),
-    arenaArt(bg, css),
+    arena,
     body.map((b) => b.svg).join(''),
     tags.join(''),
     stills.join(''),

@@ -4,6 +4,7 @@
  * 좌표: 가로 600 × 세로 250(아래 정보줄 위). 땅은 y=100 부터이고 펫은 그 위를 걷는다.
  */
 import type { CardBackground } from './card-scenes.js';
+import { broadleaf, conifer, xmasTree, type LeafPalette } from './card-party-trees.js';
 
 export const ART_W = 600;
 export const ART_H = 250;
@@ -112,22 +113,8 @@ function nightArt(): Art {
     s += rc(x + w / 2 - 3, y + h - 8, 6, 8, '#1b1a40');
   });
   // 소나무
-  const pine = (x: number, y: number, k: number): string =>
-    rc(x - 1.5 * k, y, 3 * k, 8 * k, '#2a2230') +
-    [0, 1, 2, 3]
-      .map((j) =>
-        poly(
-          [
-            [x - (14 - j * 2.6) * k, y - j * 8 * k + 2],
-            [x, y - j * 8 * k - 16 * k],
-            [x + (14 - j * 2.6) * k, y - j * 8 * k + 2],
-          ],
-          j % 2 ? '#1f4a55' : '#1a3f4a',
-        ),
-      )
-      .join('');
   [12, 62, 196, 296, 372, 478, 568].forEach((x, i) => {
-    s += pine(x, HORIZON + 1, i % 2 ? 0.9 : 1.1);
+    s += conifer(x, HORIZON + 2, i % 2 ? 0.75 : 0.95, { dark: '#10303a', mid: '#18424f', light: '#2a6270', trunk: '#2a2230' });
   });
   // 땅과 결, 풀과 꽃
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, 'url(#ngr)') + rc(0, HORIZON, ART_W, 2, '#5a74b8') + groundRows('#6a82c8', 0.07);
@@ -239,6 +226,78 @@ function cityArt(): Art {
   return { svg: s, css };
 }
 
+/** 썰매 그림에 쓰는 그라데이션(한 번만 정의) */
+const SLEIGH_DEFS =
+  '<defs><radialGradient id="slglow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><radialGradient id="slnose"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".95"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient><linearGradient id="slbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8505a"/><stop offset="1" stop-color="#a82a36"/></linearGradient><linearGradient id="sltrail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>';
+
+/** 루돌프 한 마리(오른쪽을 본다). 몸통·가슴 털·머리·갈래 뿔·고삐 방울·달리는 다리 두 동작. lead 면 코가 빨갛게 빛난다. */
+function reindeerArt(x: number, y: number, lead: boolean, phase: number): string {
+  const fur = '#946038';
+  const furDark = '#6f4526';
+  const furLight = '#b98456';
+  const horn = '#e9dcb8';
+  const hornDark = '#bfae84';
+  const legA = `<path d="M7 14 L3 25 L6 26 L11 15 Z M21 14 L27 23 L30 22 L25 12 Z" fill="${furDark}"/><path d="M12 14 L16 24 L19 23 L17 13 Z M17 14 L22 22 L24 20 L21 12 Z" fill="${fur}"/><rect x="2.4" y="24.6" width="4.4" height="2.2" fill="#2a1a10"/><rect x="28" y="21.8" width="3.6" height="2.2" fill="#2a1a10"/>`;
+  const legB = `<path d="M8 14 L8 23 L11 23 L12 14 Z M18 14 L18 23 L21 23 L22 14 Z" fill="${furDark}"/><path d="M13 14 L13 22 L16 22 L16 14 Z M22 13 L23 21 L26 21 L25 12 Z" fill="${fur}"/><rect x="7" y="22.6" width="4.6" height="2.2" fill="#2a1a10"/><rect x="17.4" y="22.6" width="4.6" height="2.2" fill="#2a1a10"/>`;
+  return (
+    `<g transform="translate(${x},${y})"><g class="slbob" style="animation-delay:-${(phase * 0.45).toFixed(2)}s">` +
+    // 다리(두 동작을 번갈아)
+    `<g class="gl0">${legA}</g><g class="gl1">${legB}</g>` +
+    // 꼬리·몸통·배·가슴 털
+    `<path d="M1 7 C-3 5 -3 11 1 11 Z" fill="#ffffff"/>` +
+    `<path d="M1 8 C1 1 12 -1 21 1 C27 2 29 7 26 12 C21 16 6 16 2 12 Z" fill="${fur}"/>` +
+    `<path d="M3 11 C8 15 20 15 25 11 C22 16 6 16 3 11 Z" fill="${furLight}"/>` +
+    `<path d="M22 3 C27 4 30 8 27 13 C25 10 23 8 21 7 Z" fill="#f3e6d0"/>` +
+    // 고삐 띠와 방울
+    `<path d="M10 1 C11 6 11 11 9 15" stroke="#d9433f" stroke-width="2" fill="none"/><circle cx="10.4" cy="9" r="1.6" fill="#ffd166"/><circle cx="10.4" cy="9" r=".6" fill="#b8860b"/>` +
+    // 목과 머리
+    `<path d="M20 2 C23 -3 27 -8 31 -9 L33 -4 C30 -2 28 2 26 6 Z" fill="${fur}"/>` +
+    `<path d="M29 -11 C34 -13 39 -10 40 -6 C40 -3 36 -2 33 -3 C30 -3 28 -7 29 -11 Z" fill="${fur}"/>` +
+    `<path d="M33 -5 C36 -4 40 -4 40 -6 C40 -3 36 -1 33 -2 Z" fill="${furLight}"/>` +
+    `<path d="M29 -11 L27 -16 L32 -13 Z" fill="${furDark}"/>` +
+    `<circle cx="34" cy="-9" r="1" fill="#1a0f08"/><circle cx="34.3" cy="-9.3" r=".3" fill="#fff"/>` +
+    // 뿔: 줄기에서 두세 갈래
+    `<path d="M31 -12 C30 -18 31 -23 34 -27 M31 -17 C34 -18 37 -20 38 -24 M32 -21 C29 -22 27 -24 27 -27" stroke="${horn}" stroke-width="1.5" fill="none" stroke-linecap="round"/>` +
+    `<path d="M34 -12 C35 -17 38 -21 41 -23 M36 -17 C38 -17 40 -18 41 -20" stroke="${hornDark}" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+    // 코(맨 앞은 빨간 코가 빛난다)
+    (lead
+      ? `<circle cx="40.2" cy="-5.6" r="6" fill="url(#slnose)" class="tw1"/><circle cx="40.2" cy="-5.6" r="2" fill="#ff3b3b"/><circle cx="39.6" cy="-6.2" r=".6" fill="#ffd0d0"/>`
+      : `<circle cx="40" cy="-5.6" r="1.6" fill="#2a1a10"/>`) +
+    `</g></g>`
+  );
+}
+
+/** 하늘을 나는 산타 썰매(오른쪽을 보고 왼쪽 위가 원점, 폭 약 230): 뒤에 썰매와 산타, 앞에 루돌프 셋. 빛 번짐과 꼬리별이 따라온다. */
+function sleighArt(withDefs: boolean): string {
+  const trail =
+    `<rect x="-60" y="14" width="64" height="5" fill="url(#sltrail)"/>` +
+    [-8, -22, -38, -52, -14, -30].map((dx, i) => `<path d="M${dx} ${12 + (i % 3) * 7} l1.2 -3 l1.2 3 l3 1.2 l-3 1.2 l-1.2 3 l-1.2 -3 l-3 -1.2 Z" fill="#fff6c0" class="${i % 2 ? 'tw1' : 'tw2'}"/>`).join('');
+  const sleigh =
+    // 빛 번짐
+    `<ellipse cx="98" cy="10" rx="120" ry="34" fill="url(#slglow)"/>` +
+    // 날(말린 금색 레일)
+    `<path d="M12 44 C4 44 0 38 4 33 C7 30 11 32 9 35" stroke="#ffd166" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M12 44 L102 44 C108 44 110 40 108 38" stroke="#ffd166" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 43 L24 36 M58 43 L58 36 M90 43 L90 36" stroke="#d9a63a" stroke-width="2"/>` +
+    // 몸통: 앞이 말려 올라간 붉은 썰매
+    `<path d="M10 16 C8 26 12 38 28 38 L100 38 C110 38 114 28 116 14 L106 18 L100 28 L32 28 L22 20 Z" fill="url(#slbody)"/>` +
+    `<path d="M10 16 L22 20 L32 28 L100 28 L106 18 L116 14" stroke="#ffd166" stroke-width="2" fill="none" stroke-linejoin="round"/>` +
+    `<path d="M28 38 L100 38" stroke="#7a1f2a" stroke-width="2"/><circle cx="38" cy="33" r="1.6" fill="#ffd166"/><circle cx="52" cy="33" r="1.6" fill="#ffd166"/><circle cx="66" cy="33" r="1.6" fill="#ffd166"/><circle cx="80" cy="33" r="1.6" fill="#ffd166"/><circle cx="94" cy="33" r="1.6" fill="#ffd166"/>` +
+    // 선물 자루(뒤)
+    `<path d="M76 22 C70 6 84 -4 98 2 C110 6 112 18 108 24 Z" fill="#8a5a2b"/><path d="M80 12 C86 6 98 6 104 12" stroke="#6b4226" stroke-width="1.4" fill="none"/><path d="M92 2 C94 -2 98 -2 100 2" stroke="#ffd34a" stroke-width="2.4" fill="none"/>` +
+    `<rect x="86" y="-9" width="9" height="9" fill="#4fc3f7"/><rect x="89.6" y="-9" width="2" height="9" fill="#fff"/><rect x="86" y="-5.6" width="9" height="2" fill="#fff"/>` +
+    `<rect x="97" y="-6" width="8" height="8" fill="#a56cf5"/><rect x="100.4" y="-6" width="1.8" height="8" fill="#ffe066"/>` +
+    // 산타: 몸·털 띠·벨트·머리·수염·모자·흔드는 팔
+    `<path d="M46 26 C44 14 52 8 60 8 C68 8 74 14 72 26 Z" fill="#e5484d"/><rect x="45" y="22" width="28" height="3.6" fill="#2a1a10"/><rect x="55" y="21.6" width="8" height="4.6" fill="#ffd166"/><rect x="57" y="23" width="4" height="1.8" fill="#2a1a10"/>` +
+    `<path d="M47 26 C48 22 70 22 71 26 Z" fill="#ffffff"/>` +
+    `<circle cx="62" cy="1" r="7.4" fill="#ffd2a8"/><circle cx="64" cy="0" r="0.9" fill="#2a1a10"/><circle cx="59" cy="0" r="0.9" fill="#2a1a10"/><circle cx="61.4" cy="3" r="1.6" fill="#f0a890"/>` +
+    `<path d="M55 3 C55 12 59 14 62 14 C65 14 69 12 69 3 C66 6 58 6 55 3 Z" fill="#ffffff"/><circle cx="56" cy="5" r="2.4" fill="#fff"/><circle cx="68" cy="5" r="2.4" fill="#fff"/>` +
+    `<path d="M54 -3 C54 -12 62 -16 72 -10 C77 -7 80 -2 81 2 C77 -3 72 -4 66 -3 Z" fill="#e5484d"/><path d="M54 -3 C60 -6 70 -6 78 -1 L77 2 C70 -2 61 -2 54 0 Z" fill="#ffffff"/><circle cx="81" cy="3" r="3" fill="#ffffff"/>` +
+    `<g class="slwave"><path d="M70 14 C76 12 80 8 83 3" stroke="#e5484d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="84" cy="1.4" r="3" fill="#fff"/></g>`;
+  const deer = reindeerArt(122, 14, false, 2) + reindeerArt(158, 12, false, 1) + reindeerArt(194, 10, true, 0);
+  // 고삐: 썰매 앞에서 세 마리 코앞까지 이어지는 금빛 줄
+  const reins = `<path d="M116 16 C140 22 160 10 182 18 C196 20 210 14 224 8" stroke="#ffd166" stroke-width="1.2" fill="none" opacity=".85"/>`;
+  return `${withDefs ? SLEIGH_DEFS : ''}<g transform="scale(.8)">${trail}${sleigh}${reins}${deer}</g>`;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // 크리스마스(눈 오는 밤)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -320,31 +379,8 @@ function christmasArt(): Art {
   s += `<g class="fxup2"><circle cx="${hx + 42}" cy="${HORIZON - 56}" r="4" fill="#ffffff" fill-opacity=".6"/><circle cx="${hx + 46}" cy="${HORIZON - 64}" r="5" fill="#ffffff" fill-opacity=".4"/></g>`;
   for (let i = 0; i < 9; i++) s += ci(hx - 3 + i * 7.2, HORIZON - 26 + (i % 2) * 1.5, 1.6, ['#ff5d6c', '#ffe066', '#6bd36b', '#4fc3f7'][i % 4] as string, i % 2 ? ' class="tw1"' : ' class="tw2"');
   // 눈 쌓인 전나무 숲
-  const fir = (x: number, base: number, k: number): string =>
-    rc(x - 1.5 * k, base - 2, 3 * k, 6 * k, '#4a3030') +
-    [0, 1, 2, 3]
-      .map(
-        (j) =>
-          poly(
-            [
-              [x - (13 - j * 2.4) * k, base - j * 7.5 * k],
-              [x, base - j * 7.5 * k - 15 * k],
-              [x + (13 - j * 2.4) * k, base - j * 7.5 * k],
-            ],
-            '#1f5a45',
-          ) +
-          poly(
-            [
-              [x - (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k],
-              [x, base - j * 7.5 * k - 15 * k],
-              [x + (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k],
-            ],
-            '#e8f1fb',
-          ),
-      )
-      .join('');
   [20, 52, 150, 246, 340, 420, 590].forEach((x, i) => {
-    s += fir(x, HORIZON + 2, 0.85 + (i % 3) * 0.2);
+    s += conifer(x, HORIZON + 3, 0.7 + (i % 3) * 0.15, { dark: '#123f33', mid: '#1c5a46', light: '#2f8062', trunk: '#4a3030', snow: '#eef5ff' }, 4);
   });
   // 눈밭: 푸른 그림자 둔덕과 반짝임
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, 'url(#xgr)') + rc(0, HORIZON, ART_W, 2, '#ffffff');
@@ -354,47 +390,9 @@ function christmasArt(): Art {
   }
   for (let i = 0; i < 40; i++) s += rc(r() * ART_W, HORIZON + 6 + r() * (ART_H - HORIZON - 10), 1.4, 1.4, '#ffffff', i % 3 === 0 ? ' class="tw1"' : i % 3 === 1 ? ' class="tw2"' : '');
   // 장식 트리(왼쪽 뒤): 별·구슬·전구와 선물
-  const tx = 36;
-  const tb = HORIZON + 24;
-  s += rc(tx - 3, tb - 4, 6, 10, '#6a4a34');
-  [0, 1, 2, 3, 4].forEach((j) => {
-    s += poly(
-      [
-        [tx - (24 - j * 4), tb - j * 14],
-        [tx, tb - j * 14 - 22],
-        [tx + (24 - j * 4), tb - j * 14],
-      ],
-      j % 2 ? '#2b7a52' : '#237048',
-    );
-  });
-  s += poly(
-    [
-      [tx, tb - 98],
-      [tx + 3, tb - 91],
-      [tx + 10, tb - 91],
-      [tx + 4, tb - 86],
-      [tx + 6, tb - 79],
-      [tx, tb - 83],
-      [tx - 6, tb - 79],
-      [tx - 4, tb - 86],
-      [tx - 10, tb - 91],
-      [tx - 3, tb - 91],
-    ],
-    '#ffe066',
-    ' class="tw1"',
-  );
-  const orn: [number, number, string][] = [
-    [-10, -10, '#ff5d6c'],
-    [8, -16, '#4fc3f7'],
-    [-4, -30, '#ffe066'],
-    [10, -38, '#ff5d6c'],
-    [-8, -48, '#b57cf5'],
-    [3, -60, '#ff9f43'],
-    [-3, -72, '#4fc3f7'],
-  ];
-  orn.forEach(([dx, dy, c], i) => {
-    s += ci(tx + dx, tb + dy, 2.4, c, i % 2 ? ' class="tw2"' : ' class="tw1"');
-  });
+  const tx = 40;
+  const tb = HORIZON + 26;
+  s += xmasTree(tx, tb, 1.35);
   s +=
     rc(tx + 16, tb, 14, 11, '#d9433f') +
     rc(tx + 22, tb, 2.4, 11, '#ffe066') +
@@ -422,12 +420,14 @@ function christmasArt(): Art {
     rc(sx - 7, sb - 35, 14, 2.6, '#222') +
     rc(sx - 4.5, sb - 43, 9, 9, '#222') +
     rc(sx - 7, sb - 24, 14, 2.6, '#d9433f');
+  // 하늘을 오가는 산타 썰매: 갈 때는 위쪽 하늘, 돌아올 때는 조금 낮은 하늘로 지나간다
+  s += `<g class="slf"><g class="slbob">${sleighArt(true)}</g></g><g class="slb"><g transform="scale(-1,1)"><g class="slbob slbob2">${sleighArt(false)}</g></g></g>`;
   // 내리는 눈
   for (let i = 0; i < 44; i++)
     s += `<rect class="sn sn${i % 4}" x="${n1(r() * ART_W)}" y="-6" width="${i % 5 === 0 ? 2.4 : 1.6}" height="${i % 5 === 0 ? 2.4 : 1.6}" fill="#ffffff" style="animation-delay:-${n1(r() * 9)}s"/>`;
   s += rc(0, ART_H - 5, ART_W, 5, '#8fa6c8', ' fill-opacity=".45"');
   const css =
-    '.sn{animation:snow 7s linear infinite}.sn1{animation-duration:9s}.sn2{animation-duration:6s}.sn3{animation-duration:11s}@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(-8px,128px)}100%{transform:translate(6px,262px)}}.fxup2{animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}';
+    '.slf,.slb{opacity:0}.slf{animation:slf 34s linear infinite}.slb{animation:slb 34s linear infinite}@keyframes slf{0%{opacity:1;transform:translate(-80px,14px) scale(.28)}44%{opacity:1;transform:translate(620px,38px) scale(.6)}44.1%,100%{opacity:0;transform:translate(620px,38px) scale(.6)}}@keyframes slb{0%,50%{opacity:0;transform:translate(730px,40px) scale(.6)}50.1%{opacity:1;transform:translate(730px,40px) scale(.6)}94%{opacity:1;transform:translate(-20px,16px) scale(.28)}94.1%,100%{opacity:0;transform:translate(-20px,16px) scale(.28)}}.gl0{animation:gl .5s step-end infinite}.gl1{animation:gl .5s step-end infinite;animation-delay:-.25s}.slwave{transform-box:fill-box;transform-origin:left bottom;animation:slwave 1s ease-in-out infinite}@keyframes gl{0%{opacity:1}50%{opacity:0}}@keyframes slwave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}.slbob{animation:slbob 1.8s ease-in-out infinite}.slbob2{animation-delay:-.9s}@keyframes slbob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-4px)}}.sn{animation:snow 7s linear infinite}.sn1{animation-duration:9s}.sn2{animation-duration:6s}.sn3{animation-duration:11s}@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(-8px,128px)}100%{transform:translate(6px,262px)}}.fxup2{animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}';
   return { svg: s, css };
 }
 
@@ -478,26 +478,15 @@ function forestArt(): Art {
   s += cloud(60, 30, 1, 'cl1') + cloud(230, 52, 0.8, 'cl2') + cloud(360, 24, 0.9, 'cl1');
   // 먼 언덕과 숲 줄기(겹겹이)
   s += ridge(r, 80, 26, '#8cc9a0') + ridge(r, 88, 20, '#6fb48a');
-  const crown = (x: number, base: number, k: number, c1: string, c2: string, c3: string): string =>
-    ci(x - 11 * k, base - 22 * k, 11 * k, c1) + ci(x + 10 * k, base - 24 * k, 12 * k, c1) + ci(x, base - 34 * k, 13 * k, c2) + ci(x - 4 * k, base - 38 * k, 6 * k, c3) + ci(x + 9 * k, base - 30 * k, 4 * k, c3);
+  const far: LeafPalette = { back: '#357a52', mid: '#44966a', front: '#5db07e', hi: '#9fe0b4', trunk: '#4a6a52', trunkDark: '#385440' };
+  const near: LeafPalette = { back: '#1f5f3a', mid: '#2c7a48', front: '#46a263', hi: '#b6f0a8', trunk: '#6a4a2e', trunkDark: '#4a3220' };
   for (let i = 0; i < 9; i++) {
     const x = 20 + i * 68 + r() * 14;
-    s += rc(x - 2, HORIZON - 12, 4, 16, '#4a6a52') + crown(x, HORIZON - 2, 0.7, '#3f8f5a', '#4fa468', '#68bf7e');
+    s += broadleaf(x, HORIZON - 2, 0.42, far);
   }
   // 앞쪽 큰 나무(뿌리 근처가 펫 뒤로 오게)
-  const bigTree = (x: number, k: number): string =>
-    poly(
-      [
-        [x - 6 * k, HORIZON + 14],
-        [x - 3 * k, HORIZON - 30],
-        [x + 3 * k, HORIZON - 30],
-        [x + 6 * k, HORIZON + 14],
-      ],
-      '#6a4a2e',
-    ) +
-    rc(x - 1 * k, HORIZON - 26, 1.6, 36, '#52361f') +
-    crown(x, HORIZON - 26, 1.5 * k, '#2c7a48', '#379a58', '#5bbd78');
-  s += bigTree(38, 1) + bigTree(222, 0.9) + bigTree(404, 1) + bigTree(578, 0.9);
+  const bigTree = (x: number, k: number): string => broadleaf(x, HORIZON + 14, k, near);
+  s += bigTree(38, 0.95) + bigTree(222, 0.8) + bigTree(404, 0.95) + bigTree(578, 0.8);
   // 풀밭: 줄무늬 + 풀·꽃·버섯·돌
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, 'url(#fgr)') + rc(0, HORIZON, ART_W, 2.5, '#8bd878') + groundRows('#a9e08c', 0.1);
   for (let i = 0; i < 140; i++) {
@@ -531,16 +520,160 @@ function forestArt(): Art {
   return { svg: s, css };
 }
 
+/**
+ * 마무리 질감(모든 배경 공통): 깊이와 빛을 더한다. 지평선 쪽 옅은 안개, 땅 위의 햇살·달빛 얼룩, 큰 나무·집이 드리운 그림자,
+ * 앞쪽(아래)으로 올수록 크고 짙은 풀·돌, 가장자리를 살짝 어둡게 하는 비네팅. 시드가 고정이라 같은 배경은 늘 같은 그림이다.
+ */
+function polish(bg: CardBackground): Art {
+  const r = rng(900 + bg.length * 7 + bg.charCodeAt(0));
+  const cfg = {
+    night: { haze: '#8d93e8', hazeA: 0.1, patch: '#8fa0ff', patchA: 0.07, blade: ['#2f3f78', '#46579a', '#27346a'], stone: '#4a5288', vign: '#050818', glow: '#ffd98a' },
+    city: { haze: '#ffc9a0', hazeA: 0.14, patch: '#ffe0b0', patchA: 0.08, blade: ['#4a5075', '#5d6490', '#383d5e'], stone: '#6a7096', vign: '#120d24', glow: '#ffd166' },
+    christmas: { haze: '#dff0ff', hazeA: 0.2, patch: '#ffffff', patchA: 0.14, blade: ['#dbe8f7', '#f4f9ff', '#b3c7e2'], stone: '#a8bad6', vign: '#0a1030', glow: '#ffe9a8' },
+    forest: { haze: '#e8f6d8', hazeA: 0.22, patch: '#fffbd0', patchA: 0.16, blade: ['#7fd070', '#a3e48a', '#3f8a46'], stone: '#8f9a96', vign: '#0b2412', glow: '#fff6a0' },
+  }[bg];
+  let out = `<defs><linearGradient id="pzhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cfg.haze}" stop-opacity="0"/><stop offset="1" stop-color="${cfg.haze}" stop-opacity="1"/></linearGradient><radialGradient id="pzvig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="${cfg.vign}" stop-opacity="0"/><stop offset="1" stop-color="${cfg.vign}" stop-opacity=".5"/></radialGradient></defs>`;
+  // 지평선 안개
+  out += rc(0, HORIZON - 26, ART_W, 30, 'url(#pzhaze)', ` fill-opacity="${cfg.hazeA * 2.4}"`);
+  // 땅 위의 빛 얼룩(부드러운 타원)
+  for (let i = 0; i < 12; i++)
+    out += `<ellipse cx="${n1(r() * ART_W)}" cy="${n1(HORIZON + 14 + r() * (ART_H - HORIZON - 24))}" rx="${n1(18 + r() * 34)}" ry="${n1(3 + r() * 5)}" fill="${cfg.patch}" fill-opacity="${cfg.patchA}"/>`;
+  // 가까워질수록 큰 풀 뭉치와 돌(앞쪽일수록 짙고 크다)
+  for (let i = 0; i < 46; i++) {
+    const y = HORIZON + 20 + r() * (ART_H - HORIZON - 24);
+    const k = 0.8 + ((y - HORIZON) / (ART_H - HORIZON)) * 1.4;
+    const x = r() * ART_W;
+    out +=
+      rc(x, y - 4 * k, 1.2, 4 * k, cfg.blade[0] as string) +
+      rc(x + 1.8 * k, y - 5.6 * k, 1.2, 5.6 * k, cfg.blade[1] as string) +
+      rc(x - 1.8 * k, y - 3 * k, 1.2, 3 * k, cfg.blade[2] as string) +
+      rc(x + 3.6 * k, y - 3.4 * k, 1.2, 3.4 * k, cfg.blade[0] as string);
+  }
+  for (let i = 0; i < 9; i++) {
+    const y = HORIZON + 24 + r() * (ART_H - HORIZON - 34);
+    const k = 0.8 + ((y - HORIZON) / (ART_H - HORIZON)) * 0.9;
+    const x = 10 + r() * (ART_W - 20);
+    out += `<ellipse cx="${n1(x)}" cy="${n1(y + 1)}" rx="${n1(5 * k)}" ry="${n1(1.6 * k)}" fill="#000" fill-opacity=".18"/><ellipse cx="${n1(x)}" cy="${n1(y - 1)}" rx="${n1(4 * k)}" ry="${n1(2.6 * k)}" fill="${cfg.stone}"/><ellipse cx="${n1(x - k)}" cy="${n1(y - 2)}" rx="${n1(2 * k)}" ry="${n1(1 * k)}" fill="#fff" fill-opacity=".25"/>`;
+  }
+  // 앞쪽 가장자리의 큰 풀(아래 모서리)
+  for (let i = 0; i < 26; i++) {
+    const x = i < 13 ? r() * 90 : ART_W - r() * 90;
+    const h = 8 + r() * 12;
+    out += poly(
+      [
+        [x - 1.6, ART_H],
+        [x + (r() - 0.5) * 6, ART_H - h],
+        [x + 1.6, ART_H],
+      ],
+      i % 3 ? (cfg.blade[2] as string) : (cfg.blade[0] as string),
+    );
+  }
+  // 반짝이(이슬·눈·불꽃 가루)
+  for (let i = 0; i < 16; i++) out += rc(r() * ART_W, HORIZON + 6 + r() * (ART_H - HORIZON - 12), 1.3, 1.3, cfg.glow, ` class="${i % 2 ? 'tw1' : 'tw2'}"`);
+  // 가장자리 어둡게(비네팅)
+  out += rc(0, 0, ART_W, ART_H, 'url(#pzvig)');
+  return { svg: out, css: '' };
+}
+
+/** 연못(물가) 자리: 마당 뒤쪽 오른쪽. 물에 사는 동물은 이 안에서 헤엄치고 땅 동물은 피해 다닌다. */
+export const POND = { cx: 470, cy: 164, rx: 80, ry: 19 } as const;
+
+/** 물 색: [가장자리 얕은 물, 깊은 물, 물가 둑] */
+export const WATER_COLORS: Record<CardBackground, readonly [string, string, string]> = {
+  night: ['#3a5aa0', '#1d3066', '#3a4a7a'],
+  city: ['#5b9bc8', '#2f6494', '#7a80a4'],
+  christmas: ['#3f7db0', '#1f4f80', '#f2f7ff'],
+  forest: ['#58b4e4', '#2f82b4', '#8a6a44'],
+};
+
+/** 연못 그림: 둑 → 물(가장자리 밝게, 가운데 깊게) → 하늘빛 반사 → 번지는 물결 → 갈대·수련(배경마다 다르게) */
+function pondArt(bg: CardBackground): Art {
+  const { cx, cy, rx, ry } = POND;
+  const [shallow, deep, bank] = WATER_COLORS[bg];
+  const r = rng(77 + bg.length);
+  let s = `<defs><radialGradient id="pdw" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${shallow}"/></radialGradient></defs>`;
+  // 둑(바깥 두께) + 그림자
+  s += `<ellipse cx="${cx}" cy="${cy + 3}" rx="${rx + 6}" ry="${ry + 4}" fill="#000" fill-opacity=".2"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy + 1}" rx="${rx + 5}" ry="${ry + 3}" fill="${bank}"/>`;
+  if (bg === 'christmas') s += `<ellipse cx="${cx}" cy="${cy + 1}" rx="${rx + 5}" ry="${ry + 3}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity=".8"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pdw)"/>`;
+  // 반사: 달·해·가로등 빛이 물 위에 길게 떨어진다
+  const refl: Record<CardBackground, [string, number]> = { night: ['#fff1c0', 0.5], city: ['#ffd9a0', 0.4], christmas: ['#e6f2ff', 0.45], forest: ['#fff7c0', 0.45] };
+  const [rc0, ra] = refl[bg];
+  for (let i = 0; i < 5; i++) s += rc(cx - 22 + i * 3, cy - ry * 0.55 + i * 5.4, 44 - i * 6, 1.6, rc0, ` fill-opacity="${ra - i * 0.07}" class="${i % 2 ? 'tw1' : 'tw2'}"`);
+  s += `<ellipse cx="${cx - rx * 0.35}" cy="${cy - ry * 0.4}" rx="${rx * 0.4}" ry="${ry * 0.18}" fill="#ffffff" fill-opacity=".14"/>`;
+  // 물결: 천천히 번졌다 사라지는 고리
+  for (let i = 0; i < 4; i++)
+    s += `<ellipse class="rpl" style="animation-delay:-${n1(i * 1.1)}s" cx="${n1(cx - rx * 0.5 + r() * rx)}" cy="${n1(cy - ry * 0.3 + r() * ry * 0.7)}" rx="10" ry="2.6" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8"/>`;
+  // 물가 장식
+  if (bg === 'forest' || bg === 'night') {
+    for (let i = 0; i < 7; i++) {
+      const gx = cx - rx - 2 + r() * (rx * 2 + 4);
+      const gy = cy + ry * Math.sqrt(Math.max(0, 1 - ((gx - cx) / (rx + 5)) ** 2)) + 1;
+      if (r() < 0.5) continue;
+      s += rc(gx, gy - 11, 1.2, 11, bg === 'night' ? '#4a6aa0' : '#4f9a52') + rc(gx + 2, gy - 8, 1.2, 8, bg === 'night' ? '#3a5a90' : '#3f8a46') + rc(gx - 1, gy - 12, 3.4, 4, '#8a5a3a');
+    }
+    for (let i = 0; i < 4; i++)
+      s +=
+        `<ellipse cx="${n1(cx - rx * 0.7 + r() * rx * 1.4)}" cy="${n1(cy + ry * 0.45 + r() * 3)}" rx="6" ry="2.2" fill="${bg === 'night' ? '#2d6a6a' : '#3fa05a'}"/>` +
+        (i % 2 ? '' : ci(cx - rx * 0.7 + r() * rx * 1.4, cy + ry * 0.4, 1.4, '#ffd0ec'));
+  }
+  if (bg === 'city') for (let i = 0; i < 7; i++) s += rc(cx - rx - 4 + i * (rx / 3), cy + ry + 2, 7, 3, '#6a7096') + rc(cx - rx - 4 + i * (rx / 3), cy + ry + 2, 7, 1, '#9aa0c8');
+  return { svg: s, css: '.rpl{transform-box:fill-box;transform-origin:center;animation:rpl 4.4s ease-out infinite;opacity:0}@keyframes rpl{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}' };
+}
+
+/** 물에 사는 동물(연못에서 헤엄친다) */
+export const AQUATIC = new Set<string>([
+  'smallfish',
+  'seahorse',
+  'squid',
+  'pufferfish',
+  'clownfish',
+  'shrimp',
+  'stingray',
+  'dumbo',
+  'jellyfish',
+  'lionfish',
+  'anglerfish',
+  'dolphin',
+  'shark',
+  'manta',
+  'narwhal',
+  'bluering',
+  'axolotl',
+  'whale',
+  'kraken',
+  'seadragon',
+  'orca',
+  'leviathan',
+  'hippocampus',
+  'aspidochelon',
+  'megalodon',
+  'ammonite',
+  'crayfish',
+  'turtle',
+  'duck',
+  'penguin',
+  'seal',
+  'sealion',
+  'walrus',
+]);
+
 /** 배경 이름 → 그림 */
 export function partyArt(bg: CardBackground): Art {
-  switch (bg) {
-    case 'city':
-      return cityArt();
-    case 'christmas':
-      return christmasArt();
-    case 'forest':
-      return forestArt();
-    default:
-      return nightArt();
-  }
+  const base = ((): Art => {
+    switch (bg) {
+      case 'city':
+        return cityArt();
+      case 'christmas':
+        return christmasArt();
+      case 'forest':
+        return forestArt();
+      default:
+        return nightArt();
+    }
+  })();
+  const top = polish(bg);
+  const pond = pondArt(bg);
+  return { svg: base.svg + top.svg + pond.svg, css: base.css + top.css + pond.css };
 }

@@ -7,6 +7,7 @@ import type { Lang } from '../shared/i18n.js';
 import { startUiLocalization } from './dom-i18n.js';
 import { BACKGROUND_NAMES, CARD_BACKGROUNDS, DEFAULT_BACKGROUND, type BackgroundsView, type CardBackground } from '../shared/card-scenes.js';
 import type { CardMode } from '../shared/profile-card.js';
+import { clampSize } from '../shared/card-size.js';
 
 interface PetRow {
   id: string;
@@ -22,6 +23,8 @@ interface ProfileView {
   background: CardBackground;
   party: string[];
   species: string;
+  size: number;
+  sizes: Record<string, number>;
   pets: PetRow[];
   speciesOptions: { id: string; name: string }[];
   suggested: string[];
@@ -35,6 +38,8 @@ interface Draft {
   background: CardBackground;
   party: string[];
   species: string;
+  size: number;
+  sizes: Record<string, number>;
 }
 
 interface ProfileApi {
@@ -55,20 +60,22 @@ declare global {
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 let view: ProfileView | null = null;
-let draft: Draft = { mode: 'single', background: DEFAULT_BACKGROUND, party: [], species: 'current' };
+let draft: Draft = { mode: 'single', background: DEFAULT_BACKGROUND, party: [], species: 'current', size: 1, sizes: {} };
 /** 마지막으로 저장된 모습(바뀐 게 있는지 알려 주려고) */
 let baseline = '';
 let pendingBuy: CardBackground | null = null;
 let previewTimer: ReturnType<typeof setTimeout> | undefined;
 let previewSeq = 0;
 
-const key = (d: Draft): string => JSON.stringify([d.mode, d.background, d.mode === 'party' ? d.party : [], d.mode === 'single' ? d.species : '']);
+const sizeOf = (id: string): number => clampSize(draft.sizes[id]);
+const fmt = (v: number): string => `×${v.toFixed(2).replace(/0$/, '')}`;
+const key = (d: Draft): string => JSON.stringify([d.mode, d.background, d.mode === 'party' ? d.party.map((id) => [id, clampSize(d.sizes[id])]) : [], d.mode === 'single' ? [d.species, clampSize(d.size)] : '']);
 const dirty = (): boolean => key(draft) !== baseline;
 
 function setView(v: ProfileView, keepDraft: boolean): void {
   view = v;
   if (!keepDraft) {
-    draft = { mode: v.mode, background: v.background, party: [...v.party], species: v.species };
+    draft = { mode: v.mode, background: v.background, party: [...v.party], species: v.species, size: clampSize(v.size), sizes: { ...v.sizes } };
     baseline = key(draft);
   } else if (v.saved) {
     baseline = key(draft);
@@ -161,6 +168,42 @@ function renderParty(): void {
   }
 }
 
+function renderSizes(): void {
+  const single = $<HTMLInputElement>('size-single');
+  single.value = String(clampSize(draft.size));
+  $('size-single-out').textContent = fmt(clampSize(draft.size));
+  const names = new Map((view?.pets ?? []).map((p) => [p.id, p.name || p.speciesName]));
+  const list = $('size-list');
+  list.textContent = '';
+  for (const id of draft.party) {
+    const row = document.createElement('label');
+    row.className = 'size-row';
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = names.get(id) ?? '';
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = '0.5';
+    input.max = '2';
+    input.step = '0.05';
+    input.value = String(sizeOf(id));
+    input.setAttribute('aria-label', `${names.get(id) ?? ''} 크기`);
+    const out = document.createElement('output');
+    out.textContent = fmt(sizeOf(id));
+    input.addEventListener('input', () => {
+      draft.sizes[id] = clampSize(Number(input.value));
+      out.textContent = fmt(sizeOf(id));
+      renderFooter();
+      schedulePreview();
+    });
+    row.append(who, input, out);
+    list.append(row);
+  }
+  const all = draft.party.length > 0 && draft.party.every((id) => sizeOf(id) === sizeOf(draft.party[0] as string)) ? sizeOf(draft.party[0] as string) : 1;
+  $<HTMLInputElement>('size-all').value = String(all);
+  $('size-all-out').textContent = fmt(all);
+}
+
 function renderFooter(): void {
   const d = dirty();
   $<HTMLButtonElement>('save').disabled = !d;
@@ -182,6 +225,7 @@ function renderAll(): void {
   renderBackgrounds();
   renderSpecies();
   renderParty();
+  renderSizes();
   renderFooter();
   schedulePreview();
 }
@@ -218,6 +262,27 @@ $('party-suggest').addEventListener('click', () => {
 });
 $('party-clear').addEventListener('click', () => {
   draft.party = [];
+  renderAll();
+});
+$<HTMLInputElement>('size-single').addEventListener('input', (e) => {
+  draft.size = clampSize(Number((e.target as HTMLInputElement).value));
+  $('size-single-out').textContent = fmt(draft.size);
+  renderFooter();
+  schedulePreview();
+});
+$('size-single-reset').addEventListener('click', () => {
+  draft.size = 1;
+  renderAll();
+});
+const setAll = (v: number): void => {
+  for (const id of draft.party) draft.sizes[id] = v;
+};
+$<HTMLInputElement>('size-all').addEventListener('input', (e) => {
+  setAll(clampSize(Number((e.target as HTMLInputElement).value)));
+  renderAll();
+});
+$('size-all-reset').addEventListener('click', () => {
+  setAll(1);
   renderAll();
 });
 $('bg-buy').addEventListener('click', () => void confirmBuy());

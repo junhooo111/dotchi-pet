@@ -199,3 +199,16 @@ describe('카드 배경(장면)', () => {
     for (const background of CARD_BACKGROUNDS) expect(renderProfileCard(input({ pet: pet(0), background }))).toContain('>LV 1<');
   });
 });
+
+describe('renderProfileCard: 동물 크기', () => {
+  const pet = { ...createPet('cat', 0), xp: 900 };
+  it('크기를 주면 발 가운데를 기준으로 키우고, 기본(1)·이상한 값은 그대로 그린다', () => {
+    const base = renderProfileCard({ pet, style: DEFAULT_STYLE });
+    const big = renderProfileCard({ pet, style: DEFAULT_STYLE, size: 1.5 });
+    expect(base).not.toContain('scale(1.5)');
+    expect(big).toContain('translate(16,31) scale(1.5) translate(-16,-31)');
+    expect(renderProfileCard({ pet, style: DEFAULT_STYLE, size: 1 })).toBe(base);
+    expect(renderProfileCard({ pet, style: DEFAULT_STYLE, size: 'x' as unknown as number })).toBe(base);
+    expect(renderProfileCard({ pet, style: DEFAULT_STYLE, size: 9 })).toContain('scale(2)');
+  });
+});

@@ -136,5 +136,16 @@ describe('renderPartyFromRow: 파티 카드', () => {
     const many = Array.from({ length: 30 }, () => pet());
     expect(renderPartyFromRow({ found: true, mode: 'party', party: many })).toContain('20 pets playing together');
     expect(renderPartyFromRow({ found: true, mode: 'party', party: [pet({ name: '<img onerror=x>' })] })).not.toContain('<img');
+    expect(readPartyPet(pet({ size: 1.5 }), 0)?.size).toBe(1.5);
+    expect(readPartyPet(pet({ size: 'big' }), 0)?.size).toBe(1);
+  });
+});
+
+describe('renderCardFromRow: 한 마리 카드 크기', () => {
+  it('서버가 준 크기로 키워 그리고, 없거나 이상하면 기본 크기로 그린다', () => {
+    const row = { found: true, species_id: 'cat', xp: 250, extras: { variant: 'default' } };
+    expect(renderCardFromRow(row, Date.now(), 1.5).svg).toContain('scale(1.5)');
+    expect(renderCardFromRow(row, Date.now(), 'x').svg).not.toContain('scale(1.5)');
+    expect(renderCardFromRow(row).svg).toBe(renderCardFromRow(row, Date.now(), 1).svg);
   });
 });

@@ -10,7 +10,8 @@ import { isDisplayStage, type DisplayStage } from './pet.js';
 import { isSpeciesId, type SpeciesId } from './species.js';
 import { isLangSetting, type LangSetting } from './i18n.js';
 import { RULE_IDS, type RuleId } from './lessons.js';
-import { DEFAULT_CARD_MODE, isCardMode, sanitizePartyIds, type CardMode } from './profile-card.js';
+import { clampSize } from './card-size.js';
+import { DEFAULT_CARD_MODE, isCardMode, sanitizePartyIds, sanitizeSizes, type CardMode } from './profile-card.js';
 
 export const MAX_IGNORED_KEYS = 500;
 const MAX_KEY_LENGTH = 600;
@@ -56,6 +57,10 @@ export interface Settings {
   cardMode: CardMode;
   /** 파티 카드에 넣은 개체 id(최대 20마리) */
   cardParty: string[];
+  /** 한 마리 프로필 카드 속 동물 크기 배율(0.5~2) */
+  cardSize: number;
+  /** 파티 카드 속 개체별 크기 배율(개체 id → 배율) */
+  cardSizes: Record<string, number>;
   /** 앱 언어: auto(기본)는 이 PC 의 언어·지역을 따르고, ko·en 은 직접 고른다. */
   language: LangSetting;
 }
@@ -92,6 +97,8 @@ export const DEFAULT_SETTINGS: Settings = {
   cardSpecies: 'current',
   cardMode: DEFAULT_CARD_MODE,
   cardParty: [],
+  cardSize: 1,
+  cardSizes: {},
   language: 'auto',
 };
 
@@ -146,6 +153,8 @@ export function sanitizeSettings(raw: unknown): Settings {
     cardSpecies: r['cardSpecies'] === 'current' || isSpeciesId(r['cardSpecies']) ? r['cardSpecies'] : DEFAULT_SETTINGS.cardSpecies,
     cardMode: isCardMode(r['cardMode']) ? r['cardMode'] : DEFAULT_SETTINGS.cardMode,
     cardParty: sanitizePartyIds(r['cardParty']),
+    cardSize: clampSize(r['cardSize']),
+    cardSizes: sanitizeSizes(r['cardSizes']),
     language: isLangSetting(r['language']) ? r['language'] : DEFAULT_SETTINGS.language,
   };
 }

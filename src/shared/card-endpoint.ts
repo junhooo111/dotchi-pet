@@ -6,6 +6,7 @@
  * 서버가 주는 extras(0013)는 앱이 "보여 주기용"으로 올린 값(색·장식·이름·모습·연속일·도감·업적 수)이다.
  * 서버가 한 번 걸러서 저장하지만, 여기서도 다시 허용 목록·범위로 걸러서 쓴다(두 겹).
  */
+import { clampSize } from './card-size.js';
 import { renderProfileCard } from './card.js';
 import { PARTY_MAX, renderPartyCard, type PartyPet } from './card-party.js';
 import { DEFAULT_BACKGROUND, isCardBackground, type CardBackground } from './card-scenes.js';
@@ -86,7 +87,8 @@ export function readExtras(raw: unknown, speciesId: string | null, now: number):
   return { style, name, background, ...(prop ? { prop } : {}), ...(stage ? { stage } : {}), codex };
 }
 
-export function renderCardFromRow(row: CardRow | null | undefined, now = Date.now()): { svg: string; status: CardStatus } {
+/** size 는 public_party_data 가 돌려준 한 마리 카드의 동물 크기 배율(모르는 값이면 1). */
+export function renderCardFromRow(row: CardRow | null | undefined, now = Date.now(), size?: unknown): { svg: string; status: CardStatus } {
   if (!row || row.found !== true) return { svg: notFoundSvg(), status: 'notfound' };
   const species = typeof row.species_id === 'string' && isSpeciesId(row.species_id) ? row.species_id : null;
   const xp = typeof row.xp === 'number' && Number.isFinite(row.xp) ? Math.max(0, Math.min(2_000_000, Math.floor(row.xp))) : 0;
@@ -96,6 +98,7 @@ export function renderCardFromRow(row: CardRow | null | undefined, now = Date.no
     pet,
     style: extras?.style ?? DEFAULT_STYLE,
     background: extras?.background ?? DEFAULT_BACKGROUND,
+    size: clampSize(size),
     ...(extras?.prop ? { prop: extras.prop } : {}),
     ...(extras ? { codex: extras.codex, ...(extras.name ? { name: extras.name } : {}), ...(extras.stage ? { stage: extras.stage } : {}) } : {}),
   });
@@ -125,7 +128,7 @@ export function readPartyPet(raw: unknown, now: number): PartyPet | null {
   };
   const name = sanitizePetName(e['name']);
   const stage = e['stage'] === 'baby' || e['stage'] === 'adult' || (e['stage'] === 'legend' && hasLegendForm(species)) ? (e['stage'] as Stage) : undefined;
-  return { pet: { ...createPet(species, now), xp }, style, ...(name ? { name } : {}), ...(stage ? { stage } : {}) };
+  return { pet: { ...createPet(species, now), xp }, style, size: clampSize(e['size']), ...(name ? { name } : {}), ...(stage ? { stage } : {}) };
 }
 
 /** 파티 카드를 그릴 수 있으면(모드가 party 이고 한 마리 이상) SVG 를, 아니면 null(그러면 한 마리 카드로 그린다). */

@@ -20,6 +20,8 @@ const view = (over: Record<string, unknown> = {}) => ({
   background: 'night',
   party: [],
   species: 'current',
+  size: 1,
+  sizes: {},
   pets: pets(25),
   speciesOptions: [{ id: 'cat', name: '고양이' }],
   suggested: pets(20).map((p) => p.id),
@@ -61,7 +63,7 @@ afterEach(() => {
 describe('GitHub 프로필 꾸미기 창', () => {
   it('저장된 모습으로 시작해 미리보기를 그리고, 바꾼 게 없으면 저장 버튼이 꺼져 있다', async () => {
     const api = await open(view());
-    expect(api.preview).toHaveBeenCalledWith({ mode: 'single', background: 'night', party: [], species: 'current' });
+    expect(api.preview).toHaveBeenCalledWith({ mode: 'single', background: 'night', party: [], species: 'current', size: 1, sizes: {} });
     expect(el<HTMLImageElement>('preview').src).toContain('data:image/svg+xml');
     expect(el<HTMLButtonElement>('save').disabled).toBe(true);
     expect(el('single-box').hidden).toBe(false);
@@ -106,7 +108,7 @@ describe('GitHub 프로필 꾸미기 창', () => {
     await flush();
     el('save').click();
     await flush();
-    expect(api.save).toHaveBeenCalledWith({ mode: 'party', background: 'forest', party: pets(20).map((p) => p.id), species: 'current' });
+    expect(api.save).toHaveBeenCalledWith({ mode: 'party', background: 'forest', party: pets(20).map((p) => p.id), species: 'current', size: 1, sizes: {} });
     expect(el<HTMLButtonElement>('save').disabled).toBe(true); // 저장했으니 바뀐 게 없다
     expect(el('msg').textContent).toBe('저장했어요');
   });
@@ -116,5 +118,38 @@ describe('GitHub 프로필 꾸미기 창', () => {
     el('close').click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(api.close).toHaveBeenCalledTimes(2);
+  });
+
+  it('크기 막대를 움직이면 미리보기에 반영되고 저장 버튼이 켜지며, 저장할 때 같이 보낸다', async () => {
+    const api = await open(view());
+    const single = el<HTMLInputElement>('size-single');
+    single.value = '1.5';
+    single.dispatchEvent(new Event('input'));
+    await flush();
+    expect(el('size-single-out').textContent).toBe('×1.5');
+    expect(api.preview).toHaveBeenLastCalledWith(expect.objectContaining({ size: 1.5 }));
+    expect(el<HTMLButtonElement>('save').disabled).toBe(false);
+    el('size-single-reset').click();
+    await flush();
+    expect(el<HTMLButtonElement>('save').disabled).toBe(true);
+  });
+
+  it('여러 마리 카드에서는 마리마다, 또는 모두 한 번에 크기를 바꾼다', async () => {
+    const api = await open(view());
+    document.querySelector<HTMLButtonElement>('#modes [data-mode="party"]')!.click();
+    await flush();
+    const rows = [...el('size-list').querySelectorAll<HTMLInputElement>('input')];
+    expect(rows).toHaveLength(20);
+    rows[1]!.value = '0.6';
+    rows[1]!.dispatchEvent(new Event('input'));
+    await flush();
+    expect(api.preview).toHaveBeenLastCalledWith(expect.objectContaining({ sizes: { p1: 0.6 } }));
+    const all = el<HTMLInputElement>('size-all');
+    all.value = '1.25';
+    all.dispatchEvent(new Event('input'));
+    await flush();
+    const last = api.preview.mock.calls[api.preview.mock.calls.length - 1]![0] as { sizes: Record<string, number> };
+    expect(Object.values(last.sizes)).toHaveLength(20);
+    expect(new Set(Object.values(last.sizes))).toEqual(new Set([1.25]));
   });
 });

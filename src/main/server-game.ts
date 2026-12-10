@@ -554,8 +554,8 @@ export class ServerGame {
   }
 
   /** 프로필 카드 종류(single·party)와 파티(개체 id + 보여 주기용 값)를 올린다. 레벨은 올리지 않고 서버가 pets 표에서 읽는다. */
-  async pushCardLayout(mode: string, party: readonly unknown[]): Promise<boolean> {
-    const r = await this.rpc.call<null>('set_card_layout', { p_mode: mode, p_party: party });
+  async pushCardLayout(mode: string, party: readonly unknown[], size = 1): Promise<boolean> {
+    const r = await this.rpc.call<null>('set_card_layout', { p_mode: mode, p_party: party, p_size: size });
     return !r.error;
   }
 

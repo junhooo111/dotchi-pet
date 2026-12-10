@@ -19,6 +19,7 @@ import { PROP_COLORS, PROP_MOTION, propFrames, type Prop } from './art/props.js'
 import type { FrameName } from './art/frames.js';
 import { signaturesOf } from './signatures.js';
 import { signaturePlan, type Beat, type SigFx } from './card-signature.js';
+import { clampSize } from './card-size.js';
 import { CELL, DEFAULT_BACKGROUND, GROUND, H, MARGIN, START_X, STRIP_Y, W, rect, sceneOf, spriteRects, type CardBackground, type Pt, type Step } from './card-scenes.js';
 
 export interface CardInput {
@@ -34,6 +35,8 @@ export interface CardInput {
   prop?: Prop;
   /** 카드 배경(없으면 기본 밤 마을) */
   background?: CardBackground;
+  /** 동물 크기 배율(기본 1, 0.5~2) */
+  size?: number;
 }
 
 /** 지금 레벨 안에서의 경험치 진행: into/need. 레벨 곡선은 pet.ts 의 levelOf·xpForLevel 을 따른다. */
@@ -256,6 +259,9 @@ export function renderProfileCard(input: CardInput): string {
   };
   const walkFrames = (): string => [0, 1, 2, 3].map((i) => `<use class="wk${i}" href="#f_walk${i + 1}" opacity="0"/>`).join('');
   const standY = (at: Pt): number => GROUND - 31 - at[1];
+  // 크기: 발 가운데(그림 칸 아래 가운데)를 고정하고 키운다·줄인다
+  const size = clampSize(input.size);
+  const sc = (inner: string): string => (size === 1 ? inner : `<g transform="translate(${CELL / 2},31) scale(${size}) translate(${-CELL / 2},-31)">${inner}</g>`);
 
   const petSvg: string[] = [];
   slots.forEach((s, i) => {
@@ -270,14 +276,14 @@ export function renderProfileCard(input: CardInput): string {
         return { t: at, x: q[0], y: -q[1] };
       });
       css.push(trackKeyframes(`${cls}k`, keys, loop));
-      petSvg.push(`<g transform="translate(0,${GROUND - 31})"><g class="${cls}"><g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}</g></g>`);
+      petSvg.push(`<g transform="translate(0,${GROUND - 31})"><g class="${cls}">${sc(`<g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}`)}</g></g>`);
     } else if (step.k === 'hide') {
       css.push(visibleBetween(`${cls}k`, p(s.start), p(s.start + s.dur)));
     } else if (step.k === 'sit' || step.k === 'sleep' || step.k === 'idle') {
       css.push(visibleBetween(`${cls}k`, p(s.start), p(s.start + s.dur)));
       const names: FrameName[] = step.k === 'sit' ? ['sitA', 'sitB'] : step.k === 'sleep' ? ['sleepA', 'sleepB'] : ['idleA', 'idleB'];
       const zs = step.k === 'sleep' ? `<text class="zz" x="${CELL - 6}" y="12" font-size="9" font-weight="700" fill="${COLORS.violet}">Z</text><text class="zz zz2" x="${CELL}" y="4" font-size="7" font-weight="700" fill="${COLORS.violet}">z</text>` : '';
-      petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})"><g class="${cls}"><g${flipAttr(!!step.flip)}>${altFrames(names, step.k === 'sleep' ? 2.4 : 1.2)}</g>${propAt(!!step.flip)}${zs}</g></g>`);
+      petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})"><g class="${cls}">${sc(`<g${flipAttr(!!step.flip)}>${altFrames(names, step.k === 'sleep' ? 2.4 : 1.2)}</g>${propAt(!!step.flip)}${zs}`)}</g></g>`);
     } else if (step.k === 'sig') {
       // 고유 행동: 장면(beat)마다 따로 보이고, 필요하면 움직인다
       const plan = signaturePlan(sigs[step.i % sigs.length] as (typeof sigs)[number], pet.speciesId);
@@ -293,7 +299,7 @@ export function renderProfileCard(input: CardInput): string {
         let body = `<g${flipAttr(flipped)}>${altFrames(b.frames, 0.8)}${b.fx ? fxArt(b.fx) : ''}</g>${propAt(flipped)}`;
         if (b.bob) body = `<g class="bob">${body}</g>`;
         if (b.shake) body = `<g class="shk">${body}</g>`;
-        return `<g class="${bc}">${body}</g>`;
+        return `<g class="${bc}">${sc(body)}</g>`;
       });
       petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})">${beatSvg.join('')}</g>`);
     }
@@ -313,7 +319,7 @@ export function renderProfileCard(input: CardInput): string {
   });
 
   // 움직임을 줄이는 설정일 때 보이는 한 컷
-  const still = `<g class="still" opacity="0" transform="translate(${START_X},${standY([START_X, 0])})"><use href="#f_idleA"/>${propAt(false)}</g>`;
+  const still = `<g class="still" opacity="0" transform="translate(${START_X},${standY([START_X, 0])})">${sc(`<use href="#f_idleA"/>${propAt(false)}`)}</g>`;
 
   // ---- 아래 정보줄 ----
   const chips: [string, string][] = [

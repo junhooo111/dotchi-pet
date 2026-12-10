@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   } catch {
     row = null;
   }
-  const { svg, status } = renderCardFromRow(row);
+  const { svg, status } = renderCardFromRow(row, Date.now(), party?.size);
   return svgResponse(svg, status);
 });
 

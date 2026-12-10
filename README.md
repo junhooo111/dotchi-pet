@@ -18,7 +18,7 @@
 <p align="center"><img src="docs/images/gif/growth.gif" width="520" alt="알, 새끼, 성체, 전설로 자라는 모습" /></p>
 <p align="center"><img src="docs/images/gif/gacha.gif" width="400" alt="뽑기 룰렛이 돌다가 멈추는 모습" /> <img src="docs/images/gif/wardrobe.gif" width="360" alt="꾸미기를 하나씩 입는 모습" /></p>
 
-> 🐣 **v0.40.0** · Windows 10/11 · macOS 시험판 · 무료(MIT) · [최신 버전 받기](https://github.com/junhooo111/dotchi-pet/releases/latest)
+> 🐣 **v0.41.0** · Windows 10/11 · macOS 시험판 · 무료(MIT) · [최신 버전 받기](https://github.com/junhooo111/dotchi-pet/releases/latest)
 
 <p align="center">
   <a href="https://dotchi-pet.vercel.app"><img src="docs/images/site-rainbow.svg" width="560" alt="웹에서도 만나요 — dotchi-pet.vercel.app" /></a>
@@ -51,6 +51,7 @@ GitHub 계정으로 로그인하면 **내가 키우는 펫이 GitHub 프로필�
 - **카드 배경**: 기본은 밤 마을(무료)이고, 도시·크리스마스·숲은 게임머니 500 으로 살 수 있어요(메뉴의 "GitHub 프로필 꾸미기"). 배경마다 동물이 하는 일이 달라지고, 동물마다 고유 행동도 카드에서 해요.
 - 카드는 **서버가 그리는 그림**이라 앱을 켜 두지 않아도 최신 레벨·펫으로 바뀝니다(GitHub 가 그림을 잠시 기억해서 몇 분 늦을 수 있어요).
 - 카드에는 GitHub 이름, 펫(색·장식·이름·모습 포함)과 연속일·도감·업적·고친 문제·퀴즈·지식 수가 나와요. 이메일·재화는 나오지 않아요. 연속일은 앱이 마지막으로 값을 올린 날을 기준으로, 이틀 넘게 앱을 안 켜면 0이 돼요. 보이고 싶지 않다면 우클릭 → `🏆 랭킹…` 에서 **"내 이름을 랭킹에 보이기"** 를 끄세요(카드도 함께 사라져요).
+- **카드 꾸미기(v0.41.0)**: 한 마리·여러 마리 카드 모두 동물 크기를 0.5~2배로 조절할 수 있고(여러 마리는 마리별), 여러 마리 카드는 원근감이 있어 멀수록 작아져요. 물에 사는 동물은 배경의 연못에서 헤엄치고, 크리스마스 하늘엔 산타 썰매가 날아다녀요.
 - **여러 마리 카드(v0.40.0)**: "GitHub 프로필 꾸미기" 창에서 동물을 최대 20마리까지 골라 한 카드에 보여 줄 수 있어요. 배경을 입혀 보며 미리 보고 저장하면 반영돼요.
 - 이전의 `프로필 카드 내보내기…`(내 PC에서 SVG 파일로 저장하는 방법)도 그대로 쓸 수 있어요. 아래 [프로필 카드](#프로필-카드)를 보세요.
 

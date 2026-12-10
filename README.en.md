@@ -18,7 +18,7 @@ It grows from egg to baby, adult and legend; the gacha roulette spins and stops;
 <p align="center"><img src="docs/images/gif/growth.gif" width="520" alt="Egg, baby, adult and legend stages" /></p>
 <p align="center"><img src="docs/images/gif/gacha.gif" width="400" alt="The gacha roulette spinning and stopping" /> <img src="docs/images/gif/wardrobe.gif" width="360" alt="Trying on cosmetics one by one" /></p>
 
-> 🐣 **v0.40.0** · Windows 10/11 · macOS (preview) · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
+> 🐣 **v0.41.0** · Windows 10/11 · macOS (preview) · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
 
 <p align="center">
   <a href="https://dotchi-pet.vercel.app"><img src="docs/images/site-rainbow.svg" width="560" alt="Find us on the web — dotchi-pet.vercel.app" /></a>
@@ -492,6 +492,8 @@ Right-click → `Codex & records…` shows your streak, the kinds of problems yo
 | Soul mates | You reached friendship level 10 with a friend | +150 |
 
 ## Profile card
+
+**Card decoration (v0.41.0)**: resize your pets from 0.5x to 2x on both card types (per pet on party cards). Party cards have perspective (far pets look smaller), water pets swim in the pond, and Santa's sleigh flies across the Christmas sky.
 
 **Party card (v0.40.0)**: in the "Decorate GitHub profile" window you can show up to 20 pets on one card, try backgrounds with a live preview, and save to apply.
 

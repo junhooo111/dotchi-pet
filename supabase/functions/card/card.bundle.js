@@ -1,3 +1,8 @@
+// dist/shared/card-size.js
+var SIZE_MIN = 0.5;
+var SIZE_MAX = 2;
+var clampSize = (v) => typeof v === "number" && Number.isFinite(v) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(v * 20) / 20)) : 1;
+
 // dist/shared/lessons.js
 var RULE_IDS = [
   "img-alt",
@@ -1315,8 +1320,8 @@ function mix(a, b, t) {
   return toHex([ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t]);
 }
 function tone(base, opts = {}) {
-  const { shadow = "#5a3d7a", dark = 0.3, light = 0.4 } = opts;
-  return { base, dark: mix(base, shadow, dark), light: mix(base, "#ffffff", light) };
+  const { shadow: shadow2 = "#5a3d7a", dark = 0.3, light = 0.4 } = opts;
+  return { base, dark: mix(base, shadow2, dark), light: mix(base, "#ffffff", light) };
 }
 
 // dist/shared/pixel.js
@@ -7500,6 +7505,143 @@ function signaturePlan(kind, speciesId) {
   }
 }
 
+// dist/shared/card-party-trees.js
+var shadow = (x, y, rx) => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(rx)}" ry="${n1(rx * 0.22)}" fill="#000" fill-opacity=".22"/>`;
+function conifer(x, base, k, p, tiers = 5) {
+  const r2 = rng(Math.round(x * 31 + base * 7));
+  const h = 12 * k;
+  const w0 = 17 * k;
+  let out = shadow(x + 3 * k, base + 1, w0 * 1.1);
+  out += poly([
+    [x - 2.4 * k, base + 1],
+    [x - 1.4 * k, base - 12 * k],
+    [x + 1.4 * k, base - 12 * k],
+    [x + 2.4 * k, base + 1]
+  ], p.trunk) + rc(x + 0.4 * k, base - 12 * k, 1 * k, 13 * k, "#000", ' fill-opacity=".25"');
+  for (let j = 0; j < tiers; j++) {
+    const yb = base - 6 * k - j * h * 0.78;
+    const hw = w0 * (1 - j / (tiers + 0.6));
+    const top = yb - h * 1.25;
+    const teeth = Math.max(4, Math.round(hw / (2.6 * k)));
+    const edge = [];
+    for (let t = 0; t <= teeth; t++) {
+      const f = t / teeth;
+      const dx = -hw + 2 * hw * f;
+      const droop = Math.sin(f * Math.PI) * 2.2 * k + (t % 2 ? 2.4 * k : 0) + r2() * 0.8 * k;
+      edge.push([x + dx, yb + droop]);
+    }
+    out += poly([[x, top], ...edge], p.mid);
+    out += poly([[x, top], ...edge.filter((e) => e[0] >= x), [x, yb + 1.5 * k]], p.dark);
+    out += poly([
+      [x, top],
+      [x - hw * 0.62, yb - h * 0.18],
+      [x - hw * 0.4, yb - h * 0.2],
+      [x, top + h * 0.5]
+    ], p.light, ' fill-opacity=".85"');
+    if (p.snow) {
+      out += poly([
+        [x, top],
+        [x - hw * 0.5, yb - h * 0.34],
+        [x - hw * 0.2, yb - h * 0.2 - 1.2 * k],
+        [x, yb - h * 0.34],
+        [x + hw * 0.22, yb - h * 0.2 - 1.2 * k],
+        [x + hw * 0.5, yb - h * 0.34]
+      ], p.snow);
+      out += ci(x - hw * 0.62, yb - h * 0.1, 1.5 * k, p.snow) + ci(x + hw * 0.7, yb - h * 0.12, 1.3 * k, p.snow);
+    }
+  }
+  return out;
+}
+function broadleaf(x, base, k, p) {
+  const r2 = rng(Math.round(x * 17 + base * 13));
+  const th = 26 * k;
+  let out = shadow(x + 6 * k, base + 1, 24 * k);
+  out += poly([
+    [x - 6 * k, base + 1],
+    [x - 3 * k, base - 8 * k],
+    [x - 2.4 * k, base - th],
+    [x + 2.4 * k, base - th],
+    [x + 3 * k, base - 8 * k],
+    [x + 6 * k, base + 1]
+  ], p.trunk);
+  out += poly([
+    [x + 0.6 * k, base + 1],
+    [x + 1.4 * k, base - th],
+    [x + 2.4 * k, base - th],
+    [x + 3 * k, base - 8 * k],
+    [x + 6 * k, base + 1]
+  ], p.trunkDark);
+  out += poly([
+    [x, base - th * 0.7],
+    [x - 9 * k, base - th - 6 * k],
+    [x - 7 * k, base - th - 7 * k],
+    [x + 1 * k, base - th * 0.85]
+  ], p.trunk);
+  out += poly([
+    [x, base - th * 0.7],
+    [x + 9 * k, base - th - 4 * k],
+    [x + 7 * k, base - th - 6 * k],
+    [x - 1 * k, base - th * 0.85]
+  ], p.trunkDark);
+  out += rc(x - 1.4 * k, base - 6 * k, 0.8, 3 * k, p.trunkDark) + rc(x + 0.6 * k, base - 14 * k, 0.8, 4 * k, p.trunkDark);
+  const cy = base - th - 12 * k;
+  const blobs = [];
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2 + r2() * 0.5;
+    const d = (7 + r2() * 5) * k;
+    blobs.push([x + Math.cos(a) * d * 1.25, cy + Math.sin(a) * d * 0.9, (8 + r2() * 4) * k]);
+  }
+  blobs.push([x, cy, 13 * k]);
+  for (const [bx, by, br] of blobs)
+    out += ci(bx, by, br, p.back);
+  for (const [bx, by, br] of blobs)
+    out += ci(bx + 0.8 * k, by + 1 * k, br * 0.82, p.mid);
+  for (const [bx, by, br] of blobs.filter((b) => b[1] < cy + 2 * k))
+    out += ci(bx - 1.6 * k, by - 1.8 * k, br * 0.55, p.front);
+  out += ci(x - 8 * k, cy - 8 * k, 3.2 * k, p.hi, ' fill-opacity=".7"') + ci(x - 2 * k, cy - 13 * k, 2.2 * k, p.hi, ' fill-opacity=".6"');
+  for (let i = 0; i < 14; i++)
+    out += rc(x + (r2() - 0.5) * 30 * k, cy + (r2() - 0.5) * 22 * k, 1.4, 1.4, i % 3 ? p.front : p.back);
+  return out;
+}
+function xmasTree(x, base, k) {
+  const pal = { dark: "#1b5a3c", mid: "#2a7a52", light: "#3fa06a", trunk: "#5a3a28" };
+  let out = conifer(x, base, k, pal, 6);
+  const tiers = 6;
+  const h = 12 * k;
+  const w0 = 17 * k;
+  const bulbs = ["#ff5d6c", "#ffe066", "#4fc3f7", "#b57cf5", "#ff9f43"];
+  let n = 0;
+  for (let j = 0; j < tiers; j++) {
+    const yb = base - 6 * k - j * h * 0.78;
+    const hw = w0 * (1 - j / (tiers + 0.6)) * 0.85;
+    const pts = [];
+    for (let s = 0; s <= 8; s++) {
+      const f = s / 8;
+      const px2 = x - hw + 2 * hw * f;
+      const py = yb - h * 0.15 + Math.sin(f * Math.PI) * 3 * k;
+      pts.push(`${n1(px2)},${n1(py)}`);
+      if (s % 2 === 1)
+        out += ci(px2, py + 0.6, 1.5 * k, bulbs[n++ % bulbs.length], n % 2 ? ' class="tw1"' : ' class="tw2"');
+    }
+    out += `<polyline points="${pts.join(" ")}" fill="none" stroke="#ffe9a8" stroke-opacity=".55" stroke-width=".8"/>`;
+  }
+  const top = base - 6 * k - (tiers - 1) * h * 0.78 - h * 1.25;
+  out += ci(x, top - 2 * k, 9 * k, "#ffe066", ' fill-opacity=".25" class="tw1"');
+  out += poly([
+    [x, top - 9 * k],
+    [x + 2 * k, top - 3 * k],
+    [x + 8 * k, top - 3 * k],
+    [x + 3.2 * k, top + 0.6 * k],
+    [x + 5 * k, top + 6 * k],
+    [x, top + 2.4 * k],
+    [x - 5 * k, top + 6 * k],
+    [x - 3.2 * k, top + 0.6 * k],
+    [x - 8 * k, top - 3 * k],
+    [x - 2 * k, top - 3 * k]
+  ], "#ffe066", ' class="tw2"');
+  return out;
+}
+
 // dist/shared/card-party-art.js
 var ART_W = 600;
 var ART_H = 250;
@@ -7582,13 +7724,8 @@ function nightArt() {
       s += rc(x + 5 + c * 12, y + 6, 5, 6, "#ffd166", i % 2 === c % 2 ? ' class="tw1"' : "") + rc(x + 5 + c * 12, y + 6, 5, 1, "#fff2b0");
     s += rc(x + w / 2 - 3, y + h - 8, 6, 8, "#1b1a40");
   });
-  const pine = (x, y, k) => rc(x - 1.5 * k, y, 3 * k, 8 * k, "#2a2230") + [0, 1, 2, 3].map((j) => poly([
-    [x - (14 - j * 2.6) * k, y - j * 8 * k + 2],
-    [x, y - j * 8 * k - 16 * k],
-    [x + (14 - j * 2.6) * k, y - j * 8 * k + 2]
-  ], j % 2 ? "#1f4a55" : "#1a3f4a")).join("");
   [12, 62, 196, 296, 372, 478, 568].forEach((x, i) => {
-    s += pine(x, HORIZON + 1, i % 2 ? 0.9 : 1.1);
+    s += conifer(x, HORIZON + 2, i % 2 ? 0.75 : 0.95, { dark: "#10303a", mid: "#18424f", light: "#2a6270", trunk: "#2a2230" });
   });
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#ngr)") + rc(0, HORIZON, ART_W, 2, "#5a74b8") + groundRows("#6a82c8", 0.07);
   for (let i = 0; i < 110; i++) {
@@ -7677,6 +7814,28 @@ function cityArt() {
   const css = ".cl1{animation:cld 40s linear infinite}.cl2{animation:cld 60s linear infinite}@keyframes cld{0%{transform:translate(-60px,0)}100%{transform:translate(120px,0)}}";
   return { svg: s, css };
 }
+var SLEIGH_DEFS = '<defs><radialGradient id="slglow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><radialGradient id="slnose"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".95"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient><linearGradient id="slbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8505a"/><stop offset="1" stop-color="#a82a36"/></linearGradient><linearGradient id="sltrail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>';
+function reindeerArt(x, y, lead, phase) {
+  const fur = "#946038";
+  const furDark = "#6f4526";
+  const furLight = "#b98456";
+  const horn = "#e9dcb8";
+  const hornDark = "#bfae84";
+  const legA = `<path d="M7 14 L3 25 L6 26 L11 15 Z M21 14 L27 23 L30 22 L25 12 Z" fill="${furDark}"/><path d="M12 14 L16 24 L19 23 L17 13 Z M17 14 L22 22 L24 20 L21 12 Z" fill="${fur}"/><rect x="2.4" y="24.6" width="4.4" height="2.2" fill="#2a1a10"/><rect x="28" y="21.8" width="3.6" height="2.2" fill="#2a1a10"/>`;
+  const legB = `<path d="M8 14 L8 23 L11 23 L12 14 Z M18 14 L18 23 L21 23 L22 14 Z" fill="${furDark}"/><path d="M13 14 L13 22 L16 22 L16 14 Z M22 13 L23 21 L26 21 L25 12 Z" fill="${fur}"/><rect x="7" y="22.6" width="4.6" height="2.2" fill="#2a1a10"/><rect x="17.4" y="22.6" width="4.6" height="2.2" fill="#2a1a10"/>`;
+  return `<g transform="translate(${x},${y})"><g class="slbob" style="animation-delay:-${(phase * 0.45).toFixed(2)}s"><g class="gl0">${legA}</g><g class="gl1">${legB}</g><path d="M1 7 C-3 5 -3 11 1 11 Z" fill="#ffffff"/><path d="M1 8 C1 1 12 -1 21 1 C27 2 29 7 26 12 C21 16 6 16 2 12 Z" fill="${fur}"/><path d="M3 11 C8 15 20 15 25 11 C22 16 6 16 3 11 Z" fill="${furLight}"/><path d="M22 3 C27 4 30 8 27 13 C25 10 23 8 21 7 Z" fill="#f3e6d0"/><path d="M10 1 C11 6 11 11 9 15" stroke="#d9433f" stroke-width="2" fill="none"/><circle cx="10.4" cy="9" r="1.6" fill="#ffd166"/><circle cx="10.4" cy="9" r=".6" fill="#b8860b"/><path d="M20 2 C23 -3 27 -8 31 -9 L33 -4 C30 -2 28 2 26 6 Z" fill="${fur}"/><path d="M29 -11 C34 -13 39 -10 40 -6 C40 -3 36 -2 33 -3 C30 -3 28 -7 29 -11 Z" fill="${fur}"/><path d="M33 -5 C36 -4 40 -4 40 -6 C40 -3 36 -1 33 -2 Z" fill="${furLight}"/><path d="M29 -11 L27 -16 L32 -13 Z" fill="${furDark}"/><circle cx="34" cy="-9" r="1" fill="#1a0f08"/><circle cx="34.3" cy="-9.3" r=".3" fill="#fff"/><path d="M31 -12 C30 -18 31 -23 34 -27 M31 -17 C34 -18 37 -20 38 -24 M32 -21 C29 -22 27 -24 27 -27" stroke="${horn}" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M34 -12 C35 -17 38 -21 41 -23 M36 -17 C38 -17 40 -18 41 -20" stroke="${hornDark}" stroke-width="1.2" fill="none" stroke-linecap="round"/>` + // 코(맨 앞은 빨간 코가 빛난다)
+  (lead ? `<circle cx="40.2" cy="-5.6" r="6" fill="url(#slnose)" class="tw1"/><circle cx="40.2" cy="-5.6" r="2" fill="#ff3b3b"/><circle cx="39.6" cy="-6.2" r=".6" fill="#ffd0d0"/>` : `<circle cx="40" cy="-5.6" r="1.6" fill="#2a1a10"/>`) + `</g></g>`;
+}
+function sleighArt(withDefs) {
+  const trail = `<rect x="-60" y="14" width="64" height="5" fill="url(#sltrail)"/>` + [-8, -22, -38, -52, -14, -30].map((dx, i) => `<path d="M${dx} ${12 + i % 3 * 7} l1.2 -3 l1.2 3 l3 1.2 l-3 1.2 l-1.2 3 l-1.2 -3 l-3 -1.2 Z" fill="#fff6c0" class="${i % 2 ? "tw1" : "tw2"}"/>`).join("");
+  const sleigh = (
+    // 빛 번짐
+    `<ellipse cx="98" cy="10" rx="120" ry="34" fill="url(#slglow)"/><path d="M12 44 C4 44 0 38 4 33 C7 30 11 32 9 35" stroke="#ffd166" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M12 44 L102 44 C108 44 110 40 108 38" stroke="#ffd166" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 43 L24 36 M58 43 L58 36 M90 43 L90 36" stroke="#d9a63a" stroke-width="2"/><path d="M10 16 C8 26 12 38 28 38 L100 38 C110 38 114 28 116 14 L106 18 L100 28 L32 28 L22 20 Z" fill="url(#slbody)"/><path d="M10 16 L22 20 L32 28 L100 28 L106 18 L116 14" stroke="#ffd166" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M28 38 L100 38" stroke="#7a1f2a" stroke-width="2"/><circle cx="38" cy="33" r="1.6" fill="#ffd166"/><circle cx="52" cy="33" r="1.6" fill="#ffd166"/><circle cx="66" cy="33" r="1.6" fill="#ffd166"/><circle cx="80" cy="33" r="1.6" fill="#ffd166"/><circle cx="94" cy="33" r="1.6" fill="#ffd166"/><path d="M76 22 C70 6 84 -4 98 2 C110 6 112 18 108 24 Z" fill="#8a5a2b"/><path d="M80 12 C86 6 98 6 104 12" stroke="#6b4226" stroke-width="1.4" fill="none"/><path d="M92 2 C94 -2 98 -2 100 2" stroke="#ffd34a" stroke-width="2.4" fill="none"/><rect x="86" y="-9" width="9" height="9" fill="#4fc3f7"/><rect x="89.6" y="-9" width="2" height="9" fill="#fff"/><rect x="86" y="-5.6" width="9" height="2" fill="#fff"/><rect x="97" y="-6" width="8" height="8" fill="#a56cf5"/><rect x="100.4" y="-6" width="1.8" height="8" fill="#ffe066"/><path d="M46 26 C44 14 52 8 60 8 C68 8 74 14 72 26 Z" fill="#e5484d"/><rect x="45" y="22" width="28" height="3.6" fill="#2a1a10"/><rect x="55" y="21.6" width="8" height="4.6" fill="#ffd166"/><rect x="57" y="23" width="4" height="1.8" fill="#2a1a10"/><path d="M47 26 C48 22 70 22 71 26 Z" fill="#ffffff"/><circle cx="62" cy="1" r="7.4" fill="#ffd2a8"/><circle cx="64" cy="0" r="0.9" fill="#2a1a10"/><circle cx="59" cy="0" r="0.9" fill="#2a1a10"/><circle cx="61.4" cy="3" r="1.6" fill="#f0a890"/><path d="M55 3 C55 12 59 14 62 14 C65 14 69 12 69 3 C66 6 58 6 55 3 Z" fill="#ffffff"/><circle cx="56" cy="5" r="2.4" fill="#fff"/><circle cx="68" cy="5" r="2.4" fill="#fff"/><path d="M54 -3 C54 -12 62 -16 72 -10 C77 -7 80 -2 81 2 C77 -3 72 -4 66 -3 Z" fill="#e5484d"/><path d="M54 -3 C60 -6 70 -6 78 -1 L77 2 C70 -2 61 -2 54 0 Z" fill="#ffffff"/><circle cx="81" cy="3" r="3" fill="#ffffff"/><g class="slwave"><path d="M70 14 C76 12 80 8 83 3" stroke="#e5484d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="84" cy="1.4" r="3" fill="#fff"/></g>`
+  );
+  const deer = reindeerArt(122, 14, false, 2) + reindeerArt(158, 12, false, 1) + reindeerArt(194, 10, true, 0);
+  const reins = `<path d="M116 16 C140 22 160 10 182 18 C196 20 210 14 224 8" stroke="#ffd166" stroke-width="1.2" fill="none" opacity=".85"/>`;
+  return `${withDefs ? SLEIGH_DEFS : ""}<g transform="scale(.8)">${trail}${sleigh}${reins}${deer}</g>`;
+}
 function christmasArt() {
   const r2 = rng(37);
   let s = `<defs>${lin("xsky", [
@@ -7734,17 +7893,8 @@ function christmasArt() {
   s += `<g class="fxup2"><circle cx="${hx + 42}" cy="${HORIZON - 56}" r="4" fill="#ffffff" fill-opacity=".6"/><circle cx="${hx + 46}" cy="${HORIZON - 64}" r="5" fill="#ffffff" fill-opacity=".4"/></g>`;
   for (let i = 0; i < 9; i++)
     s += ci(hx - 3 + i * 7.2, HORIZON - 26 + i % 2 * 1.5, 1.6, ["#ff5d6c", "#ffe066", "#6bd36b", "#4fc3f7"][i % 4], i % 2 ? ' class="tw1"' : ' class="tw2"');
-  const fir = (x, base, k) => rc(x - 1.5 * k, base - 2, 3 * k, 6 * k, "#4a3030") + [0, 1, 2, 3].map((j) => poly([
-    [x - (13 - j * 2.4) * k, base - j * 7.5 * k],
-    [x, base - j * 7.5 * k - 15 * k],
-    [x + (13 - j * 2.4) * k, base - j * 7.5 * k]
-  ], "#1f5a45") + poly([
-    [x - (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k],
-    [x, base - j * 7.5 * k - 15 * k],
-    [x + (8 - j * 1.6) * k, base - j * 7.5 * k - 6 * k]
-  ], "#e8f1fb")).join("");
   [20, 52, 150, 246, 340, 420, 590].forEach((x, i) => {
-    s += fir(x, HORIZON + 2, 0.85 + i % 3 * 0.2);
+    s += conifer(x, HORIZON + 3, 0.7 + i % 3 * 0.15, { dark: "#123f33", mid: "#1c5a46", light: "#2f8062", trunk: "#4a3030", snow: "#eef5ff" }, 4);
   });
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#xgr)") + rc(0, HORIZON, ART_W, 2, "#ffffff");
   for (let i = 0; i < 26; i++) {
@@ -7753,40 +7903,9 @@ function christmasArt() {
   }
   for (let i = 0; i < 40; i++)
     s += rc(r2() * ART_W, HORIZON + 6 + r2() * (ART_H - HORIZON - 10), 1.4, 1.4, "#ffffff", i % 3 === 0 ? ' class="tw1"' : i % 3 === 1 ? ' class="tw2"' : "");
-  const tx = 36;
-  const tb = HORIZON + 24;
-  s += rc(tx - 3, tb - 4, 6, 10, "#6a4a34");
-  [0, 1, 2, 3, 4].forEach((j) => {
-    s += poly([
-      [tx - (24 - j * 4), tb - j * 14],
-      [tx, tb - j * 14 - 22],
-      [tx + (24 - j * 4), tb - j * 14]
-    ], j % 2 ? "#2b7a52" : "#237048");
-  });
-  s += poly([
-    [tx, tb - 98],
-    [tx + 3, tb - 91],
-    [tx + 10, tb - 91],
-    [tx + 4, tb - 86],
-    [tx + 6, tb - 79],
-    [tx, tb - 83],
-    [tx - 6, tb - 79],
-    [tx - 4, tb - 86],
-    [tx - 10, tb - 91],
-    [tx - 3, tb - 91]
-  ], "#ffe066", ' class="tw1"');
-  const orn = [
-    [-10, -10, "#ff5d6c"],
-    [8, -16, "#4fc3f7"],
-    [-4, -30, "#ffe066"],
-    [10, -38, "#ff5d6c"],
-    [-8, -48, "#b57cf5"],
-    [3, -60, "#ff9f43"],
-    [-3, -72, "#4fc3f7"]
-  ];
-  orn.forEach(([dx, dy, c], i) => {
-    s += ci(tx + dx, tb + dy, 2.4, c, i % 2 ? ' class="tw2"' : ' class="tw1"');
-  });
+  const tx = 40;
+  const tb = HORIZON + 26;
+  s += xmasTree(tx, tb, 1.35);
   s += rc(tx + 16, tb, 14, 11, "#d9433f") + rc(tx + 22, tb, 2.4, 11, "#ffe066") + rc(tx + 16, tb + 4, 14, 2.4, "#ffe066") + rc(tx - 36, tb + 2, 12, 9, "#3f7ad9") + rc(tx - 31, tb + 2, 2.4, 9, "#ffffff") + rc(tx - 36, tb + 5, 12, 2.4, "#ffffff");
   const sx = 560;
   const sb = 214;
@@ -7795,10 +7914,11 @@ function christmasArt() {
     [sx + 7, sb - 27],
     [sx, sb - 26]
   ], "#ff8a3a") + rc(sx - 7, sb - 35, 14, 2.6, "#222") + rc(sx - 4.5, sb - 43, 9, 9, "#222") + rc(sx - 7, sb - 24, 14, 2.6, "#d9433f");
+  s += `<g class="slf"><g class="slbob">${sleighArt(true)}</g></g><g class="slb"><g transform="scale(-1,1)"><g class="slbob slbob2">${sleighArt(false)}</g></g></g>`;
   for (let i = 0; i < 44; i++)
     s += `<rect class="sn sn${i % 4}" x="${n1(r2() * ART_W)}" y="-6" width="${i % 5 === 0 ? 2.4 : 1.6}" height="${i % 5 === 0 ? 2.4 : 1.6}" fill="#ffffff" style="animation-delay:-${n1(r2() * 9)}s"/>`;
   s += rc(0, ART_H - 5, ART_W, 5, "#8fa6c8", ' fill-opacity=".45"');
-  const css = ".sn{animation:snow 7s linear infinite}.sn1{animation-duration:9s}.sn2{animation-duration:6s}.sn3{animation-duration:11s}@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(-8px,128px)}100%{transform:translate(6px,262px)}}.fxup2{animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}";
+  const css = ".slf,.slb{opacity:0}.slf{animation:slf 34s linear infinite}.slb{animation:slb 34s linear infinite}@keyframes slf{0%{opacity:1;transform:translate(-80px,14px) scale(.28)}44%{opacity:1;transform:translate(620px,38px) scale(.6)}44.1%,100%{opacity:0;transform:translate(620px,38px) scale(.6)}}@keyframes slb{0%,50%{opacity:0;transform:translate(730px,40px) scale(.6)}50.1%{opacity:1;transform:translate(730px,40px) scale(.6)}94%{opacity:1;transform:translate(-20px,16px) scale(.28)}94.1%,100%{opacity:0;transform:translate(-20px,16px) scale(.28)}}.gl0{animation:gl .5s step-end infinite}.gl1{animation:gl .5s step-end infinite;animation-delay:-.25s}.slwave{transform-box:fill-box;transform-origin:left bottom;animation:slwave 1s ease-in-out infinite}@keyframes gl{0%{opacity:1}50%{opacity:0}}@keyframes slwave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}.slbob{animation:slbob 1.8s ease-in-out infinite}.slbob2{animation-delay:-.9s}@keyframes slbob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-4px)}}.sn{animation:snow 7s linear infinite}.sn1{animation-duration:9s}.sn2{animation-duration:6s}.sn3{animation-duration:11s}@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(-8px,128px)}100%{transform:translate(6px,262px)}}.fxup2{animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}";
   return { svg: s, css };
 }
 function forestArt() {
@@ -7829,18 +7949,14 @@ function forestArt() {
   const cloud = (x, y, k, cls) => `<g class="${cls}">${ci(x, y, 9 * k, "#ffffff")}${ci(x + 12 * k, y - 4 * k, 11 * k, "#ffffff")}${ci(x + 26 * k, y, 9 * k, "#ffffff")}${rc(x - 8 * k, y, 42 * k, 8 * k, "#ffffff")}${rc(x - 8 * k, y + 5 * k, 42 * k, 3 * k, "#dcecf6")}</g>`;
   s += cloud(60, 30, 1, "cl1") + cloud(230, 52, 0.8, "cl2") + cloud(360, 24, 0.9, "cl1");
   s += ridge(r2, 80, 26, "#8cc9a0") + ridge(r2, 88, 20, "#6fb48a");
-  const crown = (x, base, k, c1, c2, c3) => ci(x - 11 * k, base - 22 * k, 11 * k, c1) + ci(x + 10 * k, base - 24 * k, 12 * k, c1) + ci(x, base - 34 * k, 13 * k, c2) + ci(x - 4 * k, base - 38 * k, 6 * k, c3) + ci(x + 9 * k, base - 30 * k, 4 * k, c3);
+  const far = { back: "#357a52", mid: "#44966a", front: "#5db07e", hi: "#9fe0b4", trunk: "#4a6a52", trunkDark: "#385440" };
+  const near = { back: "#1f5f3a", mid: "#2c7a48", front: "#46a263", hi: "#b6f0a8", trunk: "#6a4a2e", trunkDark: "#4a3220" };
   for (let i = 0; i < 9; i++) {
     const x = 20 + i * 68 + r2() * 14;
-    s += rc(x - 2, HORIZON - 12, 4, 16, "#4a6a52") + crown(x, HORIZON - 2, 0.7, "#3f8f5a", "#4fa468", "#68bf7e");
+    s += broadleaf(x, HORIZON - 2, 0.42, far);
   }
-  const bigTree = (x, k) => poly([
-    [x - 6 * k, HORIZON + 14],
-    [x - 3 * k, HORIZON - 30],
-    [x + 3 * k, HORIZON - 30],
-    [x + 6 * k, HORIZON + 14]
-  ], "#6a4a2e") + rc(x - 1 * k, HORIZON - 26, 1.6, 36, "#52361f") + crown(x, HORIZON - 26, 1.5 * k, "#2c7a48", "#379a58", "#5bbd78");
-  s += bigTree(38, 1) + bigTree(222, 0.9) + bigTree(404, 1) + bigTree(578, 0.9);
+  const bigTree = (x, k) => broadleaf(x, HORIZON + 14, k, near);
+  s += bigTree(38, 0.95) + bigTree(222, 0.8) + bigTree(404, 0.95) + bigTree(578, 0.8);
   s += rc(0, HORIZON, ART_W, ART_H - HORIZON, "url(#fgr)") + rc(0, HORIZON, ART_W, 2.5, "#8bd878") + groundRows("#a9e08c", 0.1);
   for (let i = 0; i < 140; i++) {
     const y = HORIZON + 8 + r2() * (ART_H - HORIZON - 12);
@@ -7864,17 +7980,135 @@ function forestArt() {
   const css = ".cl1{animation:cld 50s linear infinite}.cl2{animation:cld 75s linear infinite}@keyframes cld{0%{transform:translate(-50px,0)}100%{transform:translate(110px,0)}}.bf{animation:bfly 9s ease-in-out infinite}.bf1{animation-duration:12s}.bf2{animation-duration:7s}@keyframes bfly{0%{transform:translate(0,0)}25%{transform:translate(34px,-14px)}50%{transform:translate(70px,6px)}75%{transform:translate(30px,16px)}100%{transform:translate(0,0)}}.wg{animation:flap .5s step-end infinite}@keyframes flap{0%{opacity:1}50%{opacity:.35}}";
   return { svg: s, css };
 }
-function partyArt(bg) {
-  switch (bg) {
-    case "city":
-      return cityArt();
-    case "christmas":
-      return christmasArt();
-    case "forest":
-      return forestArt();
-    default:
-      return nightArt();
+function polish(bg) {
+  const r2 = rng(900 + bg.length * 7 + bg.charCodeAt(0));
+  const cfg = {
+    night: { haze: "#8d93e8", hazeA: 0.1, patch: "#8fa0ff", patchA: 0.07, blade: ["#2f3f78", "#46579a", "#27346a"], stone: "#4a5288", vign: "#050818", glow: "#ffd98a" },
+    city: { haze: "#ffc9a0", hazeA: 0.14, patch: "#ffe0b0", patchA: 0.08, blade: ["#4a5075", "#5d6490", "#383d5e"], stone: "#6a7096", vign: "#120d24", glow: "#ffd166" },
+    christmas: { haze: "#dff0ff", hazeA: 0.2, patch: "#ffffff", patchA: 0.14, blade: ["#dbe8f7", "#f4f9ff", "#b3c7e2"], stone: "#a8bad6", vign: "#0a1030", glow: "#ffe9a8" },
+    forest: { haze: "#e8f6d8", hazeA: 0.22, patch: "#fffbd0", patchA: 0.16, blade: ["#7fd070", "#a3e48a", "#3f8a46"], stone: "#8f9a96", vign: "#0b2412", glow: "#fff6a0" }
+  }[bg];
+  let out = `<defs><linearGradient id="pzhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cfg.haze}" stop-opacity="0"/><stop offset="1" stop-color="${cfg.haze}" stop-opacity="1"/></linearGradient><radialGradient id="pzvig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="${cfg.vign}" stop-opacity="0"/><stop offset="1" stop-color="${cfg.vign}" stop-opacity=".5"/></radialGradient></defs>`;
+  out += rc(0, HORIZON - 26, ART_W, 30, "url(#pzhaze)", ` fill-opacity="${cfg.hazeA * 2.4}"`);
+  for (let i = 0; i < 12; i++)
+    out += `<ellipse cx="${n1(r2() * ART_W)}" cy="${n1(HORIZON + 14 + r2() * (ART_H - HORIZON - 24))}" rx="${n1(18 + r2() * 34)}" ry="${n1(3 + r2() * 5)}" fill="${cfg.patch}" fill-opacity="${cfg.patchA}"/>`;
+  for (let i = 0; i < 46; i++) {
+    const y = HORIZON + 20 + r2() * (ART_H - HORIZON - 24);
+    const k = 0.8 + (y - HORIZON) / (ART_H - HORIZON) * 1.4;
+    const x = r2() * ART_W;
+    out += rc(x, y - 4 * k, 1.2, 4 * k, cfg.blade[0]) + rc(x + 1.8 * k, y - 5.6 * k, 1.2, 5.6 * k, cfg.blade[1]) + rc(x - 1.8 * k, y - 3 * k, 1.2, 3 * k, cfg.blade[2]) + rc(x + 3.6 * k, y - 3.4 * k, 1.2, 3.4 * k, cfg.blade[0]);
   }
+  for (let i = 0; i < 9; i++) {
+    const y = HORIZON + 24 + r2() * (ART_H - HORIZON - 34);
+    const k = 0.8 + (y - HORIZON) / (ART_H - HORIZON) * 0.9;
+    const x = 10 + r2() * (ART_W - 20);
+    out += `<ellipse cx="${n1(x)}" cy="${n1(y + 1)}" rx="${n1(5 * k)}" ry="${n1(1.6 * k)}" fill="#000" fill-opacity=".18"/><ellipse cx="${n1(x)}" cy="${n1(y - 1)}" rx="${n1(4 * k)}" ry="${n1(2.6 * k)}" fill="${cfg.stone}"/><ellipse cx="${n1(x - k)}" cy="${n1(y - 2)}" rx="${n1(2 * k)}" ry="${n1(1 * k)}" fill="#fff" fill-opacity=".25"/>`;
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = i < 13 ? r2() * 90 : ART_W - r2() * 90;
+    const h = 8 + r2() * 12;
+    out += poly([
+      [x - 1.6, ART_H],
+      [x + (r2() - 0.5) * 6, ART_H - h],
+      [x + 1.6, ART_H]
+    ], i % 3 ? cfg.blade[2] : cfg.blade[0]);
+  }
+  for (let i = 0; i < 16; i++)
+    out += rc(r2() * ART_W, HORIZON + 6 + r2() * (ART_H - HORIZON - 12), 1.3, 1.3, cfg.glow, ` class="${i % 2 ? "tw1" : "tw2"}"`);
+  out += rc(0, 0, ART_W, ART_H, "url(#pzvig)");
+  return { svg: out, css: "" };
+}
+var POND = { cx: 470, cy: 164, rx: 80, ry: 19 };
+var WATER_COLORS = {
+  night: ["#3a5aa0", "#1d3066", "#3a4a7a"],
+  city: ["#5b9bc8", "#2f6494", "#7a80a4"],
+  christmas: ["#3f7db0", "#1f4f80", "#f2f7ff"],
+  forest: ["#58b4e4", "#2f82b4", "#8a6a44"]
+};
+function pondArt(bg) {
+  const { cx, cy, rx, ry } = POND;
+  const [shallow, deep, bank] = WATER_COLORS[bg];
+  const r2 = rng(77 + bg.length);
+  let s = `<defs><radialGradient id="pdw" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${shallow}"/></radialGradient></defs>`;
+  s += `<ellipse cx="${cx}" cy="${cy + 3}" rx="${rx + 6}" ry="${ry + 4}" fill="#000" fill-opacity=".2"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy + 1}" rx="${rx + 5}" ry="${ry + 3}" fill="${bank}"/>`;
+  if (bg === "christmas")
+    s += `<ellipse cx="${cx}" cy="${cy + 1}" rx="${rx + 5}" ry="${ry + 3}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity=".8"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pdw)"/>`;
+  const refl = { night: ["#fff1c0", 0.5], city: ["#ffd9a0", 0.4], christmas: ["#e6f2ff", 0.45], forest: ["#fff7c0", 0.45] };
+  const [rc0, ra] = refl[bg];
+  for (let i = 0; i < 5; i++)
+    s += rc(cx - 22 + i * 3, cy - ry * 0.55 + i * 5.4, 44 - i * 6, 1.6, rc0, ` fill-opacity="${ra - i * 0.07}" class="${i % 2 ? "tw1" : "tw2"}"`);
+  s += `<ellipse cx="${cx - rx * 0.35}" cy="${cy - ry * 0.4}" rx="${rx * 0.4}" ry="${ry * 0.18}" fill="#ffffff" fill-opacity=".14"/>`;
+  for (let i = 0; i < 4; i++)
+    s += `<ellipse class="rpl" style="animation-delay:-${n1(i * 1.1)}s" cx="${n1(cx - rx * 0.5 + r2() * rx)}" cy="${n1(cy - ry * 0.3 + r2() * ry * 0.7)}" rx="10" ry="2.6" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8"/>`;
+  if (bg === "forest" || bg === "night") {
+    for (let i = 0; i < 7; i++) {
+      const gx = cx - rx - 2 + r2() * (rx * 2 + 4);
+      const gy = cy + ry * Math.sqrt(Math.max(0, 1 - ((gx - cx) / (rx + 5)) ** 2)) + 1;
+      if (r2() < 0.5)
+        continue;
+      s += rc(gx, gy - 11, 1.2, 11, bg === "night" ? "#4a6aa0" : "#4f9a52") + rc(gx + 2, gy - 8, 1.2, 8, bg === "night" ? "#3a5a90" : "#3f8a46") + rc(gx - 1, gy - 12, 3.4, 4, "#8a5a3a");
+    }
+    for (let i = 0; i < 4; i++)
+      s += `<ellipse cx="${n1(cx - rx * 0.7 + r2() * rx * 1.4)}" cy="${n1(cy + ry * 0.45 + r2() * 3)}" rx="6" ry="2.2" fill="${bg === "night" ? "#2d6a6a" : "#3fa05a"}"/>` + (i % 2 ? "" : ci(cx - rx * 0.7 + r2() * rx * 1.4, cy + ry * 0.4, 1.4, "#ffd0ec"));
+  }
+  if (bg === "city")
+    for (let i = 0; i < 7; i++)
+      s += rc(cx - rx - 4 + i * (rx / 3), cy + ry + 2, 7, 3, "#6a7096") + rc(cx - rx - 4 + i * (rx / 3), cy + ry + 2, 7, 1, "#9aa0c8");
+  return { svg: s, css: ".rpl{transform-box:fill-box;transform-origin:center;animation:rpl 4.4s ease-out infinite;opacity:0}@keyframes rpl{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}" };
+}
+var AQUATIC = /* @__PURE__ */ new Set([
+  "smallfish",
+  "seahorse",
+  "squid",
+  "pufferfish",
+  "clownfish",
+  "shrimp",
+  "stingray",
+  "dumbo",
+  "jellyfish",
+  "lionfish",
+  "anglerfish",
+  "dolphin",
+  "shark",
+  "manta",
+  "narwhal",
+  "bluering",
+  "axolotl",
+  "whale",
+  "kraken",
+  "seadragon",
+  "orca",
+  "leviathan",
+  "hippocampus",
+  "aspidochelon",
+  "megalodon",
+  "ammonite",
+  "crayfish",
+  "turtle",
+  "duck",
+  "penguin",
+  "seal",
+  "sealion",
+  "walrus"
+]);
+function partyArt(bg) {
+  const base = (() => {
+    switch (bg) {
+      case "city":
+        return cityArt();
+      case "christmas":
+        return christmasArt();
+      case "forest":
+        return forestArt();
+      default:
+        return nightArt();
+    }
+  })();
+  const top = polish(bg);
+  const pond = pondArt(bg);
+  return { svg: base.svg + top.svg + pond.svg, css: base.css + top.css + pond.css };
 }
 
 // dist/shared/card-scenes-art.js
@@ -8544,6 +8778,8 @@ function renderProfileCard(input) {
   };
   const walkFrames = () => [0, 1, 2, 3].map((i) => `<use class="wk${i}" href="#f_walk${i + 1}" opacity="0"/>`).join("");
   const standY = (at) => GROUND5 - 31 - at[1];
+  const size = clampSize(input.size);
+  const sc = (inner) => size === 1 ? inner : `<g transform="translate(${CELL / 2},31) scale(${size}) translate(${-CELL / 2},-31)">${inner}</g>`;
   const petSvg = [];
   slots.forEach((s, i) => {
     const step = s.step;
@@ -8558,14 +8794,14 @@ function renderProfileCard(input) {
         return { t: at, x: q[0], y: -q[1] };
       });
       css.push(trackKeyframes(`${cls}k`, keys, loop));
-      petSvg.push(`<g transform="translate(0,${GROUND5 - 31})"><g class="${cls}"><g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}</g></g>`);
+      petSvg.push(`<g transform="translate(0,${GROUND5 - 31})"><g class="${cls}">${sc(`<g${flipAttr(flipped)}>${walkFrames()}</g>${propAt(flipped)}`)}</g></g>`);
     } else if (step.k === "hide") {
       css.push(visibleBetween(`${cls}k`, p(s.start), p(s.start + s.dur)));
     } else if (step.k === "sit" || step.k === "sleep" || step.k === "idle") {
       css.push(visibleBetween(`${cls}k`, p(s.start), p(s.start + s.dur)));
       const names = step.k === "sit" ? ["sitA", "sitB"] : step.k === "sleep" ? ["sleepA", "sleepB"] : ["idleA", "idleB"];
       const zs = step.k === "sleep" ? `<text class="zz" x="${CELL - 6}" y="12" font-size="9" font-weight="700" fill="${COLORS.violet}">Z</text><text class="zz zz2" x="${CELL}" y="4" font-size="7" font-weight="700" fill="${COLORS.violet}">z</text>` : "";
-      petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})"><g class="${cls}"><g${flipAttr(!!step.flip)}>${altFrames(names, step.k === "sleep" ? 2.4 : 1.2)}</g>${propAt(!!step.flip)}${zs}</g></g>`);
+      petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})"><g class="${cls}">${sc(`<g${flipAttr(!!step.flip)}>${altFrames(names, step.k === "sleep" ? 2.4 : 1.2)}</g>${propAt(!!step.flip)}${zs}`)}</g></g>`);
     } else if (step.k === "sig") {
       const plan = signaturePlan(sigs[step.i % sigs.length], pet.speciesId);
       const dir = step.dir ?? 1;
@@ -8584,7 +8820,7 @@ function renderProfileCard(input) {
           body = `<g class="bob">${body}</g>`;
         if (b.shake)
           body = `<g class="shk">${body}</g>`;
-        return `<g class="${bc}">${body}</g>`;
+        return `<g class="${bc}">${sc(body)}</g>`;
       });
       petSvg.push(`<g transform="translate(${step.at[0]},${standY(step.at)})">${beatSvg.join("")}</g>`);
     }
@@ -8602,7 +8838,7 @@ function renderProfileCard(input) {
       css.push(visibleBetween(`${cls}k`, p(a.from), p(b.to)));
     return [`<g class="${cls}">${o.svg}</g>`];
   });
-  const still = `<g class="still" opacity="0" transform="translate(${START_X},${standY([START_X, 0])})"><use href="#f_idleA"/>${propAt(false)}</g>`;
+  const still = `<g class="still" opacity="0" transform="translate(${START_X},${standY([START_X, 0])})">${sc(`<use href="#f_idleA"/>${propAt(false)}`)}</g>`;
   const chips = [
     ["STREAK", `${codex.streak.current}D`],
     ["CODEX", `${codex.rulesLearned}/${codex.rulesTotal}`],
@@ -8659,7 +8895,6 @@ var ARENA_H = 250;
 var FEET_MIN = 134;
 var FEET_MAX = 236;
 var PET_SCALE = 0.75;
-var PET = CELL * PET_SCALE;
 var SPEED2 = 26;
 var COLORS2 = {
   line: "#6d28d9",
@@ -8682,8 +8917,18 @@ var FOOD = [
 ];
 var BED = [92, 190];
 var TOY = [292, 204];
-var topLeft = (feet) => [Math.round((feet[0] - PET / 2) * 10) / 10, Math.round((feet[1] - PET * (31 / 32)) * 10) / 10];
+var DEPTH_FAR = 0.62;
+var DEPTH_NEAR = 1.3;
+var depth = (y) => DEPTH_FAR + (Math.min(FEET_MAX, Math.max(FEET_MIN, y)) - FEET_MIN) / (FEET_MAX - FEET_MIN) * (DEPTH_NEAR - DEPTH_FAR);
+var tagDepth = (y) => 0.8 + (depth(y) - DEPTH_FAR) / (DEPTH_NEAR - DEPTH_FAR) * 0.2;
 var clampFeet = (p) => [Math.min(PARTY_W - 22, Math.max(22, p[0])), Math.min(FEET_MAX, Math.max(FEET_MIN, p[1]))];
+var landFeet = (p) => {
+  const q = clampFeet(p);
+  const nx = (q[0] - POND.cx) / (POND.rx + 12);
+  const ny = (q[1] - POND.cy) / (POND.ry + 10);
+  return nx * nx + ny * ny < 1 ? clampFeet([q[0], POND.cy + POND.ry + 12]) : q;
+};
+var pondFeet = (p) => [Math.min(POND.cx + POND.rx * 0.74, Math.max(POND.cx - POND.rx * 0.74, p[0])), Math.min(POND.cy + POND.ry * 0.55, Math.max(POND.cy - POND.ry * 0.5, p[1]))];
 var POSE_FRAMES = {
   idle: ["idleA", "idleB"],
   sit: ["sitA", "sitB"],
@@ -8702,14 +8947,14 @@ var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function planDay(seed, sigCount, sigSecs) {
   const r2 = rng(seed);
   const pick2 = (a, b) => a + r2() * (b - a);
-  const start = clampFeet([pick2(30, PARTY_W - 30), pick2(FEET_MIN, FEET_MAX)]);
+  const start = landFeet([pick2(30, PARTY_W - 30), pick2(FEET_MIN, FEET_MAX)]);
   const segs = [];
   let at = start;
   const go = (to) => {
-    const target = clampFeet(to);
+    const target = landFeet(to);
     const d = dist(at, target);
     if (d > 3)
-      segs.push({ k: "walk", from: at, to: target, sec: d / SPEED2 });
+      segs.push({ k: "walk", from: at, to: target, sec: d / (SPEED2 * depth((at[1] + target[1]) / 2)) });
     at = d > 3 ? target : at;
   };
   const jitter = (c, rx, ry) => [c[0] + pick2(-rx, rx), c[1] + pick2(-ry, ry)];
@@ -8777,6 +9022,42 @@ function planDay(seed, sigCount, sigSecs) {
   const loop = segs.reduce((s, g) => s + g.sec, 0);
   return { segs, loop, start };
 }
+function planSwim(seed, sigCount, sigSecs) {
+  const r2 = rng(seed);
+  const pick2 = (a, b) => a + r2() * (b - a);
+  const spot = () => pondFeet([pick2(POND.cx - POND.rx, POND.cx + POND.rx), pick2(POND.cy - POND.ry, POND.cy + POND.ry)]);
+  const start = spot();
+  const segs = [];
+  let at = start;
+  const go = (to) => {
+    const target = pondFeet(to);
+    const d = dist(at, target);
+    if (d > 3)
+      segs.push({ k: "walk", from: at, to: target, sec: d / (SPEED2 * 0.8 * depth((at[1] + target[1]) / 2)) });
+    at = d > 3 ? target : at;
+  };
+  const todo = ["swim", "sig", "swim", "float", "swim", "play", "swim"];
+  for (let i = todo.length - 1; i > 1; i--) {
+    const j = 1 + Math.floor(r2() * i);
+    [todo[i], todo[j]] = [todo[j], todo[i]];
+  }
+  let sigIdx = Math.floor(r2() * 3);
+  for (const what of todo) {
+    go(spot());
+    if (what === "float")
+      segs.push({ k: "stay", pose: "sleep", at, sec: pick2(6, 10), flip: r2() < 0.5 });
+    else if (what === "play")
+      segs.push({ k: "stay", pose: "play", at, sec: pick2(3, 5), flip: at[0] > POND.cx });
+    else if (what === "sig" && sigCount > 0) {
+      const i = sigIdx++ % sigCount;
+      segs.push({ k: "sig", i, at, dir: at[0] < POND.cx ? 1 : -1, sec: sigSecs[i] ?? 3 });
+    } else if (what === "sig")
+      segs.push({ k: "stay", pose: "idle", at, sec: 2, flip: r2() < 0.5 });
+  }
+  go(start);
+  segs.push({ k: "stay", pose: "idle", at: start, sec: pick2(1.5, 3), flip: r2() < 0.5 });
+  return { segs, loop: segs.reduce((s, g) => s + g.sec, 0), start };
+}
 var r3 = (n) => Math.round(n * 1e3) / 1e3;
 var pct2 = (n) => `${r3(n)}%`;
 var EPS = 2e-3;
@@ -8804,8 +9085,8 @@ function visibleIntervals(name, raw, loop) {
   out.push(`100%{opacity:${last[1] >= loop - 2e-3 ? 1 : 0}}`);
   return `@keyframes ${name}{${out.join("")}}`;
 }
-function trackKeys(name, keys, loop) {
-  const out = keys.map((k) => `${pct2(Math.min(100, k.t / loop * 100))}{transform:translate(${r3(k.p[0])}px,${r3(k.p[1])}px)}`);
+function trackKeys(name, keys, loop, at) {
+  const out = keys.map((k) => `${pct2(Math.min(100, k.t / loop * 100))}{transform:${at(k.p)}}`);
   return `@keyframes ${name}{${out.join("")}}`;
 }
 var spark2 = (x, y, c, cls) => `<g class="${cls}">${rect2(x, y - 2, 1, 5, c)}${rect2(x - 2, y, 5, 1, c)}</g>`;
@@ -8842,7 +9123,7 @@ var SHARED_CSS2 = [
   ...[0, 1, 2, 3].map((i) => `.wk${i}{animation:on4 0.6s step-end infinite;animation-delay:${(i * 0.15).toFixed(2)}s}`),
   "@keyframes on4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}",
   "@keyframes on2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}",
-  ".zz{animation:zfloat 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}",
+  ".wrip{transform-box:fill-box;transform-origin:center;animation:wrip 2.2s ease-out infinite}.wrip2{animation-delay:-1.1s}@keyframes wrip{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}.zz{animation:zfloat 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}",
   "@keyframes zfloat{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-14px)}}",
   ".tw1{animation:tw 2.4s step-end infinite}.tw2{animation:tw 3.1s step-end infinite}@keyframes tw{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}",
   ".fxup{animation:fxup 1.5s ease-out infinite}@keyframes fxup{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(0,-8px)}}",
@@ -8859,12 +9140,18 @@ var SHARED_CSS2 = [
   ".pg{animation:pg 1.8s ease-in-out infinite}@keyframes pg{0%,100%{opacity:.35}50%{opacity:1}}",
   "@media (prefers-reduced-motion:reduce){*{animation:none!important}.still{opacity:1!important}}"
 ].join("");
+function waterFront(pet, bg) {
+  const [shallow, deep] = WATER_COLORS[bg];
+  const cx = pet / 2;
+  const fy = pet * (31 / 32);
+  return `<ellipse cx="${r3(cx)}" cy="${r3(fy - pet * 0.1)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.2)}" fill="${shallow}" fill-opacity=".62"/><ellipse cx="${r3(cx)}" cy="${r3(fy - pet * 0.04)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.12)}" fill="${deep}" fill-opacity=".45"/><ellipse class="wrip" cx="${r3(cx)}" cy="${r3(fy - pet * 0.06)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.16)}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8"/><ellipse class="wrip wrip2" cx="${r3(cx)}" cy="${r3(fy - pet * 0.06)}" rx="${r3(pet * 0.5)}" ry="${r3(pet * 0.16)}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8"/>`;
+}
 var textW = (s, size) => Array.from(s).reduce((sum, ch) => sum + ((ch.codePointAt(0) ?? 0) > 11904 ? size : size * 0.6), 0);
-function nameTag(level, label, uid, animate = true) {
+function nameTag(level, label, uid, pet, animate = true) {
   const tier = levelTier(level);
   const t = tier.tier;
   const w = Math.ceil(textW(label, 6)) + 6;
-  const x = Math.round((PET - w) / 2);
+  const x = Math.round((pet - w) / 2);
   const delay = `animation-delay:-${(hash(uid) % 30 / 10).toFixed(1)}s`;
   let out = "";
   if (t >= 3)
@@ -8876,7 +9163,7 @@ function nameTag(level, label, uid, animate = true) {
     out += `<rect x="${x + 0.4}" y="-8.6" width="${w - 0.8}" height="8.2" fill="none" stroke="#ffffff" stroke-opacity="${t >= 5 ? 0.9 : 0.65}" stroke-width=".8"/>`;
   if (t >= 5)
     out += `<rect x="${x - 1}" y="-10" width="${w + 2}" height="11" fill="none" stroke="#fff3b0" stroke-width=".8"/>`;
-  out += `<text x="${PET / 2}" y="-2.2" text-anchor="middle" font-size="6" font-weight="700" fill="${tier.onColor}">${esc2(label)}</text>`;
+  out += `<text x="${pet / 2}" y="-2.2" text-anchor="middle" font-size="6" font-weight="700" fill="${tier.onColor}">${esc2(label)}</text>`;
   if (t >= 2 && animate) {
     const cid = `tc${uid}`;
     out += `<clipPath id="${cid}"><rect x="${x}" y="-9" width="${w}" height="9"/></clipPath><g clip-path="url(#${cid})"><g class="shn shn${t}" style="${delay}"><polygon points="${x - 10},0 ${x - 4},-9 ${x + 1},-9 ${x - 5},0" fill="#ffffff" fill-opacity="${t >= 4 ? 0.85 : 0.6}"/></g></g>`;
@@ -8886,7 +9173,7 @@ function nameTag(level, label, uid, animate = true) {
   if (t >= 5)
     out += `<g${animate ? ' class="tw2"' : ""}>${rect2(x + w + 2, -8, 1, 4, "#fff6c0")}${rect2(x + w + 0.5, -6.5, 4, 1, "#fff6c0")}</g><g${animate ? ' class="tw1"' : ""}>${rect2(x + w / 2 - 0.5, -14, 1, 3, "#ffffff")}${rect2(x + w / 2 - 1.5, -13, 3, 1, "#ffffff")}</g>`;
   const lvColor = t >= 5 ? "#ffe27a" : "#fff";
-  const lv = `<text x="${PET / 2}" y="${t >= 5 ? -14.5 : -11.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="${lvColor}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">LV${level}</text>`;
+  const lv = `<text x="${pet / 2}" y="${t >= 5 ? -14.5 : -11.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="${lvColor}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">LV${level}</text>`;
   return out + lv;
 }
 var esc2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -8953,10 +9240,13 @@ function renderPartyCard(input) {
   const flipAttr = (flipped) => flipped ? ` transform="translate(${CELL},0) scale(-1,1)"` : "";
   list.forEach((p, idx) => {
     const stage = p.stage ?? stageOf(p.pet);
+    const ps = PET_SCALE * clampSize(p.size);
+    const PET = CELL * ps;
     const pre = prefixOf(p, stage);
     const sigs = signaturesOf(p.pet.speciesId, stage);
     const plans = sigs.map((s) => signaturePlan(s, p.pet.speciesId));
-    const day = planDay(hash(`${p.pet.speciesId}:${idx}:${Math.floor(p.pet.xp / 100)}`), plans.length, plans.map((q) => q.sec));
+    const swims = AQUATIC.has(p.pet.speciesId);
+    const day = (swims ? planSwim : planDay)(hash(`${p.pet.speciesId}:${idx}:${Math.floor(p.pet.xp / 100)}`), plans.length, plans.map((q) => q.sec));
     const timed = [];
     let t = 0;
     const put = (seg) => {
@@ -8967,14 +9257,14 @@ function renderPartyCard(input) {
       put(seg);
       if (seg.k === "sig") {
         const plan = plans[seg.i];
-        const off = Math.max(...plan.beats.map((b) => Math.abs(b.move?.dx1 ?? 0))) * PET_SCALE * seg.dir;
+        const off = Math.max(...plan.beats.map((b) => Math.abs(b.move?.dx1 ?? 0))) * ps * depth(seg.at[1]) * seg.dir;
         if (Math.abs(off) > 2) {
-          const from = clampFeet([seg.at[0] + off, seg.at[1]]);
+          const from = (swims ? pondFeet : landFeet)([seg.at[0] + off, seg.at[1]]);
           put({
             k: "walk",
             from,
             to: seg.at,
-            sec: Math.abs(from[0] - seg.at[0]) / SPEED2 + 0.01
+            sec: Math.abs(from[0] - seg.at[0]) / (SPEED2 * depth(seg.at[1])) + 0.01
           });
         }
       }
@@ -8982,11 +9272,10 @@ function renderPartyCard(input) {
     const loop = Math.max(1, r3(t));
     const keys = [];
     const pushKey = (tt, feet) => {
-      const tl = topLeft(feet);
       const prev = keys[keys.length - 1];
-      if (prev && prev.p[0] === tl[0] && prev.p[1] === tl[1] && prev.t === tt)
+      if (prev && prev.p[0] === feet[0] && prev.p[1] === feet[1] && prev.t === tt)
         return;
-      keys.push({ t: tt, p: tl });
+      keys.push({ t: tt, p: feet });
     };
     for (const { seg, t0, t1 } of timed) {
       if (seg.k === "walk") {
@@ -9003,7 +9292,10 @@ function renderPartyCard(input) {
     const lastK = keys[keys.length - 1];
     if (lastK.t < loop)
       keys.push({ t: loop, p: lastK.p });
-    css.push(`.t${idx}{animation:t${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`t${idx}k`, keys, loop));
+    const bodyAt = (f) => `translate(${r3(f[0])}px,${r3(f[1])}px) scale(${r3(depth(f[1]))})`;
+    const tagAt = (f) => `translate(${r3(f[0])}px,${r3(f[1] - PET * (31 / 32) * depth(f[1]))}px) scale(${r3(tagDepth(f[1]))})`;
+    css.push(`.t${idx}{animation:t${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`t${idx}k`, keys, loop, bodyAt));
+    css.push(`.u${idx}{animation:u${idx}k ${r3(loop)}s linear infinite}`, trackKeys(`u${idx}k`, keys, loop, tagAt));
     const ivs = /* @__PURE__ */ new Map();
     const add = (key, a, b) => {
       ivs.set(key, [...ivs.get(key) ?? [], [a, b]]);
@@ -9055,17 +9347,17 @@ function renderPartyCard(input) {
       css.push(`.${cls}{opacity:0;animation:${cls}k ${r3(loop)}s linear infinite}`, visibleIntervals(`${cls}k`, ivs.get(key), loop));
       return `<g class="${cls}">${svg}</g>`;
     });
-    const shadow = `<ellipse cx="${r3(PET / 2)}" cy="${r3(PET * (31 / 32) + 0.5)}" rx="${r3(PET * 0.3)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
-    const feetY = Math.round(day.start[1]);
+    const shadow2 = swims ? "" : `<ellipse cx="${r3(PET / 2)}" cy="${r3(PET * (31 / 32) + 0.5)}" rx="${r3(PET * 0.3)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
+    const meanY = keys.reduce((sum, k) => sum + k.p[1], 0) / keys.length;
     body.push({
-      y: feetY,
-      svg: `<g class="t${idx}">${shadow}<g transform="scale(${PET_SCALE})">${poseSvg.join("")}${sigGroups.join("")}</g></g>`
+      y: meanY,
+      svg: `<g class="t${idx}"><g transform="translate(${r3(-PET / 2)},${r3(-PET * (31 / 32))})">${shadow2}<g transform="scale(${ps})">${poseSvg.join("")}${sigGroups.join("")}</g>${swims ? waterFront(PET, bg) : ""}</g></g>`
     });
-    const s0 = topLeft(day.start);
+    const f0 = day.start;
     const tagLabel = p.name?.trim() || getSpecies(p.pet.speciesId).name;
-    const tag = nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}`);
-    tags.push(`<g class="t${idx}">${tag}</g>`);
-    stills.push(`<g class="still" opacity="0" transform="translate(${s0[0]},${s0[1]})"><g transform="scale(${PET_SCALE})"><use href="#${useFrame(pre, "idleA")}"/></g>${nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}s`, false)}</g>`);
+    const tag = nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}`, 0);
+    tags.push(`<g class="u${idx}">${tag}</g>`);
+    stills.push(`<g class="still" opacity="0"><g transform="translate(${f0[0]},${f0[1]}) scale(${r3(depth(f0[1]))}) translate(${r3(-PET / 2)},${r3(-PET * (31 / 32))})"><g transform="scale(${ps})"><use href="#${useFrame(pre, "idleA")}"/></g></g><g transform="translate(${f0[0]},${r3(f0[1] - PET * (31 / 32) * depth(f0[1]))}) scale(${r3(tagDepth(f0[1]))})">${nameTag(levelOf(p.pet.xp), tagLabel, `n${idx}s`, 0, false)}</g></g>`);
   });
   body.sort((a, b) => a.y - b.y);
   const stats = partyStats(list);
@@ -9075,13 +9367,14 @@ function renderPartyCard(input) {
     const x = PARTY_W - 14 - (chips.length - i) * 78 + 6;
     return rect2(x, ARENA_H + 8, 72, 32, COLORS2.chip) + `<text x="${x + 36}" y="${ARENA_H + 20}" text-anchor="middle" font-size="8" fill="${COLORS2.mute}">${k}</text><text x="${x + 36}" y="${ARENA_H + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="${COLORS2.white}">${esc2(v)}</text>`;
   }).join("");
+  const arena = arenaArt(bg, css);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PARTY_W}" height="${PARTY_H}" viewBox="0 0 ${PARTY_W} ${PARTY_H}" shape-rendering="crispEdges" role="img" aria-label="${esc2(label)}" font-family="'Courier New', Consolas, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', monospace">`,
     `<title>${esc2(label)}</title>`,
     `<style>${css.join("")}</style>`,
     `<defs>${defs.join("")}</defs>`,
     rect2(0, 0, PARTY_W, PARTY_H, SKY[bg]),
-    arenaArt(bg, css),
+    arena,
     body.map((b) => b.svg).join(""),
     tags.join(""),
     stills.join(""),
@@ -9142,7 +9435,7 @@ function readExtras(raw, speciesId, now) {
   const background = isCardBackground(e["background"]) ? e["background"] : DEFAULT_BACKGROUND;
   return { style, name, background, ...prop ? { prop } : {}, ...stage ? { stage } : {}, codex };
 }
-function renderCardFromRow(row, now = Date.now()) {
+function renderCardFromRow(row, now = Date.now(), size) {
   if (!row || row.found !== true)
     return { svg: notFoundSvg(), status: "notfound" };
   const species = typeof row.species_id === "string" && isSpeciesId(row.species_id) ? row.species_id : null;
@@ -9153,6 +9446,7 @@ function renderCardFromRow(row, now = Date.now()) {
     pet,
     style: extras?.style ?? DEFAULT_STYLE,
     background: extras?.background ?? DEFAULT_BACKGROUND,
+    size: clampSize(size),
     ...extras?.prop ? { prop: extras.prop } : {},
     ...extras ? { codex: extras.codex, ...extras.name ? { name: extras.name } : {}, ...extras.stage ? { stage: extras.stage } : {} } : {}
   });
@@ -9174,7 +9468,7 @@ function readPartyPet(raw, now) {
   };
   const name = sanitizePetName(e["name"]);
   const stage = e["stage"] === "baby" || e["stage"] === "adult" || e["stage"] === "legend" && hasLegendForm(species) ? e["stage"] : void 0;
-  return { pet: { ...createPet(species, now), xp }, style, ...name ? { name } : {}, ...stage ? { stage } : {} };
+  return { pet: { ...createPet(species, now), xp }, style, size: clampSize(e["size"]), ...name ? { name } : {}, ...stage ? { stage } : {} };
 }
 function renderPartyFromRow(row, now = Date.now()) {
   if (!row || row.found !== true || row.mode !== "party" || !Array.isArray(row.party))

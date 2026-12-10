@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { POND } from './card-party-art.js';
 import { PARTY_MAX, partyStats, renderPartyCard, type PartyPet } from './card-party.js';
 import { createPet } from './pet.js';
 import { DEFAULT_STYLE, SPECIES, getSpecies } from './species.js';
@@ -93,7 +94,64 @@ describe('renderPartyCard', () => {
     expect(svg).not.toMatch(/ROOKIE|VETERAN|MASTER|MYTH/);
     expect(svg).toContain('>MOCHI<');
     expect(svg).not.toContain('TOP LV');
-    // 이름표도 펫과 같은 트랙(t0)을 따라 움직인다
-    expect(svg.split('class="t0"').length - 1).toBe(2);
+    // 이름표는 펫(t0)과 같은 시각표를 쓰는 자기 트랙(u0)을 따라 움직인다
+    expect(svg.split('class="t0"').length - 1).toBe(1);
+    expect(svg.split('class="u0"').length - 1).toBe(1);
+  });
+
+  it('원근: 안쪽(위)은 작게, 바깥쪽(아래)은 크게 그리고, 걸어 다니면 발 높이에 따라 크기도 바뀐다', () => {
+    const pet = { ...createPet('cat', 0), xp: 900 };
+    const svg = renderPartyCard({ pets: Array.from({ length: 12 }, () => ({ pet, style: DEFAULT_STYLE })) });
+    const blocks = svg.split('@keyframes ').filter((b) => /^t\d+k\{/.test(b));
+    const scales = blocks.flatMap((b) => [...b.matchAll(/translate\([\d.]+px,([\d.]+)px\) scale\(([\d.]+)\)/g)].map((x) => [Number(x[1]), Number(x[2])] as const));
+    expect(scales.length).toBeGreaterThan(20);
+    for (const [y, sc] of scales) {
+      expect(y).toBeGreaterThanOrEqual(134);
+      expect(y).toBeLessThanOrEqual(236);
+      expect(sc).toBeGreaterThanOrEqual(0.62);
+      expect(sc).toBeLessThanOrEqual(1.3);
+    }
+    // 발이 낮을수록(가까울수록) 크다: y 가 큰 쪽의 배율이 크거나 같다
+    const sorted = [...scales].sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < sorted.length; i++) expect(sorted[i]![1]).toBeGreaterThanOrEqual(sorted[i - 1]![1] - 0.001);
+    expect(Math.max(...scales.map((x) => x[1]))).toBeGreaterThan(Math.min(...scales.map((x) => x[1])) + 0.2);
+  });
+
+  it('마리별 크기: 크게 하면 그림이 커지고 이름표가 그 위로 올라가며, 범위를 벗어난 값은 맞춘다', () => {
+    const pet = { ...createPet('cat', 0), xp: 900 };
+    const base = renderPartyCard({ pets: [{ pet, style: DEFAULT_STYLE }] });
+    const big = renderPartyCard({ pets: [{ pet, style: DEFAULT_STYLE, size: 2 }] });
+    const small = renderPartyCard({ pets: [{ pet, style: DEFAULT_STYLE, size: 0.5 }] });
+    expect(base).toContain('scale(0.75)');
+    expect(big).toContain('scale(1.5)');
+    expect(small).toContain('scale(0.375)');
+    expect(renderPartyCard({ pets: [{ pet, style: DEFAULT_STYLE, size: 99 }] })).toBe(big);
+    expect(renderPartyCard({ pets: [{ pet, style: DEFAULT_STYLE, size: Number.NaN }] })).toBe(base);
+  });
+
+  it('물에 사는 동물은 연못 안에서만, 땅 동물은 연못 밖에서만 다닌다', () => {
+    const feet = (svg: string): [number, number][] =>
+      svg
+        .split('@keyframes ')
+        .filter((b) => /^t\d+k\{/.test(b))
+        .flatMap((b) => [...b.matchAll(/translate\(([\d.]+)px,([\d.]+)px\)/g)].map((m) => [Number(m[1]), Number(m[2])] as [number, number]));
+    const fish = renderPartyCard({ pets: [{ pet: { ...createPet('clownfish', 0), xp: 900 }, style: DEFAULT_STYLE }], background: 'forest' });
+    const cat = renderPartyCard({ pets: [{ pet: { ...createPet('cat', 0), xp: 900 }, style: DEFAULT_STYLE }], background: 'forest' });
+    const inPond = (p: [number, number], m: number): boolean => ((p[0] - POND.cx) / (POND.rx + m)) ** 2 + ((p[1] - POND.cy) / (POND.ry + m)) ** 2 < 1;
+    expect(feet(fish).length).toBeGreaterThan(3);
+    for (const p of feet(fish)) expect(inPond(p, 0)).toBe(true);
+    expect(feet(cat).length).toBeGreaterThan(3);
+    for (const p of feet(cat)) expect(inPond(p, 0)).toBe(false);
+    expect(fish).toContain('class="wrip"'); // 물에 잠긴 물결
+    expect(cat).not.toContain('class="wrip"');
+  });
+
+  it('크리스마스 배경 하늘에는 산타 썰매가 오간다(움직임 줄이기에서는 숨는다)', () => {
+    const svg = renderPartyCard({ pets: [], background: 'christmas' });
+    expect(svg).toContain('class="slf"');
+    expect(svg).toContain('class="slb"');
+    expect(svg).toContain('.slf,.slb{opacity:0}');
+    expect(svg).toContain('@keyframes snow'); // 배경 그림의 CSS 가 <style> 에 들어 있다
+    expect(renderPartyCard({ pets: [], background: 'forest' })).not.toContain('class="slf"');
   });
 });

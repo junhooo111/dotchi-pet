@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTY_MAX } from './card-party.js';
-import { buildLayoutPets, buildPartyPets, isCardMode, livePartyIds, sanitizePartyIds, suggestParty } from './profile-card.js';
+import { buildLayoutPets, buildPartyPets, isCardMode, livePartyIds, sanitizePartyIds, sanitizeSizes, suggestParty } from './profile-card.js';
 import { startCollection } from './collection.js';
 import { createPet } from './pet.js';
 import { NO_LOOK } from './pet-look.js';
@@ -33,7 +33,15 @@ describe('프로필 카드 선택', () => {
     const pets = buildPartyPets(ctx, ['b']);
     expect(pets).toHaveLength(1);
     expect(pets[0]).toMatchObject({ name: '다라', style: { accessory: 'crown' } });
+    const sized = buildLayoutPets({ ...ctx, sizes: { b: 1.5 } }, ['a', 'b']);
+    expect(sized.map((x) => x.size)).toEqual([1, 1.5]);
+    expect(buildPartyPets({ ...ctx, sizes: { b: 9 } }, ['b'])[0]?.size).toBe(2);
     // 서버에는 레벨(경험치)을 올리지 않는다
     expect(Object.keys(layout[0]!)).not.toContain('xp');
+  });
+
+  it('크기 표는 0.5~2 로 맞추고 1 이 아닌 것만 남긴다', () => {
+    expect(sanitizeSizes({ a: 1, b: 3, c: 0.7, d: 'x' })).toEqual({ b: 2, c: 0.7 });
+    expect(sanitizeSizes(null)).toEqual({});
   });
 });

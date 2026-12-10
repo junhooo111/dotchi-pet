@@ -10,7 +10,7 @@ describe('sanitizeSettings', () => {
   });
 
   it('유효한 값은 그대로 받는다', () => {
-    const s = { petScale: 2, inspectEnabled: false, scanSeconds: 30, tipMinutes: 0, autoUpdate: false, showNews: false, showCompanion: false, showWater: false, errorReports: true, disabledRules: ['contrast'], ignored: ['http://localhost:3000/|img-alt|img'], variant: 'pastel', accessory: 'crown', neck: 'scarf', effect: 'hearts', prop: 'ball', petName: '콩이', displayStage: 'baby', cardSpecies: 'fox', cardMode: 'party', cardParty: ['a', 'b'], language: 'en' };
+    const s = { petScale: 2, inspectEnabled: false, scanSeconds: 30, tipMinutes: 0, autoUpdate: false, showNews: false, showCompanion: false, showWater: false, errorReports: true, disabledRules: ['contrast'], ignored: ['http://localhost:3000/|img-alt|img'], variant: 'pastel', accessory: 'crown', neck: 'scarf', effect: 'hearts', prop: 'ball', petName: '콩이', displayStage: 'baby', cardSpecies: 'fox', cardMode: 'party', cardParty: ['a', 'b'], cardSize: 1.5, cardSizes: { a: 0.6 }, language: 'en' };
     expect(sanitizeSettings(s)).toEqual(s);
   });
 
@@ -45,6 +45,14 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ cardParty: ['a', 'a', 3, 'b'] }).cardParty).toEqual(['a', 'b']);
     expect(sanitizeSettings({ cardParty: Array.from({ length: 30 }, (_, i) => `p${i}`) }).cardParty).toHaveLength(20);
     expect(sanitizeSettings({ cardParty: 'x' }).cardParty).toEqual([]);
+  });
+
+  it('카드 속 동물 크기는 0.5~2 배(0.05 단위)로 맞추고, 1 이 아닌 개체만 남긴다', () => {
+    expect(sanitizeSettings({ cardSize: 9 }).cardSize).toBe(2);
+    expect(sanitizeSettings({ cardSize: 0.1 }).cardSize).toBe(0.5);
+    expect(sanitizeSettings({ cardSize: 'x' }).cardSize).toBe(1);
+    expect(sanitizeSettings({ cardSizes: { a: 3, b: 1, c: 'x', '': 2 } }).cardSizes).toEqual({ a: 2 });
+    expect(sanitizeSettings({ cardSizes: [1] }).cardSizes).toEqual({});
   });
 
   it('허용하지 않는 값은 항목별로 기본값으로 바꾼다(나머지는 유지)', () => {
