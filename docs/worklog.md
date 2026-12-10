@@ -912,3 +912,10 @@
 - **복구**: 마이그레이션 0070 으로 22장·23장을 서버에 더했다(결과 23장·25장). ledger 사유는 허용 목록에 복구용이 없어 `gift`. 다른 프로필 2개는 로컬·서버 뽑기권이 같아 피해가 없었다.
 - **재발 방지**: 서버 기반 앱에서 로그인 전(또는 서버 준비 전)에 얻는 보상은 로컬 뽑기권에 두지 않고 `ServerGame.queueGrant` 로 대기열에 둔다. 로그인(`activate`)하면 보내서 서버가 양·상한을 정해 준다. 출석·업데이트 선물은 로컬로 받지 않고 로그인 뒤 서버가 준다.
 - **보정(같은 날)**: 사용자 요청으로 복구를 로컬 전체값 기준(ehdcjfdc 1+23, januaryjin 2+25)으로 맞추고 사과 보상 10장씩을 더했다(마이그레이션 0071, 결과 34장·37장).
+
+## 2026-12-10 — 맥 배포본이 켜지지 않던 문제 수정
+
+- **증상**(사용자 제보): 맥에서 앱이 켜지지 않는다. **원인**: 2026-11-28 이름을 Dotchi Pet 으로 바꾸면서 맥 `Info.plist` 의 `CFBundleName` 만 새 이름이 됐고 헬퍼 앱은 `Desktop Tamagotchi Helper…` 로 남았다. Electron 은 `<CFBundleName> Helper.app` 을 찾고 없으면 `FATAL: Unable to find helper app` 으로 바로 죽는다. 그 뒤의 모든 맥 배포본(v0.20.1~v0.41.0)이 해당한다.
+- **수정**: `scripts/mac-zip.py` 에서 `CFBundleName` 은 헬퍼 이름과 같게(`Desktop Tamagotchi`), 보이는 이름은 `CFBundleDisplayName`(Dotchi Pet). 헬퍼가 없으면 zip 을 만들지 않는 검사 추가.
+- **다시 안 놓치게**: CI 에 `mac-package` 작업(배포 zip 을 만들어 풀고 실제로 실행, `scripts/mac-package-smoke.sh`)을 넣었다. 소스 스모크는 번들 구성 오류를 못 잡았다. 고치기 전에는 같은 오류로 실패, 고친 뒤 SMOKE_OK 를 확인했다.
+- 이미 받은 사람은 앱이 안 켜져 자동 업데이트가 안 되므로 새 zip 을 직접 받아야 한다. 급하면 `/usr/libexec/PlistBuddy -c "Set :CFBundleName Desktop Tamagotchi" "/Applications/Desktop Tamagotchi.app/Contents/Info.plist"` 로 고쳐 쓸 수 있다.
