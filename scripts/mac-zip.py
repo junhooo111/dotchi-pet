@@ -35,7 +35,10 @@ for info in zin.infolist():
     data = zin.read(info)
     if name == OLD + '/Contents/Info.plist':
         plist = plistlib.loads(data)
-        plist['CFBundleName'] = 'Dotchi Pet'
+        # CFBundleName 은 헬퍼 앱 이름과 반드시 같아야 한다: Electron 은 '<CFBundleName> Helper.app' 을 찾고, 없으면
+        # "Unable to find helper app" 으로 바로 죽는다(2026-11-28~12-10 의 맥 배포본이 이 때문에 켜지지 않았다).
+        # 화면에 보이는 이름(Finder·Dock)은 CFBundleDisplayName 으로 바꾼다.
+        plist['CFBundleName'] = EXE
         plist['CFBundleDisplayName'] = 'Dotchi Pet'
         plist['CFBundleExecutable'] = EXE
         plist['CFBundleIdentifier'] = BUNDLE_ID
@@ -74,6 +77,18 @@ def add_tree(root: str, prefix: str) -> int:
     return count
 
 
+def check_helpers() -> None:
+    """Electron 이 찾을 헬퍼 앱이 zip 안에 정말 있는지 확인한다. 없으면 zip 을 만들지 않는다."""
+    names = set(zout.namelist())
+    bundle_name = EXE
+    for suffix in ('', ' (GPU)', ' (Renderer)', ' (Plugin)'):
+        helper = f'{bundle_name} Helper{suffix}'
+        want = f'{APP}/Contents/Frameworks/{helper}.app/Contents/MacOS/{helper}'
+        if want not in names:
+            raise SystemExit(f'헬퍼 앱이 없습니다: {want}')
+
+
+check_helpers()
 n_app = add_tree(appdir, f'{APP}/Contents/Resources/app')
 n_ext = add_tree(extdir, f'{APP}/Contents/Resources/extension')
 zout.close()
