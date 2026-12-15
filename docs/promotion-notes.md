@@ -86,3 +86,55 @@ Code: https://github.com/junhooo111/dotchi-pet
 - v0.29.0: 크리스마스 이벤트(2026-12-02 12:00 ~ 12-27 0시 KST). 하루 1개씩 한정 꾸미기 6종.
 - v0.29.1: 내 펫 목록 초상화가 꾸미기를 입고 움직임.
 - 이벤트 선물이 실제 계정에 잘 오는지는 12시 이후 확인 필요(SQL 테스트로만 검증함).
+
+## 2026-12-15 런칭 초안 (올리기 전에 사실·문장 확인)
+
+현황: 저장소 별 2개, 최신 v0.41.1. macOS 빌드는 사용자가 실제 Mac 에서 테스트를 마치고 잘 동작함을 확인했다(2026-12-15) — 위쪽의 "macOS 미검증 문구를 꼭 넣을 것" 메모는 이제 적용하지 않는다(앱이 아직 '시험판' 표기라면 표기와 맞출 것). 올리는 건 사용자가 직접 한다. 숫자(종 수 등)는 README 와 앱을 보고 맞출 것.
+
+### 순서(같은 날 몰아서, 평일)
+1. 올리기 전: README 첫 화면 점검(GIF 3개·설치 링크), `wardrobe.gif` 가 옛 그림이면 갱신, 최신 릴리스 확인, 설치해서 첫 실행 한 번.
+2. **Show HN**: 평일 미국 오전(한국 밤 10~11시) 권장. 올린 뒤 2~3시간은 댓글에 바로 답한다.
+3. **GeekNews**(한국어), **Reddit**(r/SideProject, r/electronjs, r/opensource — 규칙·자기홍보 비율 먼저 읽기), dev.to 글은 따로.
+4. 업보트 요청·다중 계정 금지. 비판 댓글에는 방어하지 말고 인정할 건 인정.
+
+### Show HN 초안
+**제목**: `Show HN: Dotchi Pet – a pixel desktop pet that points out accessibility basics you missed`
+(제출 URL = GitHub 저장소, 아래 글은 제출 직후 첫 댓글로)
+```
+Hi HN, I'm a solo dev. Dotchi Pet is a free, MIT-licensed Tamagotchi-style pet (Electron + TypeScript) that walks around your desktop on Windows and macOS. You feed it, play with it, collect more animals via gacha and dress them up.
+
+The part aimed at developers: if you open a localhost page you're building, the pet inspects it and tells you, in a speech bubble, about basics you probably missed (missing image alt text, unnamed buttons, low text contrast, keyboard access). It's a nudge, not a replacement for a real audit.
+
+Things I enjoyed building:
+- There are no image files for the animals. Every sprite, outfit and animation is generated from small code specs, so adding an animal means writing a spec. Tests snapshot image hashes to catch accidental art changes.
+- Each species has its own behaviors (a penguin belly-slides, a parrot sings, aquatic animals swim in a pond).
+- You can put your pets on your GitHub profile as an animated SVG card (up to 20 pets, with perspective and a few backgrounds). It's pure CSS animation, so it works inside a README <img>.
+- Accounts, gacha, auctions and friends run on Supabase; the SQL is tested with PGlite.
+
+Caveat: the installers aren't code-signed yet, so Windows SmartScreen / macOS Gatekeeper will warn on first run.
+
+Repo: https://github.com/junhooo111/dotchi-pet
+Site: https://dotchi-pet.vercel.app
+I'd love feedback on the accessibility hints (false positives especially) and on the GitHub profile card.
+```
+(서명 문구는 현재 상태에 맞게 확인.)
+
+### GeekNews 초안
+**제목**: `Dotchi Pet: 바탕화면을 돌아다니는 픽셀 펫 (localhost 접근성 힌트 + GitHub 프로필 카드)`
+```
+혼자 만든 무료 오픈소스(MIT) 데스크톱 펫입니다. Electron + TypeScript, Windows·macOS.
+- 밥 주기·놀기·산책·뽑기·꾸미기·친구 기능이 있는 다마고치형 앱
+- 개발 중인 localhost 페이지를 펫이 살펴보고 놓친 기본기(이미지 대체 텍스트, 버튼 이름, 글자 대비 등)를 말풍선으로 알려 줌
+- 동물 그림은 이미지 파일 없이 코드(문자 격자·타원 조합)로 전부 생성
+- 내 펫을 GitHub 프로필에 움직이는 SVG 카드(최대 20마리)로 붙일 수 있음
+피드백 환영합니다.
+https://github.com/junhooo111/dotchi-pet
+```
+
+### Reddit 초안(r/SideProject 기준, 규칙 확인 후)
+제목: `I built a free pixel desktop pet that nags you about accessibility basics on your localhost pages`. 본문은 위 첫 댓글을 줄이고 `inspect.gif` 하나 첨부.
+
+### 반응 대비
+- "왜 접근성 검사?": localhost 페이지만 로컬에서 본다(화면 전체를 외부로 보내지 않음). 정확한 항목은 README 표에서 인용.
+- "서명 안 된 설치 파일": 소스 공개·CI 릴리스. 서명 준비 현황은 사실대로.
+- "AI로 만들었나": Claude Code 에게 지시해 개발(worklog 기록). 물으면 숨기지 말고 답한다.
