@@ -2,23 +2,24 @@
 
 [한국어](README.md) · **English**
 
-Raise a **pixel pet** that wanders across your desktop. Feed it, play with it, wash it, take it for walks, collect new friends with gacha, dress it up with hats and accessories, and build **friendship levels** with your friends.
-For developers there is a bonus: the pet looks at the `localhost` pages you are building and tells you in a speech bubble about **basics you may have missed** (image alt text, button names, text contrast, keyboard access …).
+Dotchi Pet is a free, open-source **pixel pet** that wanders across your desktop. Feed it, play with it, wash it, take it for walks, collect new animals through gacha, dress it up, and build **friendship levels** with your friends. You can even show your pets on your **GitHub profile** as an animated card.
 
-![Pets wandering the desktop: 26 animals from common to legendary, and the silhouettes of 5 hidden animals you can only meet through gacha](docs/images/hero.svg)
+For developers there is a bonus: the pet checks the `localhost` pages you are building and tells you, in a speech bubble, about **basics you may have missed** (image alt text, button names, text contrast, keyboard access …).
+
+![Pets wandering the desktop: the Base pack's 26 animals from Common to Legendary, plus the silhouettes of 5 hidden animals you can only meet through gacha](docs/images/hero.svg)
 
 ### Preview
 
-The pet runs to a problem it found, tells you what is wrong, and cheers when you fix it. (An illustration of the app's behavior drawn with the real pixel art, not a screen recording.)
+The pet runs to a problem it found, tells you what is wrong, and cheers when you fix it. (This is an illustration of the app's behavior drawn with the real pixel art, not a screen recording.)
 
 <p align="center"><img src="docs/images/gif/inspect.gif" width="400" alt="The pet runs to a problem, shows a speech bubble, and celebrates the fix" /></p>
 
-It grows from egg to baby, adult and legend; the gacha roulette spins and stops; and you can dress it up.
+It grows from egg to baby, adult and legend. The gacha roulette spins and stops on your pull, and you can dress your pet up.
 
 <p align="center"><img src="docs/images/gif/growth.gif" width="520" alt="Egg, baby, adult and legend stages" /></p>
 <p align="center"><img src="docs/images/gif/gacha.gif" width="400" alt="The gacha roulette spinning and stopping" /> <img src="docs/images/gif/wardrobe.gif" width="360" alt="Trying on cosmetics one by one" /></p>
 
-> 🐣 **v0.41.1** · Windows 10/11 · macOS (preview) · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
+> 🐣 **v0.41.1** · Windows 10/11 · macOS · Free (MIT) · [Get the latest version](https://github.com/junhooo111/dotchi-pet/releases/latest)
 
 <p align="center">
   <a href="https://dotchi-pet.vercel.app"><img src="docs/images/site-rainbow.svg" width="560" alt="Find us on the web — dotchi-pet.vercel.app" /></a>
@@ -48,8 +49,18 @@ Log in with your GitHub account and **your pet moves on your GitHub profile.** I
    ```
 3. On GitHub, paste it into the `README.md` of **your profile repository** (`yourname/yourname`, a public repo with a README) and save. If this is your first time, see [Creating your profile README](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme).
 
-- The card is **drawn by the server**, so it updates with your latest level and pet even when the app is closed (GitHub caches images for a few minutes).
-- The card shows your GitHub name, your pet (with its color, accessory, name, and appearance), and your streak, codex, achievement, fixed-problem, quiz, and tip counts. No email and no currency. The streak is based on the last day the app uploaded its values, so it shows 0 if you do not open the app for more than two days. To hide it, turn off **"Show my name in rankings"** under `🏆 Rankings…` (the card disappears too).
+- **One pet or a whole yard**: choose in **`Decorate GitHub profile…`** (right-click → `My pet` tab). A party card shows **up to 20 pets** in one yard.
+
+  <p align="center"><img src="docs/images/party-card.svg" width="600" alt="A party profile card in the forest yard: far pets look smaller, near pets look bigger, and water animals swim in the pond" /></p>
+
+- **4 backgrounds**: Night village (free), and City, Christmas and Forest (500 coins each; buy once, use on both card types). You can preview ones you have not bought.
+- **Perspective**: on a party card the pets move forward and backward in the yard, so the farther away they are, the smaller they look.
+- **Pet size**: resize pets from **0.5x to 2x** on both card types. On a party card you can set every pet at once or each pet separately; with perspective, the value works as a ratio.
+- **Pond and water animals**: every background has a pond. Water animals such as the Ocean pack swim in it, while land animals walk around it. In the Christmas sky, Santa's sleigh flies by in the distance.
+- Every animal also does its own **signature moves** (penguins belly-slide, parrots sing) on the card. Each pet wears its own cosmetics and name, and a name tag above its head shows its level.
+- The card is **drawn by the server**, so it updates with your latest level and pets even when the app is closed (GitHub caches images for a few minutes).
+- The card shows your GitHub name, your pets, and your streak, codex, achievement, fixed-problem, quiz and tip counts. It never shows your email or currency. The streak is based on the last day the app uploaded its values, so it drops to 0 if you do not open the app for more than two days. To hide your card, turn off **"Show my name in rankings"** under `🏆 Rankings…` (the card disappears too).
+- You can still save the card as an SVG file on your PC with `Export profile card…`. See [Profile card](#profile-card).
 
 ## At a glance
 
@@ -57,9 +68,10 @@ Log in with your GitHub account and **your pet moves on your GitHub profile.** I
 |---|---|
 | What it is | A pet that wanders the screen, hangs from your mouse, and climbs walls. It starts as an egg and grows into a baby, then an adult. Each animal moves at its own pace (a turtle is slow and laid-back, a horse is fast), and birds and winged animals really fly (peacocks, penguins and chicks cannot). Every animal also has its own signature moves (penguins belly-slide, parrots sing) |
 | Collecting | Collect 80 animals through gacha from the **Base pack** and the **Ocean pack** (40 each), in 6 rarity grades (Common, Uncommon, Rare, Special, Legendary, Hidden). An egg appears first; tap it and it cracks open, then a roulette spins and stops on your pull (10 hidden animals keep even their names secret) |
+| Showing off | Put your pets on your **GitHub profile** as an animated card: one pet or up to 20, 4 backgrounds, perspective, pet sizes, and water animals swimming in a pond |
 | Dressing up | 37 accessories, 12 neck items, 9 effects, 22 props and 7 colors (74 of them come from cosmetic gacha) in 6 rarity grades (headwear and neck items are redrawn at the same pixel size as the animals, and legendary cosmetics (wings, flame and sun crowns, gold and diamond necklaces, the gold color) each animate when worn), earned through achievements or gacha. A closet-style screen lets you try them on |
 | Together | Add friends by GitHub username, wave and gift tickets to raise your **friendship level**, and both of you get tickets at every level-up. Buy and sell pets in the auction house, and **hand your pet over to a friend** while you are away |
-| Platforms | **Windows 10/11 (64-bit)**, macOS (preview) |
+| Platforms | **Windows 10/11 (64-bit)**, macOS (Apple Silicon and Intel) |
 | Requirements | Just install it (no admin rights, no Node.js) |
 | Internet | Not needed unless you log in (only used to check for updates and news). Gacha and rankings need login |
 | Account (optional) | Log in with GitHub to keep the same collection on any PC, see rankings, and use the profile card. Everything still works without logging in |
@@ -81,7 +93,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 - **Privacy policy**: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md#privacy-policy). Unless you log in, this program does not transfer information to other networked systems that you did not request. See [Privacy and safety](#privacy-and-safety).
 - Full policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 
-### macOS (preview)
+### macOS
 
 1. Download the file for your Mac: Apple Silicon (M1 and later) = `...-mac-arm64.zip`, Intel = `...-mac-x64.zip`.
 2. Unzip and move `Desktop Tamagotchi.app` to **Applications**.
@@ -91,7 +103,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 xattr -cr "/Applications/Desktop Tamagotchi.app"
 ```
 
-It is unsigned, so this step is needed. New versions are downloaded by the app and applied when you quit. **The macOS build has not been verified on a real Mac**, so it may not work. Please tell us if anything looks wrong.
+The app is not signed or notarized, so this step is needed. New versions are downloaded by the app and applied when you quit. Please tell us if anything looks wrong. (Opening the inspection browser works on Windows only.)
 
 ### Uninstall and data
 
@@ -153,7 +165,7 @@ Right-click → **`🎟 Gacha…`** (pulling only) and **`My pets…`** (see and
 
 When you pull an animal or a cosmetic, an **egg appears first.** Tap it and it cracks open, then a strip of cells **spins sideways.** It slows down, hesitates between two cells for a moment, then settles on one (about 5 seconds).
 
-- The egg's **glow** hints at the grade: a plain egg means Common or better, **blue** Rare or better, **purple** Special or better, **orange** Legendary or better, and **rainbow** a guaranteed Hidden. It is not limited to that grade: a higher one can come out at a low chance (the glow is never higher than the result).
+- The egg's **glow** hints at the grade: a plain egg means Common or better, **blue** Rare or better, **purple** Special or better, **orange** Legendary or better, and **rainbow** a guaranteed Hidden. The result is not limited to that grade: a higher one can come out at a low chance (the glow is never higher than the result).
 - The result is **decided first by the server according to the odds**; the roulette only shows it landing in the center.
 - Passing cells are not `???` but **slightly darkened animals**, and they glow in their grade color (Common white, Uncommon green, Rare blue, Special purple, Legendary orange, Hidden rainbow), so you can see high grades flying by.
 - The result reads like **"Fox appeared! (Common)"** with the grade name in color. Hidden shimmers in rainbow.
@@ -161,7 +173,7 @@ When you pull an animal or a cosmetic, an **egg appears first.** Tap it and it c
 
 ### 80 animals in 6 grades
 
-Animals are split into the **Base pack (40)** and the **Ocean pack (40)**; pick a pack at the top of the gacha window (its representative animals act out their own behaviors and the pack's animal list is shown). Every animal has a **grade**, and each grade has its own odds; animals inside the same grade share it equally. Hidden animals keep their looks and names secret until you pull them (shown as `???`). The pictures below are the Base pack.
+Animals are split into the **Base pack (40)** and the **Ocean pack (40)**; pick a pack at the top of the gacha window (its representative animals act out their own behaviors and the pack's animal list is shown). Every animal has a **grade**, and each grade has its own odds; animals inside the same grade share it equally. Hidden animals keep their looks and names secret until you pull them (shown as `???`). The pictures below show the Base pack first.
 
 <img src="docs/images/grades/common-en.svg" height="22" alt="Common">
 
@@ -197,16 +209,39 @@ Animals are split into the **Base pack (40)** and the **Ocean pack (40)**; pick 
 
 ### Ocean pack (40)
 
-40 sea and shore animals (the turtle and the penguin live here too). Legendary and hidden ones evolve once more like the Base pack, get a glowing aura, and have their own special moves.
+40 sea and shore animals (the turtle and the penguin live here too). Like the Base pack, Legendary and Hidden animals evolve one more time, glow with an aura, and have their own special moves. On your [GitHub profile card](#profile-card) these animals swim in the pond.
 
-| Grade | Animals |
-|---|---|
-| <img src="docs/images/grades/common-en.svg" height="22" alt="Common"> | Turtle, Seagull, Crab, Hermit crab, Small fish, Starfish, Seahorse |
-| <img src="docs/images/grades/uncommon-en.svg" height="22" alt="Uncommon"> | Seal, Pelican, Squid, Pufferfish, Clownfish, Shrimp, Sea urchin, Stingray |
-| <img src="docs/images/grades/rare-en.svg" height="22" alt="Rare"> | Sea lion, Marine iguana, Albatross, Dumbo octopus, Jellyfish, Crayfish, Lionfish, Anglerfish |
-| <img src="docs/images/grades/special-en.svg" height="22" alt="Special"> | Penguin, Walrus, Dolphin, Shark, Manta ray, Narwhal, Blue-ringed octopus, Axolotl |
-| <img src="docs/images/grades/legend-en.svg" height="22" alt="Legendary"> | Blue whale, Kraken, Sea dragon, Orca |
-| <img src="docs/images/grades/hidden-en.svg" height="22" alt="Hidden"> | Leviathan, Hippocampus, Aspidochelon, Megalodon, Ammonite |
+<img src="docs/images/grades/common-en.svg" height="22" alt="Common">
+
+|  |  |  |  |  |  |  |
+|---|---|---|---|---|---|---|
+| <img src="docs/images/animals/turtle.svg" width="56" alt="Turtle"><br>Turtle | <img src="docs/images/animals/gull.svg" width="56" alt="Seagull"><br>Seagull | <img src="docs/images/animals/crab.svg" width="56" alt="Crab"><br>Crab | <img src="docs/images/animals/hermitcrab.svg" width="56" alt="Hermit crab"><br>Hermit crab | <img src="docs/images/animals/smallfish.svg" width="56" alt="Small fish"><br>Small fish | <img src="docs/images/animals/starfish.svg" width="56" alt="Starfish"><br>Starfish | <img src="docs/images/animals/seahorse.svg" width="56" alt="Seahorse"><br>Seahorse |
+
+<img src="docs/images/grades/uncommon-en.svg" height="22" alt="Uncommon">
+
+|  |  |  |  |  |  |  |  |
+|---|---|---|---|---|---|---|---|
+| <img src="docs/images/animals/seal.svg" width="56" alt="Seal"><br>Seal | <img src="docs/images/animals/pelican.svg" width="56" alt="Pelican"><br>Pelican | <img src="docs/images/animals/squid.svg" width="56" alt="Squid"><br>Squid | <img src="docs/images/animals/pufferfish.svg" width="56" alt="Pufferfish"><br>Pufferfish | <img src="docs/images/animals/clownfish.svg" width="56" alt="Clownfish"><br>Clownfish | <img src="docs/images/animals/shrimp.svg" width="56" alt="Shrimp"><br>Shrimp | <img src="docs/images/animals/urchin.svg" width="56" alt="Sea urchin"><br>Sea urchin | <img src="docs/images/animals/stingray.svg" width="56" alt="Stingray"><br>Stingray |
+
+<img src="docs/images/grades/rare-en.svg" height="22" alt="Rare">
+
+|  |  |  |  |  |  |  |  |
+|---|---|---|---|---|---|---|---|
+| <img src="docs/images/animals/sealion.svg" width="56" alt="Sea lion"><br>Sea lion | <img src="docs/images/animals/marineiguana.svg" width="56" alt="Marine iguana"><br>Marine iguana | <img src="docs/images/animals/albatross.svg" width="56" alt="Albatross"><br>Albatross | <img src="docs/images/animals/dumbo.svg" width="56" alt="Dumbo octopus"><br>Dumbo octopus | <img src="docs/images/animals/jellyfish.svg" width="56" alt="Jellyfish"><br>Jellyfish | <img src="docs/images/animals/crayfish.svg" width="56" alt="Crayfish"><br>Crayfish | <img src="docs/images/animals/lionfish.svg" width="56" alt="Lionfish"><br>Lionfish | <img src="docs/images/animals/anglerfish.svg" width="56" alt="Anglerfish"><br>Anglerfish |
+
+<img src="docs/images/grades/special-en.svg" height="22" alt="Special">
+
+|  |  |  |  |  |  |  |  |
+|---|---|---|---|---|---|---|---|
+| <img src="docs/images/animals/penguin.svg" width="56" alt="Penguin"><br>Penguin | <img src="docs/images/animals/walrus.svg" width="56" alt="Walrus"><br>Walrus | <img src="docs/images/animals/dolphin.svg" width="56" alt="Dolphin"><br>Dolphin | <img src="docs/images/animals/shark.svg" width="56" alt="Shark"><br>Shark | <img src="docs/images/animals/manta.svg" width="56" alt="Manta ray"><br>Manta ray | <img src="docs/images/animals/narwhal.svg" width="56" alt="Narwhal"><br>Narwhal | <img src="docs/images/animals/bluering.svg" width="56" alt="Blue-ringed octopus"><br>Blue-ringed octopus | <img src="docs/images/animals/axolotl.svg" width="56" alt="Axolotl"><br>Axolotl |
+
+<img src="docs/images/grades/legend-en.svg" height="22" alt="Legendary">
+
+|  |  |  |  |
+|---|---|---|---|
+| <img src="docs/images/animals/whale.svg" width="56" alt="Blue whale"><br>Blue whale | <img src="docs/images/animals/kraken.svg" width="56" alt="Kraken"><br>Kraken | <img src="docs/images/animals/seadragon.svg" width="56" alt="Sea dragon"><br>Sea dragon | <img src="docs/images/animals/orca.svg" width="56" alt="Orca"><br>Orca |
+
+<img src="docs/images/grades/hidden-en.svg" height="22" alt="Hidden">: 5 animals whose names and looks stay secret (Leviathan, Hippocampus, Aspidochelon, Megalodon and Ammonite are waiting for you to pull them) <img src="docs/images/animals/hidden-6.svg" width="40" alt=""> <img src="docs/images/animals/hidden-7.svg" width="40" alt=""> <img src="docs/images/animals/hidden-8.svg" width="40" alt=""> <img src="docs/images/animals/hidden-9.svg" width="40" alt=""> <img src="docs/images/animals/hidden-10.svg" width="40" alt="">
 
 ### Odds
 
@@ -222,7 +257,7 @@ The odds are the same **in each pack**.
 | <img src="docs/images/grades/hidden-en.svg" height="22" alt="Hidden"> | 5 | 0.2% | 1% |
 
 - **Pity** (counted separately per pack): if no Legendary appears, the 50th pull always gives one (Hidden has no pity and only comes at its low odds). The counter resets when a Legendary or Hidden appears. The gacha window shows how many pulls are left.
-- Adding animals never changes a grade's total, only the per-animal odds inside that grade (for example Uncommon has 7 animals now, so each one is rarer than before).
+- Adding animals never changes a grade's total, only how it is split inside that grade (for example, when a grade gets a new animal, each animal in it becomes slightly rarer).
 - **A duplicate** becomes a separate animal. Even within the same species, each one has its own XP, level and nickname.
 - An animal pull costs **3 tickets**; a cosmetic pull costs **2**. When logged in, the odds and results are decided by the **server**.
 
@@ -233,7 +268,7 @@ The odds are the same **in each pack**.
 | Starter gift | 3 on first launch |
 | Check-in | 1 on the first launch each day |
 | Leave it running | 1 per 6 hours of running (up to 1 a day) |
-| Care | 1 per 25 petting, feeding, playing, washing, or walks |
+| Care | 1 per 25 care actions (petting, feeding, playing, washing or walks) |
 | Level up | 2 at levels 5, 10, 15… and 1 at levels 8, 13, 18… (per animal) |
 | Update gift | 2 the first time you launch a new version |
 | Gift box | A gift box comes 2 to 3 times a day, with a 15% chance of 1 ticket |
@@ -393,7 +428,7 @@ The **level of the pet you are raising** gives your account small effects. Switc
 
 Right-click → **`My pet` tab → `Customize…`**. The **preview and name field stay pinned at the top** while the list below scrolls, so you always see what your pet is wearing. Everything appears as closet tiles, each showing **your pet wearing it**, with a **grade-colored line** under each tile. Hats sit on top of the head **in the adult form too**. You can name your pet there, and **names you give are never translated**.
 
-- **Saved per animal**: every animal remembers its own color, accessory, neck item, effect and prop. When you switch animals, it wears what it wore last (an animal you never dressed starts bare). The profile card uses the look of the animal you chose for it. (After updating, what you were wearing becomes the look of the animal you are raising.)
+- **Saved per animal**: every animal remembers its own color, accessory, neck item, effect and prop. When you switch animals, it wears what it wore last (an animal you never dressed starts bare). The profile card (`Decorate GitHub profile…`) uses the look each animal last wore. (After updating, what you were wearing becomes the look of the animal you are raising.)
 - **Color** (7): Pastel / Deep / Mono / Sepia / Sakura / Ocean / Golden. Body color only. **Sakura** is free for everyone from the start.
 - **Accessories** (37): hats, glasses, wings and more. Achievements unlock some, and the rest come only from cosmetic gacha.
 - **Neck items** (11): Bell collar, Scarf, Bow tie, Pearl necklace, Star necklace, Gold chain, Daisy chain, Necktie, Medal, Rainbow scarf, Diamond necklace.
@@ -493,19 +528,33 @@ Right-click → `Codex & records…` shows your streak, the kinds of problems yo
 
 ## Profile card
 
-**Card decoration (v0.41.0)**: resize your pets from 0.5x to 2x on both card types (per pet on party cards). Party cards have perspective (far pets look smaller), water pets swim in the pond, and Santa's sleigh flies across the Christmas sky.
+Put an **animated card** on your GitHub profile: your pet walks around a small yard, and below it are your level (grade color), XP, streak, codex and achievement counts. A party card shows several pets in one yard.
 
-**Party card (v0.40.0)**: in the "Decorate GitHub profile" window you can show up to 20 pets on one card, try backgrounds with a live preview, and save to apply.
+![Profile card example (one pet)](docs/images/profile-card.svg)
 
-**Card backgrounds**: the default is Night village (free); City, Christmas and Forest cost 500 coins each (menu → "Decorate GitHub profile"). Each background changes what your animal does on the card, and every animal also does its own signature move.
+![Profile card example (party card)](docs/images/party-card.svg)
 
-You can put an **animated card** on your GitHub profile where your pet walks around a small town with stairs and a house. Below it are your level (grade color), XP, streak, codex and achievement counts.
+### The `Decorate GitHub profile…` window (login required)
 
-![Profile card example](docs/images/profile-card.svg)
+Right-click → `My pet` tab → **`Decorate GitHub profile…`**. Whatever you pick shows in the preview at the top, and **`Save`** applies it to your card.
+
+| What you choose | Details |
+|---|---|
+| Card type | **One-pet card** or **party card** |
+| Background | Night village (free), City, Christmas, Forest (500 coins each). You can preview any of them, but you must buy one before saving it. Once bought, it works on both card types |
+| Pets to show | One-pet card: pick a species (your highest-XP animal of that species appears). Party card: pick **up to 20 pets**, or press `Fill by highest level` |
+| Pet size | **0.5x to 2x**. One slider on a one-pet card; on a party card either `All at once` or each pet separately. `Original size` resets it |
+
+- Each pet shows **its own color, accessory and name**, and on a party card a name tag above its head shows its level.
+- **Perspective**: pets on a party card move forward and backward in the yard, so far pets look smaller and near pets look bigger (your size setting is multiplied on top of that).
+- **Pond**: water animals (the Ocean pack, plus shore animals such as ducks and penguins) stay in the pond, and land animals walk around it.
+- **Sky**: on the Christmas background, Santa's sleigh flies across the sky in the distance and fades away.
+- Every animal does its own signature moves and daily routine (eating, napping, playing) on its own schedule, so a crowd never does the same thing at once. With Windows "Animation effects" turned off, the card shows a still scene.
+- The card never includes your email; it only shows your GitHub name, your pets and their cosmetics, and your scores.
 
 **Option 1 — log in and paste the URL (recommended)**: follow [Put your pet on your GitHub profile](#put-your-pet-on-your-github-profile-1-minute) at the top. The server draws the card, so it updates by itself as you level up. The server card also shows your cosmetics (hat, color), name, streak, codex and achievement counts (values reach the server a few seconds after you use the app).
 
-**Option 2 — upload a file (no login)**:
+**Option 2 — upload a file (no login, one-pet card)**:
 
 1. Right-click your pet → `Export profile card…` and save `pet-card.svg`.
 2. Upload it to the `assets` folder of your profile repository (`<your id>/<your id>`).
@@ -515,7 +564,7 @@ You can put an **animated card** on your GitHub profile where your pet walks aro
 <a href="https://github.com/junhooo111/dotchi-pet"><img src="./assets/pet-card.svg" width="420" alt="My pet" /></a>
 ```
 
-The card shows **how your pet looked when you exported it**; export again to overwrite it after a level-up or a new look. In `Customize…` you can choose which of your animals appears on the card, and it shows that animal's own level and look.
+The card shows **how your pet looked when you exported it**; export again to overwrite it after a level-up or a new look.
 
 ## Inspecting your pages (for developers)
 
@@ -535,7 +584,7 @@ Right-click the pet to open a white-and-gray **pixel-style menu** that appears r
 |---|---|
 | **Header** | Pet name, level rank, and bars for XP, fullness, mood, and cleanliness (the old `Show status`) |
 | **5 care buttons** | Pet · Feed · Play · Wash · Walk (**End walk** while walking) |
-| Tab **My pet** | Customize… · My pets… · 🎟 Gacha… (ticket count) · Codex & records… · Let it play alone (here only) / Let it roam freely · Export profile card… |
+| Tab **My pet** | Customize… · My pets… · 🎟 Gacha… (ticket count) · Codex & records… · Let it play alone (here only) / Let it roam freely · **Decorate GitHub profile…** · Export profile card… |
 | Tab **Online** | 👥 Friends… · 🏪 Auction house… · 🏆 Rankings… (logged-in players) · ☁ Log in with GitHub / your account (sync, contribution check, copy card URL, log out) |
 | Tab **Dev** | Inspect now · Inspection results… · FE tip of the day · Inspection tools (inspection browser, demo page, Chrome extension folder) |
 | **Bottom row** | ⚙ Settings · 🔔 News · ⋯ More (check for updates, launch at login, preview moves (test), version) · ⏻ Quit |

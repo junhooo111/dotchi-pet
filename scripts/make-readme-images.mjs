@@ -18,8 +18,11 @@ const { createPet } = await load('shared/pet.js');
 const { ACCESSORY_NAMES } = await load('shared/wardrobe.js');
 
 const out = path.join(root, 'docs', 'images');
-fs.rmSync(out, { recursive: true, force: true });
-for (const d of ['animals', 'accessories', 'variants', 'necks', 'effects', 'props', 'grades']) fs.mkdirSync(path.join(out, d), { recursive: true });
+// 이 스크립트가 만드는 폴더만 비운다. docs/images 전체를 지우면 gif/(npm run readme-gifs)와 site-rainbow.svg 같은 손으로 둔 그림이 함께 사라진다(v0.32.0 에서 실제로 사라졌다).
+for (const d of ['animals', 'accessories', 'variants', 'necks', 'effects', 'props', 'grades']) {
+  fs.rmSync(path.join(out, d), { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, d), { recursive: true });
+}
 const write = (name, svg) => fs.writeFileSync(path.join(out, name), svg + '\n', 'utf8');
 
 /** 도트 그림(문자 격자)을 같은 색 가로 줄 단위의 rect 로 바꾼다. */
@@ -165,6 +168,16 @@ write('poop.svg', scaleSvg(poopSvg(), 5));
     write(`grades/${id}.svg`, pill(ko, color, id, ko.length * 15 + 26));
     write(`grades/${id}-en.svg`, pill(en, color, id + 'en', en.length * 9 + 26));
   }
+}
+
+// 여러 마리 프로필 카드 예시(숲 배경, 땅 동물과 물 동물이 섞인 8마리)
+{
+  const { renderPartyCard } = await load('shared/card-party.js');
+  const { xpForLevel } = await load('shared/pet.js');
+  const { DEFAULT_STYLE } = await load('shared/species.js');
+  const ids = ['cat', 'fox', 'rabbit', 'penguin', 'dolphin', 'clownfish', 'duck', 'dragon'];
+  const pets = ids.map((id, i) => ({ pet: { ...createPet(id, 0), xp: xpForLevel(6 + i * 5) }, style: DEFAULT_STYLE }));
+  write('party-card.svg', renderPartyCard({ pets, background: 'forest' }));
 }
 
 console.log(`그림을 만들었습니다: ${out} (동물 ${COMMON_SPECIES.length}+${HIDDEN_SPECIES.length}, 꾸미기 ${ACCESSORIES.length - 1}종, 전체 종 ${SPECIES.length}, ${ACCESSORY_NAMES.none})`);
