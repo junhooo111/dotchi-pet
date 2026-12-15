@@ -158,3 +158,19 @@ https://github.com/junhooo111/dotchi-pet
 - **2026-12-15 HN**: Show HN 제출이 막혀 있었다(신규·미활동 계정 임시 제한 안내 "Update re Show HNs"). 해제 시점·기준은 안내에 없음. 댓글 활동을 쌓는 중이고, 올릴 수 있게 되면 위 초안(제목·URL·text)을 그대로 쓴다. 일반 글(Show 없이)로 우회 제출은 하지 않기로 함.
 - **2026-12-15 GeekNews**: Show GN 등록 완료 — https://news.hada.io/topic?id=39025 ("Show GN: Dotchi Pet - 바탕화면을 돌아다니는 픽셀 펫, localhost 접근성 힌트와 GitHub 프로필 카드"). 같은 프로젝트는 일정 기간 재등록 불가라 수정은 글 아래 수정 링크로만 한다. 글 쓴 뒤 받은 질문·피드백은 여기에 모은다.
 - GeekNews 규칙 요약: 내가 만든 건 Show 타입, 직접 써 볼 수 있어야 함, 업보트 요청 금지, AI 에이전트의 자동 작성·등록 금지(사람이 붙여 넣고 직접 등록), 이미지 미지원·Markdown 지원.
+
+### GeekNews 글 아래 첫 댓글(설치 안내) 초안
+```
+설치 안내를 남깁니다.
+
+**Windows**
+1. 릴리스 페이지(https://github.com/junhooo111/dotchi-pet/releases/latest)에서 `Dotchi-Pet-Setup-<버전>.exe`를 받아 실행합니다. 관리자 권한은 필요 없습니다.
+2. "Windows의 PC 보호" 경고가 뜨면 `추가 정보` → `실행`을 누릅니다. 코드 서명이 아직 없어서 나오는 경고입니다.
+
+**macOS**
+1. Apple Silicon은 `-mac-arm64.zip`, Intel은 `-mac-x64.zip`을 받아 압축을 풀고 `Desktop Tamagotchi.app`을 응용 프로그램 폴더로 옮깁니다.
+2. 처음 열 때 막히면 터미널에서 `xattr -cr "/Applications/Desktop Tamagotchi.app"`을 실행한 뒤 우클릭 → 열기로 허용합니다.
+
+알이 나타나면 클릭해서 쓰다듬고(약 10번이면 부화), 우클릭하면 메뉴가 열립니다. localhost 페이지를 열어 두면 펫이 접근성 힌트를 말풍선으로 알려 줍니다. 안 되는 점이나 오탐이 있으면 이 댓글이나 GitHub 이슈로 알려 주세요.
+```
+(서명 경고·xattr 명령은 README 설치 절 기준. 사람이 직접 붙여 넣어 등록한다.)
