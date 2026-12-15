@@ -42,7 +42,7 @@
 |---|---|---|
 | [research/README.md](research/README.md) | 어떤 조사를 했고 어떤 형식으로 쓰나 | 조사를 시작하기 전에 |
 | [promotion-notes.md](promotion-notes.md) | 홍보를 어디까지 했고, 글 초안은 무엇인가 | 홍보 글을 올릴 때 |
-| [blog/](blog/) | 개발 블로그 글 초안 | 글을 쓸 때 |
+| [dev-blog 레포](https://github.com/junhooo111/dev-blog) | 개발 블로그 글 원문·말투 규칙·조사(여러 프로젝트 공용, 이 레포 밖) | 글을 쓸 때 |
 | [ocean-launch-checklist.md](ocean-launch-checklist.md) | 바다 팩을 열 때 무엇을 챙겼나(내부용) | 새 팩을 열 때 |
 
 ## 그림·참고 자료

@@ -70,6 +70,10 @@ cd web; npm run build           # 웹 빌드
 3. `.git/hooks/pre-commit`(다른 계정의 이름·이메일 차단)과 `pre-push`(다른 계정이 쓴 커밋, 자격 증명 도우미 종류, 활성 gh 계정 확인)를 Claude 에게 "ADR-011 대로 만들어 줘, 막을 계정 이름은 이거야" 라고 말해 만든다.
 4. 확인: 다른 계정 이메일로 커밋을 시도하면 막히는지 본다. 훅을 우회(`--no-verify`)하지 않는다.
 
+### 5-2. 블로그 글 규칙 (선택)
+
+블로그 글은 별도 레포 [dev-blog](https://github.com/junhooo111/dev-blog)에서 관리한다. 다른 레포에서도 "블로그 글 얘기"를 하면 그 레포를 참고하게 하려면, 그 레포의 `setup/global-claude-snippet.md` 를 `~/.claude/CLAUDE.md` 에 붙인다. 이 PC의 `~/.claude` 는 다른 PC·클라우드 세션에 따라오지 않는다. 이 레포의 `CLAUDE.md` 에는 같은 취지의 한 줄이 들어 있어서 어디서든 읽힌다.
+
 ## 6. 막히면
 
 | 증상 | 원인·해결 |

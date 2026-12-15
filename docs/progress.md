@@ -16,14 +16,13 @@
 
 1. `[사용자]` Hacker News 댓글 활동을 이어가고, Show HN 이 풀리면 `promotion-notes.md` 의 초안으로 올린다.
 2. `[사용자]` GeekNews 글에서 받은 질문·피드백을 `promotion-notes.md` 진행 기록에 모은다.
-3. `[사용자]` velog 첫 글 초안(`docs/blog/velog-01-repo-as-memory.md`, 병아리 마스코트)을 읽고 고쳐 올린다. 이미지가 GitHub 주소라서 **`docs/blog/img/` 를 push 한 뒤**에 velog 미리보기에서 보인다. 올리기 전에 파일 맨 위 주석의 확인 목록을 본다.
-4. `[Claude]` 둘째 글 후보: `docs/blog/velog-02-pixel-engine-draft.md`(코드로 그린 픽셀 동물). 독자가 가져갈 한 가지(그림 지문 테스트 같은 기법) 중심으로 다시 구성한 뒤에 쓴다.
+3. `[사용자]` velog 첫 글 초안을 읽고 고쳐 올린다. 글과 이미지는 블로그 전용 레포 [dev-blog](https://github.com/junhooo111/dev-blog) 로 옮겼다(`posts/2026-12-repo-as-memory/post.md`). 올리기 전에 파일 맨 위 주석의 확인 목록을 본다.
+4. `[Claude]` 둘째 글 후보는 dev-blog 레포의 `ideas.md` 와 `drafts/pixel-engine.md`(코드로 그린 픽셀 동물)를 본다. 그림 지문 테스트 같은 기법 하나를 중심으로 다시 구성한 뒤에 쓴다.
 5. `[사용자]` dev.to 계정을 만든다(개인 계정으로).
 
 ## 열린 질문
 
 - SignPath 무료 서명 승인 여부(승인되면 README 의 서명 문구와 ADR-010 을 고친다).
-- 개발 블로그에 쓸 이미지를 어디에 둘지(공개 저장소의 `docs/blog/img/` 를 쓰면 회사 PC 에서 업로드 없이 링크로 넣을 수 있다).
 
 ## 이 문서를 고치는 규칙
 

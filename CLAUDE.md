@@ -15,6 +15,7 @@
 - **끝낼 때**: `docs/worklog.md` 에 기록하고 `docs/progress.md` 를 갱신한다. 대화에만 남은 결정·맥락은 문서로 옮긴다.
 - **결정을 내리거나 바꾸면** `DECISIONS.md` 에 ADR 을 더한다(옛 결정은 지우지 않고 `대체됨(ADR-NNN)` 표시, 번호는 재번호하지 않는다).
 - **조사를 하면** `docs/research/YYYY-MM-DD-<주제>.md` 를 형식대로 쓰고(질문·신뢰도·확인하지 못한 것 포함) `research/README.md` 색인에 한 줄을 더한다. 확인하지 못한 것은 확인한 것처럼 쓰지 않는다.
+- 블로그 글은 이 레포가 아니라 [dev-blog](https://github.com/junhooo111/dev-blog) 레포에서 관리한다. 글 이야기가 나오면 그 레포의 CLAUDE.md 를 먼저 읽는다. 작업 중 글 소재가 생기면 그 레포의 `ideas.md` 에 후보로 적는다.
 - 문서를 새로 만들면 `docs/README.md` 문서 지도에 한 줄을 더한다. `src/shared/docs-structure.test.ts` 가 ADR 번호·지도 링크·리서치 색인을 검사한다.
 
 ## 매번 하는 일
