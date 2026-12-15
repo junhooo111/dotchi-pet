@@ -97,27 +97,42 @@ Code: https://github.com/junhooo111/dotchi-pet
 3. **GeekNews**(한국어), **Reddit**(r/SideProject, r/electronjs, r/opensource — 규칙·자기홍보 비율 먼저 읽기), dev.to 글은 따로.
 4. 업보트 요청·다중 계정 금지. 비판 댓글에는 방어하지 말고 인정할 건 인정.
 
-### Show HN 초안
-**제목**: `Show HN: Dotchi Pet – a pixel desktop pet that points out accessibility basics you missed`
-(제출 URL = GitHub 저장소, 아래 글은 제출 직후 첫 댓글로)
+### Show HN 초안 (2026-12-15 다듬음)
+**제목**(80자 이하, 아래 중 하나): `Show HN: Dotchi Pet – a desktop pixel pet that flags accessibility basics` (73자) / `Show HN: Dotchi Pet – a pixel desktop pet that nags you about a11y basics` (72자)
+제출 URL = GitHub 저장소. 아래 글은 제출 직후 **첫 댓글**로 올린다.
 ```
-Hi HN, I'm a solo dev. Dotchi Pet is a free, MIT-licensed Tamagotchi-style pet (Electron + TypeScript) that walks around your desktop on Windows and macOS. You feed it, play with it, collect more animals via gacha and dress them up.
+Hi HN, I'm a solo developer. Dotchi Pet is a free, MIT-licensed Tamagotchi-style pet (Electron + TypeScript) that walks around your desktop on Windows and macOS. You feed it, play with it, collect more animals through gacha (random draws with in-app tickets), and dress them up.
 
-The part aimed at developers: if you open a localhost page you're building, the pet inspects it and tells you, in a speech bubble, about basics you probably missed (missing image alt text, unnamed buttons, low text contrast, keyboard access). It's a nudge, not a replacement for a real audit.
+The part aimed at developers: when you have a localhost page open, the pet checks it and tells you, in a speech bubble, about basics you probably missed, such as missing image alt text, unnamed buttons, low text contrast and keyboard focus. It's a nudge, not a substitute for a real audit. It only looks at localhost pages, and nothing about them leaves your machine.
 
-Things I enjoyed building:
-- There are no image files for the animals. Every sprite, outfit and animation is generated from small code specs, so adding an animal means writing a spec. Tests snapshot image hashes to catch accidental art changes.
-- Each species has its own behaviors (a penguin belly-slides, a parrot sings, aquatic animals swim in a pond).
-- You can put your pets on your GitHub profile as an animated SVG card (up to 20 pets, with perspective and a few backgrounds). It's pure CSS animation, so it works inside a README <img>.
-- Accounts, gacha, auctions and friends run on Supabase; the SQL is tested with PGlite.
+A few things I enjoyed building:
 
-Caveat: the installers aren't code-signed yet, so Windows SmartScreen / macOS Gatekeeper will warn on first run.
+- There are no image files for the animals. Every sprite, outfit and animation is generated from small code specs, so adding an animal means writing a spec, not drawing a sprite sheet. Tests snapshot image hashes to catch accidental art changes.
+- Each species has its own behaviors (a penguin belly-slides, a parrot sings).
+- You can show your pets on your GitHub profile as an animated SVG card, from one pet up to a yard of 20. It's pure CSS animation, so it works inside a README <img>. Far pets draw smaller, and water animals swim in a pond.
+- Accounts, gacha, an auction house and friends run on Supabase. The SQL is tested with PGlite.
+
+Caveats: the installers aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper will warn on first run. I develop mostly with an AI coding assistant (Claude Code), if that matters to you.
 
 Repo: https://github.com/junhooo111/dotchi-pet
 Site: https://dotchi-pet.vercel.app
-I'd love feedback on the accessibility hints (false positives especially) and on the GitHub profile card.
+
+I'd especially like feedback on false positives in the accessibility hints, and on the GitHub profile card.
 ```
-(서명 문구는 현재 상태에 맞게 확인.)
+(검사가 localhost 만 본다는 문장은 README 개인정보 절이 근거. 서명 문구는 현재 상태에 맞게 확인. AI 사용 문구는 넣는 쪽을 권장.)
+
+### HN 등록 방법(Show HN)
+1. **로그인**: https://news.ycombinator.com 에 내 계정으로 로그인. (신규 계정은 글이 잘 안 보일 수 있어서 댓글 활동을 먼저 쌓는 중)
+2. **규칙 읽기**: https://news.ycombinator.com/showhn.html — Show HN 은 "직접 만든, 남이 써 볼 수 있는 것"만 가능. 설치 없이 못 써 보는 건 영상·스크린샷이 아니라 직접 쓸 수 있어야 하고, 업보트 부탁·친구 동원 금지.
+3. **제출**: 상단 메뉴 `submit` (https://news.ycombinator.com/submit) 에서
+   - `title`: 위 제목(맨 앞 `Show HN: ` 포함, 80자 이하)
+   - `url`: `https://github.com/junhooo111/dotchi-pet` (url 과 text 는 둘 중 하나만 쓴다 — 같이 쓰면 text 가 무시됨)
+   - `text`: 비워 둔다
+4. **제출 직후 첫 댓글**: 글이 올라가면 글 페이지로 가서 `add comment` 에 위 영어 본문을 붙여 넣는다(링크가 있는 제출은 본문을 따로 못 넣어서 이 방식을 쓴다). 줄 사이는 빈 줄로 띄우고, 코드 블록이 필요하면 각 줄 앞에 공백 2칸.
+5. **시간**: 평일(화~목) 미국 동부 오전 8~10시 = 한국 밤 10~12시 전후가 노출에 유리. 올린 뒤 2~3시간은 자리에서 댓글에 바로 답한다. 비판은 방어하지 말고 인정하고 고치겠다고 답한다.
+6. **목록 확인**: `https://news.ycombinator.com/shownew` (새 Show HN 목록)에 내 글이 보이는지 확인. 처음엔 `new`→`show` 순으로 올라가며, 몇 개의 업보트가 필요하다. 글이 안 보이면(죽은 글) 내 프로필의 `show dead` 를 켜서 확인하고, 필요하면 `hn@ycombinator.com` 에 정중히 문의한다.
+7. **하지 말 것**: 업보트 요청(SNS·메신저·DM 포함), 여러 계정, 제목 고쳐서 재제출 반복(재제출은 며칠 간격 두고 1회 정도만, 모더레이터 안내가 있을 때). 이미 올린 글의 제목·URL 은 제출 후 일정 시간(약 2시간) 안에만 `edit` 로 고칠 수 있다.
+8. **사후**: 글 주소를 이 문서에 적고, 받은 피드백(오탐·macOS 문제)은 이슈로 옮긴다.
 
 ### GeekNews 초안
 **제목**: `Dotchi Pet: 바탕화면을 돌아다니는 픽셀 펫 (localhost 접근성 힌트 + GitHub 프로필 카드)`
