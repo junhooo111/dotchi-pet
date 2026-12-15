@@ -61,6 +61,15 @@ cd web; npm run build           # 웹 빌드
 2. 지금까지의 결정과 이유는 `docs/worklog.md`(시간순), `docs/web-plan.md`(웹 계획과 3b 설계), `docs/events.md`(이벤트 여는 법), `docs/error-reporting.md`(익명 오류 수집)에 있다.
 3. **Claude 의 개인 기억은 PC마다 따로다.** 사용자 선호나 다른 저장소(이력서·포트폴리오·프로필)와 얽힌 약속은 이 저장소에 없다. 필요하면 처음에 말로 알려 준다. 중요한 규칙은 `CLAUDE.md` 에 적어 두면 어느 PC 에서든 따라온다.
 
+### 5-1. 개인 계정 보호 (다른 GitHub 계정이 저장된 PC 라면)
+
+결정 배경은 [DECISIONS.md](DECISIONS.md) ADR-011. 훅은 `.git` 안에만 있고 막을 계정 이름이 들어 있어서 **저장소에 복사본이 없다.** 새로 클론하면 아래를 다시 한다.
+
+1. `gh auth login` 으로 개인 계정에 로그인하고 `gh auth status` 의 활성 계정이 개인 계정인지 본다.
+2. 이 저장소에만 적용: `git config --local credential.helper "!gh auth git-credential"`, `user.name`·`user.email` 은 noreply 주소.
+3. `.git/hooks/pre-commit`(다른 계정의 이름·이메일 차단)과 `pre-push`(다른 계정이 쓴 커밋, 자격 증명 도우미 종류, 활성 gh 계정 확인)를 Claude 에게 "ADR-011 대로 만들어 줘, 막을 계정 이름은 이거야" 라고 말해 만든다.
+4. 확인: 다른 계정 이메일로 커밋을 시도하면 막히는지 본다. 훅을 우회(`--no-verify`)하지 않는다.
+
 ## 6. 막히면
 
 | 증상 | 원인·해결 |

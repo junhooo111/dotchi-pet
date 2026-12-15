@@ -8,10 +8,19 @@
 - 서버: Supabase(Postgres + Auth + RLS + RPC). 설계 [docs/platform-design.md](docs/platform-design.md), 순서 [docs/server-roadmap.md](docs/server-roadmap.md), 설정 [docs/backend-setup.md](docs/backend-setup.md), 펫 맡아주기 설계(미구현) [docs/pet-sitting-design.md](docs/pet-sitting-design.md), 작업 기록 [docs/worklog.md](docs/worklog.md).
 - 규칙 코드(`src/shared`, `src/main/*-sync·store·auth` 의 순수 함수)는 화면과 분리해서 테스트로 고정한다.
 
+## 새 세션 시작·종료 (지식 베이스)
+세션은 서로를 기억하지 못한다. 이어받는 모든 것은 저장소 문서에 있다. 문서 지도는 [docs/README.md](docs/README.md).
+
+- **시작할 때**: 이 문서 → [docs/progress.md](docs/progress.md)(현재 상태·다음 작업·열린 질문) → 작업과 관련된 문서(지도에서 고른다). 결정을 바꾸려 하면 먼저 [docs/DECISIONS.md](docs/DECISIONS.md) 에서 옛 이유를 읽는다.
+- **끝낼 때**: `docs/worklog.md` 에 기록하고 `docs/progress.md` 를 갱신한다. 대화에만 남은 결정·맥락은 문서로 옮긴다.
+- **결정을 내리거나 바꾸면** `DECISIONS.md` 에 ADR 을 더한다(옛 결정은 지우지 않고 `대체됨(ADR-NNN)` 표시, 번호는 재번호하지 않는다).
+- **조사를 하면** `docs/research/YYYY-MM-DD-<주제>.md` 를 형식대로 쓰고(질문·신뢰도·확인하지 못한 것 포함) `research/README.md` 색인에 한 줄을 더한다. 확인하지 못한 것은 확인한 것처럼 쓰지 않는다.
+- 문서를 새로 만들면 `docs/README.md` 문서 지도에 한 줄을 더한다. `src/shared/docs-structure.test.ts` 가 ADR 번호·지도 링크·리서치 색인을 검사한다.
+
 ## 매번 하는 일
 1. 코드를 바꾸면 `npm run typecheck` → `npm test` → (앱 실행에 닿으면) `npm run smoke`.
 2. DB 를 바꾸면 `supabase/migrations/000N_*.sql` 을 **새 파일로** 추가하고(이미 적용한 파일은 고치지 않는다), SQL 시험(`npx vitest run supabase`)을 먼저 통과시킨 뒤 `npx supabase db push --linked --yes` 로 운영 DB 에 적용한다. 앱을 바꿔서 DB 가 필요하면 사용자에게 묻지 않고 같이 한다(사용자 지시, 2026-11-27).
-3. `docs/worklog.md` 에 무엇을 했는지·한계를 적고, 새로 배운 점은 아래 "배운 점"에 추가한다.
+3. `docs/worklog.md` 에 무엇을 했는지·한계를 적고, 새로 배운 점은 아래 "배운 점"에 추가한다. 결정이 있었으면 `DECISIONS.md`, 상태가 바뀌었으면 `progress.md` 도 고친다.
 4. 커밋은 한국어 한 줄 제목 + 본문, 마지막에 `Co-Authored-By` 줄. **작성자 이메일은 가림 주소**(`26132746+junhooo111@users.noreply.github.com`, name `junhooo111`)만 쓴다. 푸시는 main 에 바로 한다(사용자 허락됨).
 5. 사용자에게 알릴 때는 확인한 것과 **확인하지 못한 것**을 나눠서 쓴다.
 
