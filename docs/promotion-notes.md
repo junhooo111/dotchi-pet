@@ -99,7 +99,7 @@ Code: https://github.com/junhooo111/dotchi-pet
 
 ### Show HN 초안 (2026-12-15 다듬음)
 **제목**(80자 이하, 아래 중 하나): `Show HN: Dotchi Pet – a desktop pixel pet that flags accessibility basics` (73자) / `Show HN: Dotchi Pet – a pixel desktop pet that nags you about a11y basics` (72자)
-제출 URL = GitHub 저장소. 아래 글은 제출 직후 **첫 댓글**로 올린다.
+제출 URL = GitHub 저장소. 아래 글은 제출 폼의 **text 칸**에 넣는다(url 이 있으면 text 는 선택이고, HN 이 글 맨 위 첫 댓글로 보여 준다. 제출 화면 안내문으로 확인함).
 ```
 Hi HN, I'm a solo developer. Dotchi Pet is a free, MIT-licensed Tamagotchi-style pet (Electron + TypeScript) that walks around your desktop on Windows and macOS. You feed it, play with it, collect more animals through gacha (random draws with in-app tickets), and dress them up.
 
@@ -114,7 +114,6 @@ A few things I enjoyed building:
 
 Caveats: the installers aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper will warn on first run. I develop mostly with an AI coding assistant (Claude Code), if that matters to you.
 
-Repo: https://github.com/junhooo111/dotchi-pet
 Site: https://dotchi-pet.vercel.app
 
 I'd especially like feedback on false positives in the accessibility hints, and on the GitHub profile card.
@@ -126,9 +125,9 @@ I'd especially like feedback on false positives in the accessibility hints, and 
 2. **규칙 읽기**: https://news.ycombinator.com/showhn.html — Show HN 은 "직접 만든, 남이 써 볼 수 있는 것"만 가능. 설치 없이 못 써 보는 건 영상·스크린샷이 아니라 직접 쓸 수 있어야 하고, 업보트 부탁·친구 동원 금지.
 3. **제출**: 상단 메뉴 `submit` (https://news.ycombinator.com/submit) 에서
    - `title`: 위 제목(맨 앞 `Show HN: ` 포함, 80자 이하)
-   - `url`: `https://github.com/junhooo111/dotchi-pet` (url 과 text 는 둘 중 하나만 쓴다 — 같이 쓰면 text 가 무시됨)
-   - `text`: 비워 둔다
-4. **제출 직후 첫 댓글**: 글이 올라가면 글 페이지로 가서 `add comment` 에 위 영어 본문을 붙여 넣는다(링크가 있는 제출은 본문을 따로 못 넣어서 이 방식을 쓴다). 줄 사이는 빈 줄로 띄우고, 코드 블록이 필요하면 각 줄 앞에 공백 2칸.
+   - `url`: `https://github.com/junhooo111/dotchi-pet`
+   - `text`: 위 영어 본문(`Repo:` 줄은 뺀 것). 폼 안내문대로 url 이 있으면 text 는 선택이고, 넣으면 HN 이 첫 댓글로 올려 준다(처음에 "같이 쓰면 무시된다"고 적은 건 틀렸다)
+4. **제출 후 확인**: 글 페이지에서 첫 댓글 모양(문단·목록)을 확인한다. 깨지면 약 2시간 안에 `edit` 로 고친다.
 5. **시간**: 평일(화~목) 미국 동부 오전 8~10시 = 한국 밤 10~12시 전후가 노출에 유리. 올린 뒤 2~3시간은 자리에서 댓글에 바로 답한다. 비판은 방어하지 말고 인정하고 고치겠다고 답한다.
 6. **목록 확인**: `https://news.ycombinator.com/shownew` (새 Show HN 목록)에 내 글이 보이는지 확인. 처음엔 `new`→`show` 순으로 올라가며, 몇 개의 업보트가 필요하다. 글이 안 보이면(죽은 글) 내 프로필의 `show dead` 를 켜서 확인하고, 필요하면 `hn@ycombinator.com` 에 정중히 문의한다.
 7. **하지 말 것**: 업보트 요청(SNS·메신저·DM 포함), 여러 계정, 제목 고쳐서 재제출 반복(재제출은 며칠 간격 두고 1회 정도만, 모더레이터 안내가 있을 때). 이미 올린 글의 제목·URL 은 제출 후 일정 시간(약 2시간) 안에만 `edit` 로 고칠 수 있다.
