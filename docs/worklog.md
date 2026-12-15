@@ -919,3 +919,13 @@
 - **수정**: `scripts/mac-zip.py` 에서 `CFBundleName` 은 헬퍼 이름과 같게(`Desktop Tamagotchi`), 보이는 이름은 `CFBundleDisplayName`(Dotchi Pet). 헬퍼가 없으면 zip 을 만들지 않는 검사 추가.
 - **다시 안 놓치게**: CI 에 `mac-package` 작업(배포 zip 을 만들어 풀고 실제로 실행, `scripts/mac-package-smoke.sh`)을 넣었다. 소스 스모크는 번들 구성 오류를 못 잡았다. 고치기 전에는 같은 오류로 실패, 고친 뒤 SMOKE_OK 를 확인했다.
 - 이미 받은 사람은 앱이 안 켜져 자동 업데이트가 안 되므로 새 zip 을 직접 받아야 한다. 급하면 `/usr/libexec/PlistBuddy -c "Set :CFBundleName Desktop Tamagotchi" "/Applications/Desktop Tamagotchi.app/Contents/Info.plist"` 로 고쳐 쓸 수 있다.
+
+## 2026-12-10 ~ 15 GitHub 프로필 꾸미기·여러 마리 카드 (v0.40.0, v0.41.0)
+
+- **기능**: 프로필 카드를 한 마리(single) / 여러 마리(party, 최대 20)로 고른다. 메뉴 'GitHub 프로필 꾸미기…' 창(`profile.html`·`src/renderer/profile.ts`)에서 카드 종류·배경(체험·구매)·동물·크기를 미리 보며 고르고 저장하면 반영한다. 배경 구매·카드 동물 선택은 옷장에서 이 창으로 옮겼다.
+- **서버**: 0072(`profiles.card_mode`·`card_party`, `set_card_layout`, `public_party_data`), 0073(`card_size`, 파티 항목별 `size`, `set_card_layout(p_mode, p_party, p_size)` 로 교체). Edge Function `card` 는 `public_party_data` 를 먼저 보고 파티면 파티 카드를, 아니면 기존 한 마리 카드를 그린다. 파티에는 개체 id 와 보여 주기용 값만 올리고 종·경험치는 서버가 `pets` 에서 읽는다.
+- **코드**: `card-party.ts`(마당·하루 시간표·이름표), `card-party-art.ts`·`card-party-trees.ts`(배경·나무·연못·산타 썰매), `card-scenes-art.ts`(한 마리 카드 배경), `card-size.ts`(크기 0.5~2), `profile-card.ts`(선택·정리).
+- **크기·원근(v0.41.0)**: 크기 배율은 한 마리 카드는 `settings.cardSize`, 파티는 `cardSizes[개체 id]`. 파티 카드는 발 높이(y)로 원근 배율(0.62~1.3)을 곱하고, 걷는 동안 `translate+scale` 키프레임으로 크기가 변한다. 이름표는 같은 시각표를 쓰는 `.u{n}` 트랙(크기 변화 0.8~1).
+- **연못**: 모든 배경에 연못이 있다. 물 동물(`AQUATIC`)은 `planSwim` 으로 연못 안에서만, 땅 동물은 `landFeet` 로 연못 밖에서만 다닌다.
+- **버그(v0.40.0 → v0.41.0 에서 수정)**: `renderPartyCard` 가 `<style>` 을 먼저 만들고 배경 그림(`arenaArt`)의 CSS 를 나중에 모아서, 배경 애니메이션(별·눈·구름·나비 등)이 빠진 채 나갔다. 그림을 먼저 만들도록 고쳤고 테스트로 고정했다.
+- **알아 둘 점**: SVG 속 한글 이름은 보는 PC 글꼴에 따라 깨질 수 있다. 20마리 SVG 는 약 500~600KB. 20마리일 때 이름표가 일부 겹친다.

@@ -83,6 +83,7 @@ npm run dist           # 설치 파일(release/Dotchi-Pet-Setup-<버전>.exe) �
 | `src/shared/species.ts` | 펫 종류와 스프라이트(종 9 × 알·새끼·성체 × 색 변형 × 장식, 동작별 34프레임, 처음 쓸 때 그려서 기억) |
 | `src/shared/art/accessory.ts` · `style.ts` | 꾸미기 장식(리본·선글라스·왕관·날개·새싹·꽃·파티 모자·천사 고리) 그리기와 색 변형 계산 |
 | `src/shared/card.ts` · `scripts/export-card.mjs` | 프로필 카드(움직이는 SVG, CSS 애니메이션) 만들기. 메뉴와 `npm run card` 가 같은 함수를 쓴다 |
+| `src/shared/card-party.ts` · `card-party-art.ts` · `card-party-trees.ts` · `card-scenes-art.ts` · `card-size.ts` · `profile-card.ts` | 여러 마리 파티 카드(마당·원근·연못·이름표), 배경·나무 그림, 동물 크기 규칙, 카드 종류·파티 선택. 꾸미기 창은 `src/renderer/profile.ts` |
 | `src/shared/wardrobe.ts` | 어떤 동물·색·장식이 어떤 업적으로 열리는지, 잠금 판정, 보상 문구. 화면은 `src/renderer/wardrobe.ts` |
 | `src/shared/motion.ts` · `animation.ts` | 동작 종류, 벽에서 그림을 돌리는 규칙, 시각에 맞는 프레임 결정 |
 | `src/shared/pet.ts` | 성장·배고픔·기분 규칙 |

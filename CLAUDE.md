@@ -65,6 +65,8 @@
 - **heredoc 은 끝맺음 줄(`EOF`)을 꼭 쓰고, 한 번에 너무 길게 쓰지 않는다**: 긴 패치 스크립트가 중간에 잘려 `Unexpected end of input` 이 난 적이 있다. 100줄이 넘으면 Edit/Write 도구로 나눠서 한다. 또 `ui-en.ts` 같은 사전에는 같은 한국어 키가 이미 있을 수 있어서(예: 랭킹의 `뽑기`) 새 글자를 넣고 `npm run typecheck` 로 중복 키를 확인한다.
 - **검사 규칙을 늘리면 실제 사이트로 오탐을 점검한다**: 접근성이 좋은 사이트(gov.uk·W3C WAI·MDN 등)에 수집기를 넣어 돌렸을 때 지적이 거의 없어야 한다. 방법과 발견은 docs/worklog.md 의 "검사 오탐 점검" 항목.
 
+- **프로필 카드 SVG 는 CSS 를 마지막에 모은다**: `<style>` 에 들어갈 CSS 는 그림을 모두 만든 다음에 합친다. 배경 그림 함수가 CSS 를 배열에 밀어 넣는 구조에서 `<style>` 을 먼저 만들면 그 CSS 가 통째로 빠진다(v0.40.0 사고, 소스 안에는 있어서 눈으로는 안 보이고 테스트로만 잡힌다). 그림을 바꾸면 `<style>` 에 `@keyframes` 가 들어 있는지 시험한다.
+- **프로필 카드(v0.40.0~)**: 서버는 `set_card_layout(p_mode, p_party, p_size)`·`public_party_data`(0072·0073). 카드 코드(`card-party*.ts`·`card-size.ts`·`card-endpoint.ts`)를 바꾸면 `npm run build:function` + 함수 배포. 앱 코드가 새 RPC 인자를 보내면 마이그레이션을 먼저 올린다(안 그러면 저장이 실패한다).
 - **그림 지문 시험**: `src/shared/visual-snapshot.test.ts` 가 모든 동물·꾸미기·소품·카드의 완성된 그림을 해시로 저장해 둔다. 그림이 바뀌면 이 시험이 실패한다. 일부러 바꿨다면 바뀐 그림을 눈으로 확인한 뒤 `npx vitest run src/shared/visual-snapshot.test.ts -u` 로 새로 저장한다(눈으로 보지 않고 -u 만 하지 않는다).
 - **CI**: `.github/workflows/ci.yml` 이 푸시마다 Windows·macOS 에서 타입검사·시험·앱 스모크를 돌린다(스모크는 러너 환경에 따라 실패해도 넘어간다). 맥 문제는 여기서 먼저 잡는다.
 - **이벤트 운영**: 기간 한정 이벤트(미션 보상·동행 보너스 배수)는 `game_events` 표에 한 줄을 넣으면 앱 업데이트 없이 열린다. 방법은 `docs/events.md`.
