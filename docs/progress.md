@@ -16,8 +16,9 @@
 
 1. `[사용자]` Hacker News 댓글 활동을 이어가고, Show HN 이 풀리면 `promotion-notes.md` 의 초안으로 올린다.
 2. `[사용자]` GeekNews 글에서 받은 질문·피드백을 `promotion-notes.md` 진행 기록에 모은다.
-3. `[Claude]` 개발 블로그 첫 글 초안을 쓴다(AI 와 함께 개발하는 방식: 기억을 저장소에 두는 구조). 초안 위치는 `docs/blog/`.
-4. `[사용자]` velog 와 dev.to 계정을 만든다(개인 계정으로).
+3. `[사용자]` velog 첫 글 초안(`docs/blog/velog-01-repo-as-memory.md`, 병아리 마스코트)을 읽고 고쳐 올린다. 이미지가 GitHub 주소라서 **`docs/blog/img/` 를 push 한 뒤**에 velog 미리보기에서 보인다. 올리기 전에 파일 맨 위 주석의 확인 목록을 본다.
+4. `[Claude]` 둘째 글 후보: `docs/blog/velog-02-pixel-engine-draft.md`(코드로 그린 픽셀 동물). 독자가 가져갈 한 가지(그림 지문 테스트 같은 기법) 중심으로 다시 구성한 뒤에 쓴다.
+5. `[사용자]` dev.to 계정을 만든다(개인 계정으로).
 
 ## 열린 질문
 
