@@ -12,7 +12,8 @@
 세션은 서로를 기억하지 못한다. 이어받는 모든 것은 저장소 문서에 있다. 문서 지도는 [docs/README.md](docs/README.md).
 
 - **시작할 때**: 이 문서 → [docs/progress.md](docs/progress.md)(현재 상태·다음 작업·열린 질문) → 작업과 관련된 문서(지도에서 고른다). 결정을 바꾸려 하면 먼저 [docs/DECISIONS.md](docs/DECISIONS.md) 에서 옛 이유를 읽는다.
-- **끝낼 때**: `docs/worklog.md` 에 기록하고 `docs/progress.md` 를 갱신한다. 대화에만 남은 결정·맥락은 문서로 옮긴다.
+- **일하는 동안**: 의미 있는 단계(기능 하나 동작, 결정, 막힌 곳, 확인한 것·못 한 것)마다 `docs/worklog.md` 에 **한 줄을 바로** 남긴다. 세션은 사용량 한도나 창 닫기로 끝 정리 없이 끊길 수 있고, 그러면 다음 세션에 필요한 부분이 기록에서 빠진다. 끝 정리는 이 줄들을 다듬는 일일 뿐이어야 한다.
+- **끝낼 때**: `docs/worklog.md` 에 기록하고 `docs/progress.md` 를 갱신한다. 대화에만 남은 결정·맥락은 문서로 옮긴다. 코드를 바꾸고 두 문서를 안 건드리면 Stop 훅(`scripts/claude-require-progress.mjs`)이 한 번 되돌려 보낸다. 끊긴 세션은 훅이 실행되지 않으므로 위의 한 줄 메모가 먼저다.
 - **결정을 내리거나 바꾸면** `DECISIONS.md` 에 ADR 을 더한다(옛 결정은 지우지 않고 `대체됨(ADR-NNN)` 표시, 번호는 재번호하지 않는다).
 - **조사를 하면** `docs/research/YYYY-MM-DD-<주제>.md` 를 형식대로 쓰고(질문·신뢰도·확인하지 못한 것 포함) `research/README.md` 색인에 한 줄을 더한다. 확인하지 못한 것은 확인한 것처럼 쓰지 않는다.
 - 블로그 글은 이 레포가 아니라 [dev-blog](https://github.com/junhooo111/dev-blog) 레포에서 관리한다. 글 이야기가 나오면 그 레포의 CLAUDE.md 를 먼저 읽는다. 작업 중 글 소재가 생기면 그 레포의 `ideas.md` 에 후보로 적는다.

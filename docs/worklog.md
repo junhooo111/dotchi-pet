@@ -943,3 +943,10 @@
 - `CLAUDE.md`: "새 세션 시작·종료" 절 추가(시작 → progress, 종료 → worklog+progress, 결정 → ADR, 조사 → research). `docs/new-pc-setup.md`: 개인 계정 보호 절(훅은 `.git` 안에만 있고 막을 계정 이름이 들어 있어 저장소에 복사본이 없다).
 - `src/shared/docs-structure.test.ts`: ADR 번호 연속·상태/날짜, 문서 지도 링크·누락, 리서치 이름·색인·필수 항목을 검사한다(8건).
 - 한계: ADR 의 날짜는 "기록에 처음 나온 날"이라 실제 결정일과 다를 수 있다. 세션 로그를 날짜별 파일로 나누지 않고 `worklog.md` 를 그대로 쓴다(ADR-015).
+
+## 2026-12-16 — 세션 종료 기록 누락 방지(Stop 훅 + 작업 중 한 줄 메모)
+
+- 계기: dev.to 댓글에서 "세션이 끝 정리까지 못 가면(사용량 한도, 창 닫기) 다음 세션에 필요한 부분이 기록에서 빠진다"는 지적을 받았다. 그때까지는 끝낼 때 기록하라는 `CLAUDE.md` 한 줄뿐이었고 강제하는 장치는 없었다.
+- 추가: `CLAUDE.md` 에 "일하는 동안 의미 있는 단계마다 worklog 에 한 줄을 바로 남긴다" 규칙. Stop 훅(`.claude/settings.json` → `scripts/claude-require-progress.mjs`)이 코드는 바뀌고 worklog·progress 는 그대로면 한 번 되돌려 보낸다. 판정은 `scripts/lib/progress-check.mjs`, 시험은 `progress-check.test.ts`(8건).
+- 확인: 새 시험 8건과 문서 구조 시험 통과, 훅 스크립트를 직접 실행해 코드 변경 시 차단·`stop_hook_active` 시 통과 확인.
+- 확인하지 못한 것: 실제 Claude Code 세션에서 훅이 호출되는 것(설정 파일을 읽어 실행되는지)은 아직 보지 못했다. 사용량 한도로 끊긴 세션은 훅이 실행되지 않으므로 한 줄 메모 규칙이 지켜지는지는 며칠 써 봐야 안다.
